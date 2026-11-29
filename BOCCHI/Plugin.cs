@@ -1,3 +1,4 @@
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.Automator;
 using BOCCHI.Buff;
 using BOCCHI.Common.Config;
@@ -83,7 +84,6 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
         services.AddSingleton<IFieldRenderer<MobMultiSelectAttribute>, MobMultiSelectRenderer>();
         services.AddSingleton<IFieldRenderer<DisabledFateIdsAttribute>, DisabledFateIdsRenderer>();
         services.AddSingleton<IFieldRenderer<DisabledCriticalEncounterIdsAttribute>, DisabledCriticalEncounterIdsRenderer>();
-        services.AddSingleton<IFieldRenderer<MountSelectAttribute>, MountSelectRenderer>();
         services.AddSingleton<IFieldRenderer<PluginDependencyStatusAttribute>, PluginDependencyStatusRenderer>();
         services.AddSingleton<DependencyPluginInstaller>();
         services.AddSingleton<IFieldRenderer<LogsViewerAttribute>, LogsViewerRenderer>();
@@ -134,13 +134,13 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
 
         services.AddSingleton<CriticalEncounterGeometry>();
         services.AddSingleton<IActivityNavigation, ActivityNavigation>();
+        services.AddSingleton<MappingTheRealmTrips>();
         services.AddSingleton<IFieldNoteTracker, FieldNoteTracker>();
 
         services.AddSingleton<UnmountStep>();
         services.AddSingleton<RepairStep>();
         services.AddSingleton<NpcRepairStep>();
         services.AddSingleton<IRepairService, RepairService>();
-        services.AddSingleton<AethernetTeleportChain>();
         services.AddSingleton<IKnightshopperIpc, KnightshopperIpc>();
         services.AddSingleton<IEurekaLinkerIpc, EurekaLinkerIpc>();
         services.AddSingleton<ShoppingService>();
@@ -183,8 +183,8 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
         if (cfg.AutomatorConfig.StopAfterReturn)
         {
             logger.Info(
-                "Illegal Mode: Stop after return and teleport is ON — after Return/aetheryte BOCCHI mounts and pauses so you can walk the rest "
-                + "(Illegal Mode → Stop after return and teleport). Toggle Illegal Mode to resume, or turn the option off.");
+                "Illegal Mode: Stop after Return is ON — after Return BOCCHI mounts and pauses so you can walk the rest "
+                + "(Illegal Mode → Stop after Return). Toggle Illegal Mode to resume, or turn the option off.");
         }
 
         services.AddSingleton(cfg);

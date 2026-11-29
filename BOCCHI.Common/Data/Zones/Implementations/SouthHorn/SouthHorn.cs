@@ -20,7 +20,7 @@ public class SouthHorn
 {
     private static readonly AethernetData BaseCamp = new()
     {
-        // PlaceName 4927 = Expedition Base Camp (Lifestream / SubArea); 4944 is a duplicate row.
+        // PlaceName 4927; 4944 is a duplicate row.
         Id = 4927,
         BaseId = 2014664,
         Position = new(830.75f, 72.98f, -695.98f),
@@ -30,11 +30,10 @@ public class SouthHorn
 
     private static readonly AethernetData TheWanderersHaven = new()
     {
-        // PlaceName 4928 matches Lifestream; 4936 is a duplicate Singular row.
+        // PlaceName 4928; 4936 is a duplicate row.
         Id = 4928,
         BaseId = 2014665,
         Position = new(-173.02f, 8.19f, -611.14f),
-        // Keep Dest near crystal; approach stops at body + 2y past the edge for Lifestream.
         Destination = new(-170.74f, 6.5f, -610.13f),
         DeadRadius = 3.2f
     };
@@ -44,7 +43,6 @@ public class SouthHorn
         Id = 4929,
         BaseId = 2014666,
         Position = new(-358.14f, 101.98f, -120.96f),
-        // Old Dest was ~3.55y out — just past Lifestream range.
         Destination = new(-355.65f, 100f, -120.78f),
         DeadRadius = 3.2f
     };
@@ -278,7 +276,7 @@ public class SouthHorn
                     new(new(825.9521f, 70f, 772.4054f), 99),
                     new(new(-836.7586f, 106.999985f, 597.2944f), 99),
                     new(new(67.45271f, 69.477974f, 745.8658f), 99),
-                    new(new(45.0f, 111.56f, -225.0f), 99), // 22.4, 17.0 tree/house (#208)
+                    new(new(45.0f, 111.56f, -225.0f), 99), // 22.4, 17.0 tree/house
                     new(new(301.8741f, 103.784424f, 70.59854f), 99),
                     new(new(-38.97946f, 102.073296f, -175.4589f), 99),
                     new(new(-60.72729f, 69.687035f, 828.4997f), 99),

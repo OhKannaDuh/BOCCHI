@@ -5,7 +5,6 @@ namespace BOCCHI.Tests;
 
 public class RateTrackerTests
 {
-    // Audit 83: a break outside Occult Crescent used to pull the rate down until a full hour had passed.
     [Fact]
     public void ABreakOutsideTheZoneDoesNotLowerTheRate()
     {
@@ -25,7 +24,6 @@ public class RateTrackerTests
         Assert.Equal(1000, tracker.PerHour);
     }
 
-    // Audit: rate uses active elapsed time and sums multiple readings.
     [Fact]
     public void PerHourUsesKnownReadingsAndExcludesPausedTime()
     {
@@ -47,7 +45,6 @@ public class RateTrackerTests
         Assert.Equal(1800, tracker.PerHour);
     }
 
-    // Audit: history places summed gains in the right buckets and excludes older gains.
     [Fact]
     public void HistoryBucketsSumGainsAndExcludeReadingsOutsideWindow()
     {
@@ -65,7 +62,6 @@ public class RateTrackerTests
         Assert.Equal(new float[] { 0, 3600, 0, 7200 }, tracker.GetHistory(TimeSpan.FromSeconds(15)));
     }
 
-    // Audit: the hourly rate drops readings older than one hour.
     [Fact]
     public void PerHourPrunesReadingsOlderThanOneHour()
     {

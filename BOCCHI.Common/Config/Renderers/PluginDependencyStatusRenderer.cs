@@ -9,7 +9,7 @@ using Dalamud.Interface.Components;
 using Dalamud.Plugin;
 using Ocelot.Config.Renderers;
 using Ocelot.Ipc.BossMod;
-using Ocelot.Ipc.Lifestream;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.RotationSolverReborn;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.PluginStatus;
@@ -22,7 +22,7 @@ public sealed class PluginDependencyStatusRenderer(
     IPluginStatus pluginStatus,
     IVNavmeshIpc vnav,
     IBossModIpc bossMod,
-    ILifestreamIpc lifestream,
+    IMappingTheRealmIpc mtr,
     IKnightshopperIpc knightshopper,
     IRotationSolverRebornIpc rsr,
     AutomatorConfig automator,
@@ -41,7 +41,7 @@ public sealed class PluginDependencyStatusRenderer(
         BocchiUi.SectionTitle(T(translator, "required"));
         ImGui.Spacing();
         Draw("Travel (vnavmesh)", DependencyPlugins.VNavmesh, translator, VnavStatus);
-        Draw("Lifestream", DependencyPlugins.Lifestream, translator, (_, t) => IpcStatus(lifestream.IsAvailable, t));
+        Draw("MappingTheRealm", DependencyPlugins.MappingTheRealm, translator, (_, t) => IpcStatus(mtr.IsAvailable, t));
 
         ImGui.Spacing();
         BocchiUi.SectionTitle(T(translator, "shopping"));
@@ -49,7 +49,6 @@ public sealed class PluginDependencyStatusRenderer(
         BocchiUi.MutedWrapped(T(translator, "shopping_intro"));
         ImGui.Spacing();
         Draw("Knightshopper", DependencyPlugins.Knightshopper, translator, (_, t) => IpcStatus(knightshopper.IsAvailable, t));
-        Draw("MappingTheRealm", DependencyPlugins.MappingTheRealm, translator);
 
         ImGui.Spacing();
         BocchiUi.SectionTitle(T(translator, "optional"));

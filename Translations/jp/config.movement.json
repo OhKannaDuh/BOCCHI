@@ -1,28 +1,10 @@
 {
   "label": "移動",
-  "tooltip": "マウント、スプリント、引っかかったときの対処。すべてのモードで使われます。",
+  "tooltip": "ルートの設定です。マウントとスプリントはMappingTheRealmの設定に従います。",
   "sections": {
-    "mount": "マウント・スプリント",
-    "unstuck": "スタック解除",
     "travel": "ルート"
   },
   "fields": {
-    "sprint_on_aetheryte_approach": {
-      "label": "エーテライトまでスプリントする"
-    },
-    "should_auto_mount": {
-      "label": "移動中はマウント",
-      "tooltip": "長い移動ではマウントに乗り、降ろされたら乗り直します。"
-    },
-    "preferred_mount_id": {
-      "label": "使うマウント",
-      "roulette": "マウントルーレット",
-      "search": "マウントを検索..."
-    },
-    "should_jump_when_stuck": {
-      "label": "スタック時にジャンプ",
-      "tooltip": "岩、段差、階段に引っかかったらジャンプします。"
-    },
     "prefer_return_over_shard_walk": {
       "label": "エーテライト・シャードまで歩かずデジョンを使う",
       "tooltip": "長い移動では、デジョンが使えるならキャンプに戻ります。敵のそばを歩いてシャードへ行かずに済みます。"

@@ -1,12 +1,11 @@
-# 4.3.0.1
+# 4.4.0.0
 
 ### New
-- New Treasure Hunt setting "Fight enemies you cannot outrun" (on by default): turn it off to keep running instead of stopping to fight
-- "Seconds between Treasure Sight casts" is back, for Treasure Sight while waiting at camp
+- BOCCHI now travels with MappingTheRealm, which picks the quickest way there, aethernet shards included. This covers Illegal Mode, Treasure Hunt, Carrot Hunt, Mob Farmer, knowledge crystals, raising party members and the "go to" buttons
+- MappingTheRealm (latest version) is now required and Lifestream is no longer needed
 
-### Fixes
-- Illegal Mode no longer walks all the way from base camp when "Use Return instead of walking to a shard" is on; it teleports to the nearest shard again
-- Pot runs walk all the way to a chest behind a wall instead of stopping on the wrong side of it
-- The pot timer shows the other zone's countdown again
-- Carrot Hunt skips a carrot it cannot reach instead of travelling back and forth to it forever
-- Shopping waits until MappingTheRealm is loaded (Knightshopper needs it in Occult Crescent), and Dependencies now lists it
+### Changes
+- Mounting and sprinting follow your MappingTheRealm settings, so BOCCHI's own mount and sprint settings are gone
+- Jumping when stuck is always on
+- The teleport-only button next to activities is gone: the go-to button and `/bocchi tp` travel all the way, using shards when quicker
+- FATEs, Critical Encounters and pot spots: BOCCHI stops on ground it can actually reach, not on the other side of a wall

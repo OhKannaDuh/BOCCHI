@@ -35,7 +35,7 @@ public sealed class HuntSelfDefenceService
 
     public void Update()
     {
-        // Illegal Mode's own hunt hands the fight to Illegal Mode instead (IllegalModeTreasureFillerService).
+        // Illegal Mode's own hunt hands the fight to Illegal Mode instead.
         bool treasure = hunter.Running && !hunter.ManagedByIllegalModeFiller;
         bool carrot = carrots.Running;
         if (!treasure && !carrot)

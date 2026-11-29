@@ -24,9 +24,6 @@ public sealed class RebuildPathMapAttribute()
 public sealed class MobMultiSelectAttribute()
     : UIFieldAttribute(typeof(MobMultiSelectRenderer));
 
-public sealed class MountSelectAttribute()
-    : UIFieldAttribute(typeof(MountSelectRenderer));
-
 public sealed class Mp3SoundSelectAttribute()
     : UIFieldAttribute(typeof(Mp3SoundSelectRenderer));
 

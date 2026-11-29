@@ -15,7 +15,7 @@ using BOCCHI.Treasure.Services;
 using Dalamud.Plugin.Services;
 using Ocelot.Chain;
 using Ocelot.Extensions;
-using Ocelot.Ipc.Lifestream;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
 using Ocelot.Services.Logger;
@@ -37,7 +37,6 @@ public class Automator
     IChainManager manager,
     IPathfinder pathfinder,
     IVNavmeshIpc vnav,
-    ILifestreamIpc lifestream,
     IZoneProvider zones,
     IFateRepository fates,
     IPotCycleTracker potCycle,
@@ -53,6 +52,7 @@ public class Automator
     Func<ITreasureHunter> hunterFactory,
     PotChestLocationSyncService potChests,
     ITranslator<MainWindow> translator,
+    IMappingTheRealmIpc mtr,
     ILogger<Automator> logger
 ) : IAutomator, IOnUpdate, IOnStop
 {
@@ -139,12 +139,28 @@ public class Automator
     public void SoftStopPathfinding()
     {
         PathStepSoftStop.Stop(manager, pathfinder, vnav);
-        AethernetTeleport.AbortIfBusy(lifestream);
+    }
+
+    // Every route goes through MappingTheRealm; without it a mode starts and then never moves.
+    private bool MissingMappingTheRealm()
+    {
+        if (mtr.IsAvailable)
+        {
+            return false;
+        }
+
+        BocchiChat.Print(chat, uiConfig, string.Format(translator.T(".status.plugin_missing"), "MappingTheRealm"));
+        return true;
     }
 
     public void Toggle()
     {
         bool turningOn = !context.IsIllegalMode;
+        if (turningOn && MissingMappingTheRealm())
+        {
+            return;
+        }
+
         if (turningOn)
         {
             modeGuard.EnsureExclusive(AutomationMode.IllegalMode);
@@ -164,6 +180,11 @@ public class Automator
     public void TogglePotsAndTreasure()
     {
         bool turningOn = !context.IsPotsAndTreasure;
+        if (turningOn && MissingMappingTheRealm())
+        {
+            return;
+        }
+
         if (turningOn && (context.IsIllegalMode || context.IsCompletionist))
         {
             StopAutomation();
@@ -185,6 +206,11 @@ public class Automator
     public void ToggleCompletionist()
     {
         bool turningOn = !context.IsCompletionist;
+        if (turningOn && MissingMappingTheRealm())
+        {
+            return;
+        }
+
         if (turningOn)
         {
             modeGuard.EnsureExclusive(AutomationMode.Completionist);
@@ -370,8 +396,7 @@ public class Automator
         {
             if (!validator.Validate(goal.Goal))
             {
-                // Only if we actually took part — a pot FATE dropped en route (progress skip) has no
-                // Cache Me to wait for, and idling for it parks us among high-level mobs.
+                // Only after taking part: a pot dropped en route has no Cache Me, and waiting for it parks us among high-level mobs.
                 if (goal.Goal.GoalType is FateGoal fateGoal
                     && memory.TryRemember<CommittedFateMemory>(out CommittedFateMemory committed)
                     && committed.IsFor(fateGoal.id))
@@ -457,7 +482,6 @@ public class Automator
         SuspendedForShopping = false;
         memory.Wipe();
         manager.CancelAll();
-        AethernetTeleport.AbortIfBusy(lifestream);
         pathfinder.Stop();
         vnav.Stop();
         autoRotation.TeardownForIllegalMode();

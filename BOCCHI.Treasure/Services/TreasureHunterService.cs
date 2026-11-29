@@ -24,8 +24,10 @@ using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
 using Ocelot.Config;
 using Ocelot.Extensions;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
+using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 using Ocelot.Services.Translation;
@@ -41,9 +43,9 @@ namespace BOCCHI.Treasure.Services;
 public class TreasureHunterService
 (
     TreasureConfig config,
-    MovementConfig movementConfig,
     IZoneProvider zones,
     IVNavmeshIpc vnav,
+    IMappingTheRealmIpc mtr,
     IPathfinder pathfinder,
     IChainFactory chains,
     IChainManager chainManager,
@@ -65,7 +67,8 @@ public class TreasureHunterService
     ITranslator<MainWindow> translator,
     IConfigSaver configSaver,
     PandoraAutoOpenHold pandoraAutoOpen,
-    CofferLocationSyncService cofferLocations
+    CofferLocationSyncService cofferLocations,
+    ILogger<TreasureHunterService> logger
 ) : ITreasureHunter, IOnUpdate, IOnStop
 {
     private const float CofferOpenAttemptRadius = 75f;
@@ -141,7 +144,7 @@ public class TreasureHunterService
 
     private int walkViaIndex;
 
-    /// <summary>First <see cref="walkVias"/> entries from path overrides — never distance-skipped.</summary>
+    // Override vias come first and are never distance-skipped; skipping them walks back into the hazard.
     private int walkOverrideViaCount;
 
     private int walkViaStepIndex = -1;
@@ -173,12 +176,19 @@ public class TreasureHunterService
 
     private int hopFailures;
 
+    private HuntTravelLeg? travelLegInstance;
+
+    private HuntTravelLeg travelLeg =>
+        travelLegInstance ??= new("TreasureHunt::Travel", chains, chainManager, mtr, pathfinder, vnav, logger);
+
     public void Update()
     {
         if (!Running)
         {
             return;
         }
+
+        travelLeg.CancelIfUnused();
 
         if (!zones.GetZone().IsOccultCrescentZone())
         {
@@ -471,9 +481,7 @@ public class TreasureHunterService
     {
         int next = StepIndex + 1;
         return next < steps.Count
-               && steps[next].Type is HuntPathfinderStepType.ReturnToBaseCamp
-                   or HuntPathfinderStepType.TeleportToAethernet
-                   or HuntPathfinderStepType.WalkToAethernet;
+               && steps[next].Type is HuntPathfinderStepType.ReturnToBaseCamp;
     }
 
     private void FinishCurrentPad()
@@ -533,7 +541,7 @@ public class TreasureHunterService
 
     public bool IsVnavAvailable => vnav.IsAvailable();
 
-    public bool IsVnavReady => vnav.IsNavmeshReady();
+    public bool IsVnavReady => vnav.IsNavmeshReady() && mtr.IsAvailable;
 
     public void Toggle()
     {
@@ -858,6 +866,7 @@ public class TreasureHunterService
         pathfinder.Stop();
         vnav.Stop();
         activeChain = null;
+        travelLeg.Cancel();
         campReturn.Detach();
         ClearNavigateIssue();
         ClearNavigateClosingLatch();
@@ -869,6 +878,13 @@ public class TreasureHunterService
         // Standing right above or below the coffer on another floor is stuck too; without this it waits there forever.
         if (distance <= StuckDetectionMinDistance
             && (!TryGetLayout(step.NodeId, out TreasureLayoutDatum pad) || IsSameFloor(pad.Position)))
+        {
+            padStuckWatch.Reset();
+            return false;
+        }
+
+        // MappingTheRealm teleports and loading screens look like standing still.
+        if (travelLeg.IsRunning)
         {
             padStuckWatch.Reset();
             return false;
@@ -984,7 +1000,7 @@ public class TreasureHunterService
     private bool TrySkipStuckVia(uint nodeId, float distance)
     {
         DateTime now = DateTime.UtcNow;
-        if (vnav.IsPathfinding() || now < holdNavigateUntilUtc)
+        if (vnav.IsPathfinding() || travelLeg.IsRunning || now < holdNavigateUntilUtc)
         {
             viaStuckStartedUtc = now;
             return false;
@@ -1160,9 +1176,7 @@ public class TreasureHunterService
             return false;
         }
 
-        bool travelHop = current.Type is HuntPathfinderStepType.ReturnToBaseCamp
-            or HuntPathfinderStepType.TeleportToAethernet
-            or HuntPathfinderStepType.WalkToAethernet;
+        bool travelHop = current.Type is HuntPathfinderStepType.ReturnToBaseCamp;
 
         if (current.Type is not HuntPathfinderStepType.WalkToNode && !travelHop)
         {
@@ -1253,7 +1267,7 @@ public class TreasureHunterService
             return false;
         }
 
-        // Stuck / unpathable pads must stay skipped — reclaiming them loops the wind jump (#173).
+        // Stuck / unpathable pads must stay skipped — reclaiming them loops the wind jump.
         if (stuckSkippedNodeIds.Contains(nearbyId))
         {
             return false;
@@ -1366,7 +1380,7 @@ public class TreasureHunterService
         }
 
         HuntPathfinderStep? step = GetCurrentStep();
-        if (step is { Type: HuntPathfinderStepType.ReturnToBaseCamp or HuntPathfinderStepType.TeleportToAethernet })
+        if (step is { Type: HuntPathfinderStepType.ReturnToBaseCamp })
         {
             return false;
         }
@@ -1387,8 +1401,6 @@ public class TreasureHunterService
             return false;
         }
 
-        // Sight is due: stop pathing and get on foot before starting the chain.
-        // Returning false here used to fall through to MaybeMount — dismount + remount every tick.
         if (DismountAssist.TryDismount(conditions))
         {
             SoftStopMovement();
@@ -1558,8 +1570,6 @@ public class TreasureHunterService
         {
             HuntPathfinderStepType.WalkToNode => HandleWalkToNode(step),
             HuntPathfinderStepType.ReturnToBaseCamp => HandleReturnToBaseCamp(),
-            HuntPathfinderStepType.WalkToAethernet => HandleWalkToAethernet(step),
-            HuntPathfinderStepType.TeleportToAethernet => HandleTeleportToAethernet(step),
             var _ => true
         };
     }
@@ -1849,7 +1859,7 @@ public class TreasureHunterService
             waitForPathfindIdleOnArrive: true,
             onCombatWalk: () =>
             {
-                SprintAssist.MaybeCast(movementConfig.SprintOnAetheryteApproach, zone.IsInBasecamp());
+                SprintAssist.MaybeCast(mtr.GetMovement().UseSprint, zone.IsInBasecamp());
                 log.Debug("Treasure hunt: in combat after last coffer — walking toward camp until Return is usable");
             });
 
@@ -1868,125 +1878,6 @@ public class TreasureHunterService
         return result == CampReturnSession.TickResult.Arrived;
     }
 
-    private bool HandleWalkToAethernet(HuntPathfinderStep step)
-    {
-        if (!Running)
-        {
-            vnav.Stop();
-            return true;
-        }
-
-        AethernetData aethernet = ResolveAethernet(step.Aethernet);
-        Vector3 crystal = aethernet.Position;
-        Vector3 destination = aethernet.GetCampStandOffPosition(player.Position);
-        StepDistance = player.Position.Distance2D(crystal);
-
-        if (zones.GetZone().IsWithinLifestreamRange(player.Position)
-            || player.Position.Distance2D(destination) <= AethernetNavigation.PathfindArrivalRadius + AethernetNavigation.PathfindArrivalSlack)
-        {
-            vnav.Stop();
-            return true;
-        }
-
-        float arrival = AethernetNavigation.PathfindArrivalRadius;
-        if (!TryNavigateToward(destination, arrival + 0.35f, arrival, skipIfOffMesh: false))
-        {
-            return false;
-        }
-
-        // Nothing else gives up on an aetheryte it cannot walk to.
-        if (padStuckWatch.Tick(-1 - (long)step.Aethernet, StepDistance, vnav.IsPathfinding()) == WalkStuckWatch.Action.GiveUp)
-        {
-            log.Warning("Treasure hunt: could not reach aethernet {Id} — skipping it", (uint)step.Aethernet);
-            vnav.Stop();
-            return true;
-        }
-
-        return false;
-    }
-
-    private bool HandleTeleportToAethernet(HuntPathfinderStep step)
-    {
-        StepDistance = 0f;
-
-        if (activeChain != null)
-        {
-            if (!activeChain.IsCompleted)
-            {
-                return false;
-            }
-
-            bool teleported = activeChain.IsCompletedSuccessfully
-                              && (activeChain.Result?.IsSuccess ?? false);
-            activeChain = null;
-            if (!teleported && ++hopFailures < MaxHopFailures)
-            {
-                return false;
-            }
-
-            if (!teleported)
-            {
-                log.Warning("Treasure hunt: aethernet teleport failed {Count} times — walking instead", MaxHopFailures);
-            }
-
-            hopFailures = 0;
-            return true;
-        }
-
-        uint placeNameId = (uint)step.Aethernet;
-        if (!zones.GetZone().IsUsableAethernetDestination(placeNameId))
-        {
-            log.Warning("Treasure hunt: skipping locked aethernet {Id}", placeNameId);
-            return true;
-        }
-
-        activeChain = chainManager.Manage(
-            chains.Create($"TreasureHunt::Teleport({placeNameId})")
-                .Then<AethernetTeleportChain, uint>(placeNameId)
-        );
-
-        return false;
-    }
-
-    private void MaybeMount(Vector3 destination)
-    {
-        if (waitingForSightCounts)
-        {
-            return;
-        }
-
-        if (ninjaHideRequired)
-        {
-            return;
-        }
-
-        // Mounted threat range is wider — remounting while still near packs re-triggers Hide → dismount loop.
-        if (config.UseNinjaHideOnDangerousRoutes && StillThreatenedForRemount())
-        {
-            return;
-        }
-
-        if (ninjaHide.IsStealthed
-            && !ninjaHide.TryEndStealthForTravel(StillThreatenedForRemount))
-        {
-            return;
-        }
-
-        // Stay on foot for the last stretch to a coffer / open.
-        if (player.Position.Distance2D(destination) <= OpenTreasureCofferChain.OffMeshFinishRange)
-        {
-            return;
-        }
-
-        MountWait.TryCastIfNeeded(
-            conditions,
-            objects,
-            destination,
-            movementConfig.ShouldAutoMount,
-            movementConfig.PreferredMountId,
-            inBaseCamp: false);
-    }
-
     private bool TryNavigateToward(
         Vector3 destination,
         float startPathBeyond,
@@ -1995,10 +1886,24 @@ public class TreasureHunterService
     {
         if (!ApplyNinjaHideGate())
         {
+            travelLeg.Cancel();
             return false;
         }
 
         if (DateTime.UtcNow < holdNavigateUntilUtc)
+        {
+            return true;
+        }
+
+        // Mounting breaks Hide, so hidden or threatened legs go on foot.
+        bool stayOnFoot = ninjaHideRequired
+                         || (config.UseNinjaHideOnDangerousRoutes && StillThreatenedForRemount())
+                         || (ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(StillThreatenedForRemount));
+        if (conditions[ConditionFlag.InCombat])
+        {
+            travelLeg.Cancel();
+        }
+        else if (travelLeg.TryTravel(player.Position, destination, zones.GetZone().TerritoryType, stayOnFoot))
         {
             return true;
         }
@@ -2020,12 +1925,10 @@ public class TreasureHunterService
                 destination);
             ClearNavigateIssue();
             ClearNavigateClosingLatch();
-            MaybeMount(destination);
             return true;
         }
 
-        // Navmesh snap can land several yalms from the layout point — finish the walk-in mounted when auto-mount is on.
-        // Do not re-snap here: TryResolvePathable would return the same short landing forever.
+        // Do not re-snap here: TryResolvePathable returns the same short landing forever.
         const float SnapArrivalSlack = 2f;
         bool snapOffset = destination.Distance2D(pathTarget) > SnapArrivalSlack;
 
@@ -2042,8 +1945,7 @@ public class TreasureHunterService
             bool nearSnap = player.Position.Distance2D(pathTarget) <= startPathBeyond + arrivalRadius;
             if (navigateClosingOnDestination || nearSnap)
             {
-                // One-way: once we leave the mesh point for the real coffer/pad, stay on it.
-                // Falling back to the snap tug-of-wars when the live object sits off-mesh.
+                // One-way: falling back to the snap tug-of-wars when the live object sits off-mesh.
                 navigateClosingOnDestination = true;
                 moveTarget = destination with { Y = player.Position.Y };
             }
@@ -2051,8 +1953,7 @@ public class TreasureHunterService
 
         float moveArrival = MathF.Max(arrivalRadius, startPathBeyond);
 
-        // Same stand-off slack as aetheryte approach: without it, vnav completes at ~moveArrival
-        // while needPath still wants < startPathBeyond, and we re-queue forever (~2.05y spam).
+        // Without the slack vnav stops at ~moveArrival while needPath still wants closer, and re-queues forever.
         const float ArrivalSlack = 0.5f;
 
         Vector3 arrivalPoint = snapOffset && navigateClosingOnDestination ? destination : moveTarget;
@@ -2071,9 +1972,7 @@ public class TreasureHunterService
             needPath = false;
         }
 
-        // Same dest: do not re-issue until the cooldown elapses. The old "grace only
-        // before first follow" check re-queued every tick once vnav had moved and then
-        // stopped against chest / prop collision (1805 loop).
+        // The same destination waits for the cooldown; re-issuing every tick looped against chest collision.
         bool sameDestCooling = !drifted
                                && lastNavigateTarget is not null
                                && DateTime.UtcNow - lastNavigateIssuedUtc < SameDestRepathCooldown;
@@ -2085,7 +1984,7 @@ public class TreasureHunterService
             lastNavigateTarget = moveTarget;
             lastNavigateIssuedUtc = DateTime.UtcNow;
 
-            // Straight line keeps vnav running into unlinked ledges so StuckJumpAssist can jump (SH 1842).
+            // Straight line keeps vnav running into unlinked ledges so StuckJumpAssist can jump.
             if (!drifted
                 && IsSameFloor(destination)
                 && player.Position.Distance2D(destination) <= OpenTreasureCofferChain.OffMeshFinishRange)
@@ -2097,8 +1996,6 @@ public class TreasureHunterService
                 vnav.PathfindAndMoveCloseTo(moveTarget, false, moveArrival);
             }
         }
-
-        MaybeMount(moveTarget);
         return true;
     }
 
@@ -2829,12 +2726,6 @@ public class TreasureHunterService
 
             return;
         }
-    }
-
-    private AethernetData ResolveAethernet(HuntAethernet aethernet)
-    {
-        uint placeNameId = (uint)aethernet;
-        return zones.GetZone().GetAetherytes().First(a => a.Id == placeNameId);
     }
 
     private void CompleteHunt()

@@ -3,17 +3,9 @@ using System.Numerics;
 
 namespace BOCCHI.Treasure.Hunt;
 
-/// <summary>
-///     Manual via-points for hunt walks where plain vnav hits hazards (wind updrafts, bad mesh).
-///     Map coords use Dalamud MapUtil (SizeFactor 100, Offset ±1024) for North Horn.
-/// </summary>
 public static class TreasureHuntPathOverrides
 {
-    /// <summary>
-    ///     Pads vnav cannot path to at all. Only list a pad here if vnav genuinely cannot route to it —
-    ///     a pad that is merely awkward is better left in, since the stuck watch skips it for that run anyway.
-    ///     Also remove the pad from treasure_route.json when adding it here.
-    /// </summary>
+    // Also remove a pad added here from treasure_route.json, or the route still walks to it.
     private static readonly HashSet<(ZoneId Zone, uint NodeId)> UnreachableNodes =
     [
         // Unhallowed Hamlet basement — vnav cannot finish the stair run reliably; high death risk.
@@ -22,10 +14,6 @@ public static class TreasureHuntPathOverrides
         (ZoneId.SouthHorn, 1842u),
     ];
 
-    /// <summary>
-    ///     Far-northeast sinking ridge — dense packs break Hide / kill on approach.
-    ///     Map ~33–38x, ~2–4y (2010 / 2054 / 2055 / 2057).
-    /// </summary>
     private static readonly HashSet<(ZoneId Zone, uint NodeId)> DensePackApproachNodes =
     [
         (ZoneId.NorthHorn, 2010u),
@@ -34,39 +22,27 @@ public static class TreasureHuntPathOverrides
         (ZoneId.NorthHorn, 2057u),
     ];
 
-    /// <summary>
-    ///     Minimum Hide enter distance on <see cref="DensePackApproachNodes"/> (yalms).
-    ///     User config still wins when set higher.
-    /// </summary>
     public const float DensePackHideEnterYalms = 25f;
 
-    /// <summary>True when this pad is knowingly unreachable and must be left out of the route.</summary>
     public static bool IsUnreachable(ZoneId zone, uint nodeId) => UnreachableNodes.Contains((zone, nodeId));
 
-    /// <summary>True when approaching this pad should avoid stuck lateral nudges and Hide earlier.</summary>
     public static bool IsDensePackApproach(ZoneId zone, uint nodeId) =>
         DensePackApproachNodes.Contains((zone, nodeId));
 
-    /// <summary>Reach before opening the coffer.</summary>
     private static readonly Dictionary<(ZoneId Zone, uint NodeId), Vector3[]> ApproachByNode = new()
     {
-        // Suspended Masonry_9 — map ~5.4, 34.1; plain path cuts through wind.
-        // Approach via map 3.4, 34.2 then the chest.
+        // Suspended Masonry_9, map ~5.4, 34.1: the plain path cuts through the wind; via map 3.4, 34.2.
         [(ZoneId.NorthHorn, 2061)] =
         [
             new(-904f, 157.8f, 636f),
         ],
-        // Suspended Masonry lower pad — map ~8.6, 35.8; vnav cuts off the island edge (#173).
-        // Keep the near island via only — (-700,160,800) is off-mesh (~100y west) and pathfind fails.
-        // Do not use this via when leaving for 2037 (Y~86): it stays on the island. Cliff
-        // hops drop the departure via and Return when the walk idles at the edge.
+        // Suspended Masonry lower pad, map ~8.6, 35.8: only the near-island via is on the mesh.
         [(ZoneId.NorthHorn, 2058)] =
         [
             new(-640f, 160.1f, 780f),
         ],
     };
 
-    /// <summary>Leave through after the coffer so the next leg does not re-enter the hazard.</summary>
     private static readonly Dictionary<(ZoneId Zone, uint NodeId), Vector3[]> DepartureByNode = new()
     {
         // Map 3.1, 34.3 safe exit.

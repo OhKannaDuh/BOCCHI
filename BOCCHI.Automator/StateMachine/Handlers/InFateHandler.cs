@@ -94,8 +94,7 @@ public class InFateHandler
 
     public override void Exit(AutomatorState next)
     {
-        // Drop SuspendTravel first so DisableAi actually turns combat off while down.
-        // After raise, Pathfinding walks back to handoff if EventId alone is not enough.
+        // Drop SuspendTravel first, or DisableAi leaves combat on while down.
         if (next == AutomatorState.Dead)
         {
             memory.Forget<SuspendTravelForActivityMemory>();

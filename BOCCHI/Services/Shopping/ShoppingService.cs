@@ -74,8 +74,7 @@ public sealed class ShoppingService(
         }
 
         logger.Debug("[Shopping] ForceStop");
-        // Do not NotifyShoppingEnded here — Emergency Stop is mid-teardown (stopping=true)
-        // and must not Resume hunts. Caller clears suspend / stops modes.
+        // No NotifyShoppingEnded here: Emergency Stop is mid-teardown and must not resume hunts.
         AbortShopping(resumeAutomation: false, cancelKnightshopper: true);
     }
 

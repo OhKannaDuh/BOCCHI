@@ -4,6 +4,8 @@ namespace BOCCHI.Treasure.Hunt;
 
 public static class HuntDistances
 {
+    public const float RouteHandoff = 30f;
+
     public const float MatchRadius = 120f;
 
     public const float MatchRadiusSq = MatchRadius * MatchRadius;

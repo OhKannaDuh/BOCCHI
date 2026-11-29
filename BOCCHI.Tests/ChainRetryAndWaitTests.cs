@@ -9,7 +9,6 @@ namespace BOCCHI.Tests;
 
 public class ChainRetryAndWaitTests
 {
-    // Audit: transient chain failures must retry up to the successful attempt.
     [Fact]
     public async Task RetrySucceedsOnThirdAttempt()
     {
@@ -27,7 +26,6 @@ public class ChainRetryAndWaitTests
         Assert.Equal(3, context.GetData<int>("ChainAttempt"));
     }
 
-    // Audit: persistent chain failures must stop at MaxAttempts.
     [Fact]
     public async Task RetryFailsAtMaximumAttempts()
     {
@@ -50,7 +48,6 @@ public class ChainRetryAndWaitTests
         Assert.Equal(2, context.GetData<int>("ChainAttempt"));
     }
 
-    // Audit: WaitUntil must recheck its predicate and finish once it becomes true.
     [Fact]
     public async Task WaitUntilSucceedsWhenPredicateTurnsTrue()
     {
@@ -71,7 +68,6 @@ public class ChainRetryAndWaitTests
         Assert.True(allChecksOnMain);
     }
 
-    // Audit: WaitUntil must fail instead of waiting forever after its deadline.
     [Fact]
     public async Task WaitUntilFailsAfterTimeout()
     {
@@ -85,7 +81,6 @@ public class ChainRetryAndWaitTests
         Assert.Contains("WaitUntil timed out", result.ErrorMessage);
     }
 
-    // Audit: a zero WaitUntil timeout must evaluate exactly once rather than wait forever.
     [Fact]
     public async Task WaitUntilWithZeroTimeoutChecksOnceAndFails()
     {
@@ -104,7 +99,6 @@ public class ChainRetryAndWaitTests
         Assert.Equal(1, checks);
     }
 
-    // Audit: cancelling an active WaitUntil must cancel the chain and skip later steps.
     [Fact]
     public async Task WaitUntilCancellationCancelsChain()
     {
@@ -129,7 +123,6 @@ public class ChainRetryAndWaitTests
         Assert.False(ranAfter);
     }
 
-    // Audit: a thrown step must retain its original exception and identify the failing step.
     [Fact]
     public async Task StepExceptionKeepsOriginalExceptionAndStepName()
     {

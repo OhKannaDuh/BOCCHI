@@ -276,7 +276,7 @@ public class NorthHorn
                 2073, [
                     new(new(-113.4943f, 5.0879984f, -74.15943f), 99),
                     new(new(-960f, 48f, -425.8f), 99),
-                    // Map ~4.8, 10.1 (was ~4.8, 9.7 / <-834, -587.4>; Eureka Linker ~4.7, 9.7)
+                    // Map ~4.8, 10.1
                     new(new(-834f, 18.913685f, -569f), 99),
                     new(new(-853.493f, 58f, -323.8983f), 99),
                     new(new(-586.3f, 47.81013f, -715.2f), 99),
@@ -302,15 +302,14 @@ public class NorthHorn
                     new(new(47.6f, 3.8843424f, -218.3f), 99),
                     new(new(-269.6122f, 107.93719f, 875.6997f), 99),
                     new(new(-15.89468f, 4.0000005f, -20.29277f), 99),
-                    // Map ~6.1, 11.4 (was ~6.5, 11.6 / <-747.4, -492.1>; Eureka Linker)
+                    // Map ~6.1, 11.4
                     new(new(-769.25f, 28.97f, -504.51f), 99),
-                    // Map ~15.3, 21.5 — next to carrot #1; EurekaTracker counter 74. Missing from
-                    // earlier lists so the farm swept nearby pads and never walked here.
+                    // Map ~15.3, 21.5, next to carrot 1
                     new(new(-259.6f, 3.6823246f, 56.9f), 99),
-                    // Map ~16.8, 22.3 — old Y≈3–6 points were off-mesh and stuck the farm (#176).
+                    // Map ~16.8, 22.3; lower points here are off-mesh
                     new(new(-184f, 53.15f, 91f), 99),
                     new(new(-172.6f, 53.15f, 103.2f), 99),
-                    // Map ~5.9, 35.2 — high island (Linker ~4.6, 36.3 is a different pad, already in reroll).
+                    // Map ~5.9, 35.2, high island
                     new(new(-779f, 160f, 686f), 99),
                 ]
             }
@@ -331,7 +330,7 @@ public class NorthHorn
         new(new(-585f, 160f, 842f), 99),
         new(new(-656.9f, 23.036425f, -799.3f), 99),
         new(new(-839.9977f, 160f, 740f), 99),
-        // Map ~5.9, 35.2 — high-island 2nd-chance pad (Linker listed the neighbor at ~4.6, 36.3).
+        // Map ~5.9, 35.2, high-island second-chance pad
         new(new(-779f, 160f, 686f), 99),
         new(new(-487.8f, 48.000015f, -953.2f), 99),
         new(new(-603f, 32f, -869f), 99),

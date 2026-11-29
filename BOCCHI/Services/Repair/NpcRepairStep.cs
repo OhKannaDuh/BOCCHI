@@ -80,8 +80,7 @@ public class NpcRepairStep
 
             if (!repair->RepairAllButton->IsEnabled)
             {
-                // Button disabled while gear still needs repair = UI not ready / wrong state.
-                // Do not treat as success (that was "walk to NPC, leave without repairing").
+                // A disabled button while gear still needs repair means the UI is not ready, not success.
                 if (repairService.ShouldRepair())
                 {
                     return StepResult.Failure("RepairAll not ready");

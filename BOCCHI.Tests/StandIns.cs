@@ -3,7 +3,6 @@ using Ocelot.Services.Logger;
 
 namespace BOCCHI.Tests;
 
-// Stands in for any game or plugin interface: every member answers with a default unless a test says otherwise.
 public class StandIn : DispatchProxy
 {
     private readonly Dictionary<string, Func<object?[], object?>> answers = new(StringComparer.Ordinal);

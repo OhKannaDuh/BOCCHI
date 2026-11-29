@@ -15,10 +15,8 @@ using Xunit;
 
 namespace BOCCHI.Tests;
 
-// One test per problem that reached players or was found in review, named after what went wrong.
 public class IssueRegressionTests
 {
-    // Audit 119: a class was resolved through its interface, so with two implementations it got the last one.
     [Fact]
     public void EachClassIsBuiltUnderItsOwnTypeAndItsHooksSeeIt()
     {
@@ -64,7 +62,6 @@ public class IssueRegressionTests
         SawAlive: true,
         DeadFor: TimeSpan.FromSeconds(90));
 
-    // Discord: sat on the mount and died when a mob attacked (Ziik, Ryuzo).
     [Theory]
     [InlineData(15, 12, true)]
     [InlineData(15, 15, true)]
@@ -76,7 +73,6 @@ public class IssueRegressionTests
         Assert.Equal(fight, CombatRules.CanFight(yours, attacker));
     }
 
-    // Discord: a stronger mob that keeps chasing has to be fought in the end (pot chests, hunts).
     [Fact]
     public void AMobYouCannotOutrunIsFoughtAfterTenSeconds()
     {
@@ -98,7 +94,6 @@ public class IssueRegressionTests
         Assert.True(timer.Update(true, Start.AddSeconds(22)));
     }
 
-    // Discord (croizat): a raise was not accepted.
     [Fact]
     public void APendingRaiseIsAccepted()
     {
@@ -115,7 +110,6 @@ public class IssueRegressionTests
         Assert.Equal(AutoReviveAction.Nothing, action);
     }
 
-    // Discord (Ziik): an automatic return throws you out of Forked Tower or a CE.
     [Fact]
     public void YouAreNeverReturnedToCampFromForkedTowerOrACriticalEncounter()
     {
@@ -124,7 +118,6 @@ public class IssueRegressionTests
         Assert.Equal(AutoReviveAction.Nothing, action);
     }
 
-    // Owner decision 2026-11-22: no reviving at all in Forked Tower; raises are accepted in FATEs and CEs.
     [Fact]
     public void NothingIsClickedInsideForkedTower()
     {
@@ -140,7 +133,6 @@ public class IssueRegressionTests
         Assert.Equal(AutoReviveAction.AcceptRaise, action);
     }
 
-    // Second opinion: the guard was off when the plugin loaded while you were already dead.
     [Fact]
     public void YouAreNotReturnedIfThePluginNeverSawYouAlive()
     {
@@ -156,7 +148,6 @@ public class IssueRegressionTests
         Assert.Equal(AutoReviveAction.ReturnToCamp, AutoReviveRule.Decide(Dead with { DeadFor = TimeSpan.FromSeconds(60) }).Action);
     }
 
-    // Second opinion: with a raise pending, a return prompt must not be answered as if it were the raise.
     [Fact]
     public void AReturnPromptIsNotTreatedAsARaise()
     {
@@ -172,7 +163,6 @@ public class IssueRegressionTests
         Assert.Equal(AutoReviveAction.Nothing, AutoReviveRule.Decide(Dead with { PromptOpen = false }).Action);
     }
 
-    // Audit 76: a dip that lasted two reads (stack moved, inventory re-sync) was counted as income when it came back.
     [Fact]
     public void ACurrencyDipOverSeveralReadsIsNotCountedAsIncome()
     {
@@ -190,7 +180,6 @@ public class IssueRegressionTests
         Assert.Equal(100f / 15 * 3600, tracker.GetHistory(TimeSpan.FromSeconds(15)).Sum(), 1);
     }
 
-    // The party-invite box must never be mistaken for the return box.
     [Fact]
     public void APromptOnlyMatchesItsOwnTemplate()
     {
@@ -201,18 +190,6 @@ public class IssueRegressionTests
         Assert.True(ReturnYesNo.MatchesTemplate("Return to the base camp?", "Return to the base camp?"));
     }
 
-    // Discord (Godfrey): mounted up again just to walk the last few yalms to a pot.
-    [Fact]
-    public void NoMountForAShortHopNextToAPot()
-    {
-        Vector3 pot = new(100f, 0f, 100f);
-
-        Assert.True(PathMounting.IsShortHopNearPot(new(110f, 0f, 100f), new(95f, 0f, 100f), [pot], 30f));
-        Assert.False(PathMounting.IsShortHopNearPot(new(300f, 0f, 100f), new(95f, 0f, 100f), [pot], 30f));
-        Assert.False(PathMounting.IsShortHopNearPot(new(110f, 0f, 100f), new(95f, 0f, 100f), [], 30f));
-    }
-
-    // Discord (Godfrey): the pot waiting spots were too far from the pot.
     [Fact]
     public void ThePotWaitingRingStaysCloseToThePot()
     {
@@ -226,7 +203,6 @@ public class IssueRegressionTests
         }
     }
 
-    // Discord (Ziik): Mob Farmer waited 20-30 seconds between pulls with fewer enemies than the minimum.
     [Theory]
     [InlineData(0, 3, 60, false)]
     [InlineData(3, 3, 0, true)]
@@ -239,7 +215,6 @@ public class IssueRegressionTests
             MobFarmerRules.ShouldStartPull(free, minimum, TimeSpan.FromSeconds(waitedSeconds), TimeSpan.FromSeconds(15)));
     }
 
-    // Audit: an enemy Mob Farmer gave up on was ignored for the rest of the session.
     [Fact]
     public void AnEnemyMobFarmerGaveUpOnIsTriedAgainLater()
     {
@@ -252,14 +227,12 @@ public class IssueRegressionTests
         Assert.False(skips.IsSkipped(7, now));
     }
 
-    // Discord (Ziik): the hunt kept getting stuck on the Wanderer's Haven ledge coffer.
     [Fact]
     public void TheLedgeCofferInSouthHornIsSkipped()
     {
         Assert.True(TreasureHuntPathOverrides.IsUnreachable(ZoneId.SouthHorn, 1842));
     }
 
-    // Discord (Dead): with combat set to None, Rotation Solver was left switched on.
     [Fact]
     public void TearingDownTheRotationSwitchesItOffAndForgetsIt()
     {
@@ -275,7 +248,6 @@ public class IssueRegressionTests
         Assert.Equal(["prepare", "enable", "teardown"], rotation.Calls);
     }
 
-    // Audit: a frame longer than a second lost its whole seconds, so timed jobs ran late.
     [Fact]
     public void ALongFrameCountsInFull()
     {
@@ -285,7 +257,6 @@ public class IssueRegressionTests
         Assert.Equal(TimeSpan.FromMilliseconds(500).Ticks, left);
     }
 
-    // Audit: frames were cut to whole milliseconds, so limits ran slow at high frame rates.
     [Fact]
     public void HighFrameRatesKeepTime()
     {
@@ -302,7 +273,6 @@ public class IssueRegressionTests
         Assert.InRange(frames, 72, 73);
     }
 
-    // Audit: retry defaults of "no delay, forever" would freeze the game on a failing step.
     [Fact]
     public void RetryHasSafeDefaults()
     {

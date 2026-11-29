@@ -20,7 +20,6 @@ using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Ocelot.Actions;
 using Ocelot.Extensions;
-using Ocelot.Ipc.Lifestream;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Gate;
 using Ocelot.Services.Logger;
@@ -45,7 +44,6 @@ public class ReturningHandler
     ITreasureHunter hunter,
     IPathfinder pathfinder,
     IVNavmeshIpc vnav,
-    ILifestreamIpc lifestream,
     IObjectTable objects,
     AutomatorConfig config,
     ILogger<ReturningHandler> logger
@@ -137,14 +135,9 @@ public class ReturningHandler
         autoRotation.DisableAi();
         pathfinder.Stop();
         vnav.Stop();
-        AethernetTeleport.AbortIfBusy(lifestream);
         addons.RegisterListener(AddonEvent.PostSetup, "SelectYesno", SelectYesNoListener);
 
-        // Triage (or anything else) can hold us off Returning for a long time while the latch's
-        // QueuedAt keeps ticking — without a refresh the CastAttemptBudget expires the moment we
-        // resume and we skip Return for Teleport. Keep remaining humanize delay; reset the budget.
-        // Survey / opportunistic Sight Return never came from a path handoff — still arm a latch
-        // so CastAttemptBudget can fire (otherwise "Return not ready" forever after FATE/CE).
+        // Refresh the latch, or a long Triage expires its cast budget and Return is skipped.
         if (memory.TryRemember<ReturningStateMemory>(out ReturningStateMemory prior))
         {
             TimeSpan delay = prior.IsReadyToCast()
@@ -238,8 +231,7 @@ public class ReturningHandler
             }
         }
 
-        // Return is blocked in combat; holding VeryHigh forever left status on "Returning to camp"
-        // while standing still (issue #178). Wait for combat to drop, then cast.
+        // Return is blocked in combat; holding priority left you standing still while hit.
         if (conditions[ConditionFlag.InCombat])
         {
             if (EzThrottler.Throttle("ReturningHandler::Combat", 5000))

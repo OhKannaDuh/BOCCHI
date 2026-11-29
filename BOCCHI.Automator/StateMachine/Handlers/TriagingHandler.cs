@@ -1,3 +1,5 @@
+using BOCCHI.Common.Services.Paths;
+using Ocelot.Ipc.MappingTheRealm;
 using BOCCHI.Automator.Data;
 using BOCCHI.Automator.Services;
 using BOCCHI.Common.Config;
@@ -34,9 +36,12 @@ public class TriagingHandler
     ISupportJobFactory supportJobs,
     ISupportJobChanger changer,
     IPathfinder pathfinder,
+    MappingTheRealmTrips trips,
     ILogger<TriagingHandler> logger
 ) : ScoreStateHandler<AutomatorState, StatePriority>(AutomatorState.Triaging)
 {
+    private readonly MappingTheRealmTrip trip = trips.Create("Triage::Corpse");
+
     private static readonly TimeSpan JobSwapSettle = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan SessionTimeout = TimeSpan.FromSeconds(90);
@@ -62,8 +67,7 @@ public class TriagingHandler
 
         if (memory.TryRemember<TriagingMemory>(out TriagingMemory _))
         {
-            // Stay Critical through combat so Returning's VeryHigh latch cannot steal the session
-            // mid-raise (Vertigo: status "Returning to camp" while standing still after a FATE).
+            // Stay Critical through combat so Returning cannot steal the raise.
             return StatePriority.Critical;
         }
 
@@ -85,6 +89,7 @@ public class TriagingHandler
     {
         base.Enter();
         sessionStartedUtc = DateTimeOffset.UtcNow;
+        trip.Cancel();
         pathfinder.Stop();
         memory.TryAdd<TriagingMemory>();
 
@@ -177,17 +182,12 @@ public class TriagingHandler
 
         if (distance > RaiseableCorpses.CastRangeYalms)
         {
-            if (pathfinder.IsIdle())
-            {
-                pathfinder.PathfindAndMoveTo(new(corpse.Position)
-                {
-                    DistanceThreshold = RaiseableCorpses.CastRangeYalms - 2f,
-                    ShouldSnapToFloor = true
-                });
-            }
+            trip.Go(corpse.Position, RaiseableCorpses.CastRangeYalms - 2f, MovementOptions.OnFoot);
 
             return;
         }
+
+        trip.Cancel();
 
         pathfinder.Stop();
         targetManager.Target = corpse;
@@ -227,6 +227,7 @@ public class TriagingHandler
 
     private void FinishTriage()
     {
+        trip.Cancel();
         pathfinder.Stop();
         TriageSession.Clear(memory);
     }

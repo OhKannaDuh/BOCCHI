@@ -14,7 +14,6 @@ public class StateMachineTests
         C,
     }
 
-    // Audit 37: one handler throwing in GetScore stopped every state change, even to Dead.
     [Fact]
     public void AThrowingStateDoesNotBlockTheOthers()
     {
@@ -28,7 +27,6 @@ public class StateMachineTests
         Assert.Equal(TestState.B, machine.State);
     }
 
-    // Audit 38: on a tie the first registered handler won, so the current state was left for nothing.
     [Fact]
     public void OnATieTheCurrentStateStays()
     {

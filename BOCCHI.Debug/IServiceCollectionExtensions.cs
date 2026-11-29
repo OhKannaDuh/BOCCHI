@@ -24,7 +24,7 @@ public static class IServiceCollectionExtensions
         services.AddSingleton<IDebugPanel, TreasureHuntPrecomputePanel>();
         services.AddSingleton<IDebugPanel, TreasureLocationsExportPanel>();
 
-        // Dev-only overlays (CE/aetheryte radius rings). Never ship to players — left on in .21 by mistake.
+        // Dev-only overlays; never ship to players.
         services.AddSingleton<DrawCEs>();
 
         services.AddSingleton<OpenWindows>();

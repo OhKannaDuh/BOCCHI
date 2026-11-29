@@ -37,8 +37,7 @@ public static class KnowledgeThreat
             }
         }
 
-        // Inside Occult Crescent, ForayInfo.Level follows zone sync (South Horn) — using it
-        // makes Hide fire on mobs that will not aggro your real Knowledge (#197).
+        // ForayInfo.Level follows zone sync here; using it made Hide fire on mobs that won't aggro you.
         if (OccultCrescentHelper.IsStateAvailable())
         {
             return null;
@@ -74,8 +73,7 @@ public static class KnowledgeThreat
                 continue;
             }
 
-            // Isleblazer: proximity / unhide handled separately — not a Hide target.
-            // Haunt: sees through Hide — walking stealthed into them is worse than running past.
+            // Isleblazers are handled separately and Haunts see through Hide, so neither is a Hide target.
             if (battle.BaseId == OccultIsleblazerBaseId
                 || battle.NameId == CrescentHauntNameId)
             {

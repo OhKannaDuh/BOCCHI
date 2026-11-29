@@ -8,7 +8,7 @@ using Dalamud.Interface.Utility.Raii;
 using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Config;
 using Ocelot.Extensions;
-using Ocelot.Ipc.Lifestream;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.RotationSolverReborn;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Rotation.Services;
@@ -27,7 +27,7 @@ public class MainRenderer
     OperationalStatusBar statusBar,
     IConfigWindow configWindow,
     IVNavmeshIpc vnav,
-    ILifestreamIpc lifestream,
+    IMappingTheRealmIpc mtr,
     IPluginStatus pluginStatus,
     IRotationSolverRebornIpc rsr,
     AutomatorConfig automatorConfig,
@@ -270,9 +270,9 @@ public class MainRenderer
             return "vnavmesh";
         }
 
-        if (!lifestream.IsAvailable)
+        if (!mtr.IsAvailable)
         {
-            return "Lifestream";
+            return "MappingTheRealm";
         }
 
         if (tab is not (MainWindowSection.Automation or MainWindowSection.MobFarmer))

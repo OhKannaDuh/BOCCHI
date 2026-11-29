@@ -1,23 +1,30 @@
-using BOCCHI.Common.Data.Zones.Graph.Traversal;
+using BOCCHI.Common.Data.Paths;
+using BOCCHI.Common.Data.Zones;
+using BOCCHI.Common.Data.Zones.Graph;
+using Ocelot.Extensions;
+using System.Numerics;
 
 namespace BOCCHI.Automator.Services.Paths;
 
 public static class RouteOptions
 {
-    public static List<IGraphCandidateCalculator> Calculators(bool considerReturn, bool preferReturn)
+    public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp, bool preferReturn)
     {
-        List<IGraphCandidateCalculator> calculators = [];
-        if (!considerReturn || !preferReturn)
-        {
-            calculators.Add(new WalkTeleportWalkCalculator());
-        }
+        float toGoal = from.Distance2D(goal);
+        return preferReturn
+               && camp is { } at
+               && toGoal > NavigationConstants.MaxDirectWalkDistance
+               && from.Distance2D(at) > NavigationConstants.CampRadius
+               && at.Distance2D(goal) < toGoal;
+    }
 
-        calculators.Add(new DirectWalkCalculator());
-        if (considerReturn)
-        {
-            calculators.Add(new ReturnTeleportWalkCalculator());
-        }
-
-        return calculators;
+    public static List<PathStep> Plan(ZoneGraph graph, Vector3 from, Node goal, bool preferReturn)
+    {
+        Vector3? camp = graph.GetBaseCampReturnPositionNode()?.Position;
+        bool returnFirst = ShouldReturnFirst(from, goal.Position, camp, preferReturn);
+        PathStep travel = PathStep.Pathfind(
+            NavigationApproach.ResolveActivityApproach(goal, returnFirst ? camp!.Value : from),
+            NavigationConstants.EventArrivalRadius);
+        return returnFirst ? [PathStep.Return(), travel] : [travel];
     }
 }

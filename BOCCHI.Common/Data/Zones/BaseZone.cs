@@ -112,10 +112,7 @@ public abstract class BaseZone
             return [];
         }
 
-        // Do not gate on IsInBasecamp() — SubAreaPlaceNameId often does not match the
-        // authored BasecampPlaceNameId even while standing at camp. Same BaseId is also
-        // used by some CE event objects, so require proximity to an aetheryte / shard
-        // (or an authored crystal / camp buff point) rather than the main camp only.
+        // SubArea often misses camp and some CE objects share this BaseId, so require being near an aetheryte or crystal.
         Vector3 playerPos = player.Position;
         const float playerRange = KnowledgeCrystalData.NearbySearchRange;
         const float aetheryteRange = 100f;

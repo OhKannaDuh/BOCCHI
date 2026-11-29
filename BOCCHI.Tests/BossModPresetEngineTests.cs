@@ -9,7 +9,6 @@ namespace BOCCHI.Tests;
 
 public class BossModPresetEngineTests
 {
-    // Audit: refused preset writes retry after five seconds instead of every frame.
     [Fact]
     public void RefusedPresetWritesWaitFiveSecondsBeforeRetrying()
     {
@@ -29,7 +28,6 @@ public class BossModPresetEngineTests
         Assert.Equal(6, writes);
     }
 
-    // Audit: re-enabling an armed activity does not poll IPC every frame.
     [Fact]
     public void ArmedActivitySkipsIpcUntilOneSecondHasElapsed()
     {
@@ -45,7 +43,6 @@ public class BossModPresetEngineTests
         Assert.DoesNotContain("Activate", fixture.Calls);
     }
 
-    // Audit: recreating presets during a session preserves its selected rotation kind.
     [Fact]
     public void ForceRecreatePreservesActiveSessionPresetKind()
     {
@@ -58,7 +55,6 @@ public class BossModPresetEngineTests
         Assert.Equal(fixture.Naming.CeFullAr, fixture.Active);
     }
 
-    // Audit: BossMod reloads require movement strategies to be applied again.
     [Fact]
     public void AvailabilityRecoveryReappliesMovementStrategies()
     {

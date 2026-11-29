@@ -3,10 +3,6 @@ using BOCCHI.Common.Data.Zones;
 
 namespace BOCCHI.Treasure.Hunt;
 
-/// <summary>
-///     North Horn carrot tour regions. Death-zone aggro is concentrated in the north
-///     (Moldering / Sinking); keep those together after the safer center and west ridge.
-/// </summary>
 internal enum NorthHornCarrotRegion
 {
     Middle = 0,
@@ -17,10 +13,7 @@ internal enum NorthHornCarrotRegion
 
 internal static class NorthHornCarrotRegions
 {
-    /// <summary>
-    ///     Visit order. This is the single source of truth — <see cref="TourIndex"/> exists so
-    ///     nothing compares raw enum values and quietly disagrees when this array is reordered.
-    /// </summary>
+    // Compare regions through TourIndex, never raw enum values, or reordering this breaks the tour.
     public static readonly NorthHornCarrotRegion[] TourOrder =
     [
         NorthHornCarrotRegion.Middle,
@@ -31,7 +24,6 @@ internal static class NorthHornCarrotRegions
 
     public static bool AppliesTo(ZoneId zone) => zone == ZoneId.NorthHorn;
 
-    /// <summary>Position in <see cref="TourOrder"/>; unlisted regions sort last.</summary>
     public static int TourIndex(NorthHornCarrotRegion region)
     {
         int index = Array.IndexOf(TourOrder, region);
@@ -43,7 +35,6 @@ internal static class NorthHornCarrotRegions
         float x = position.X;
         float z = position.Z;
 
-        // North of Unhallowed Hamlet — the death-zone band. Moldering (west) vs Sinking (east).
         // Checked first so the far-west ridge test below cannot swallow northern pads.
         if (z < -300f)
         {
@@ -52,9 +43,7 @@ internal static class NorthHornCarrotRegions
                 : NorthHornCarrotRegion.Northeast;
         }
 
-        // Suspended Masonry / far west ridge. Its own block rather than part of Northwest:
-        // these sit in the southern half (z up to ~940), so folding them in gave "Northwest"
-        // an ~1800 yalm north-south span and let peel-off wander the length of it.
+        // Kept apart from Northwest: merged, the region spanned ~1800 yalms and peel-off wandered all of it.
         if (x < -400f)
         {
             return NorthHornCarrotRegion.West;

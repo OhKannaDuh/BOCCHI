@@ -17,13 +17,10 @@ public interface IForkedTowerRegistration
 {
     bool IsEnabled { get; }
 
-    /// <summary>The tower Illegal Mode should walk to and wait on, or null to keep farming.</summary>
     CriticalEncounter? FindRegistrable();
 
-    /// <summary>Whether this tower can still be entered from the pad in its current state.</summary>
     bool CanStillEnter(CriticalEncounter tower);
 
-    /// <summary>The player has been teleported into the tower, not just registered on the pad.</summary>
     bool IsInsideTower();
 }
 
@@ -112,8 +109,7 @@ public sealed class ForkedTowerRegistration(
         logger.Info("Forked Tower {Id} not registrable: {Reason} (live events: {Live})", zone.ForkedTowerEventId, reason, live);
     }
 
-    // Boss arenas sit 500+ yalms from the pad. The tower event id may already be current while
-    // registered on the pad, and can linger after a failed entry, so it is not enough on its own.
+    // The tower event id lingers on the pad and after a failed entry, so distance from the pad decides.
     private const float InsideTowerMinDistanceFromPad = 150f;
 
     public bool IsInsideTower()

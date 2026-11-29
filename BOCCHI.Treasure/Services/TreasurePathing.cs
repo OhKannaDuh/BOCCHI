@@ -46,8 +46,7 @@ public static class TreasurePathing
             return true;
         }
 
-        // No polygon near the authored altitude. Same-floor only — using the player's Y while they
-        // stand under an island would snap the pad 50y down and loop (#201).
+        // Same floor only: using the player's Y under an island snapped the pad 50y down and looped.
         if (MathF.Abs(pathable.Y - playerY) <= MaxSnapDeltaY)
         {
             Vector3 atPlayerAltitude = pathable with { Y = playerY };

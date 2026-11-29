@@ -108,8 +108,7 @@ public sealed class MobFarmerYieldService
             return;
         }
 
-        // Finish an in-flight Sight chain even if packs are nearby again (otherwise Sight
-        // completion never clears and the farmer stays suspended / looks like Sight "never casts").
+        // Finish an in-flight Sight chain even with packs nearby, or the farm stays suspended.
         if (startedSight && sightChain is { IsCompleted: true })
         {
             FinishSightChain();
@@ -214,7 +213,6 @@ public sealed class MobFarmerYieldService
                     break;
                 }
 
-                // Plain hunt: ManagedByMobFarmer on hunter. P&T path: ManagedByMobFarmer on pots.
                 if (pots.ManagedByMobFarmer
                     || (hunter.ManagedByMobFarmer && hunter.Running))
                 {
@@ -393,8 +391,7 @@ public sealed class MobFarmerYieldService
             return false;
         }
 
-        // Do not start the chain until dismount + job-swap gates pass — otherwise a step
-        // spins for 15s (Dismount / ToFreelancer / RestoreJob) and the farm sits idle.
+        // Wait for the dismount and job-swap gates, or a step spins for 15 s and the farm idles.
         if (DismountAssist.TryDismount(conditions)
             || PhantomJobChangeGate.IsBlocked(conditions))
         {

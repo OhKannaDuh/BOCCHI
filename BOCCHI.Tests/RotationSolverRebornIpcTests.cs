@@ -7,7 +7,6 @@ namespace BOCCHI.Tests;
 
 public class RotationSolverRebornIpcTests
 {
-    // Audit: an enum subscriber failure still tries the byte action accepted by other RSR builds.
     [Fact]
     public void EnumFailureRetriesThroughByteSubscriber()
     {

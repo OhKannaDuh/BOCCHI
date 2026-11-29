@@ -354,8 +354,7 @@ public unsafe class DebugCommand
 
             any = true;
 
-            // MapMarker.Radius reads 0 for Occult CEs, so the usable size comes from the LGB
-            // MapRange the event points at.
+            // MapMarker.Radius reads 0 for Occult CEs, so the size comes from the LGB MapRange.
             CriticalEncounterArea? area = geometry.TryGet(evt.DynamicEventId, out string lgbDetail);
             string lgb = area is { } a
                 ? string.Format(

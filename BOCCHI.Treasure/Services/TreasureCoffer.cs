@@ -77,8 +77,7 @@ namespace BOCCHI.Treasure.Services
 
         private uint? GetModelId()
         {
-            // Some ObjectKind.Treasure entries use BaseIds outside the Treasure sheet
-            // (e.g. 2007457) — GetRow throws ArgumentOutOfRangeException.
+            // Some Treasure objects use BaseIds outside the sheet, and GetRow throws on them.
             if (!data.GetExcelSheet<XIVTreasure>().TryGetRow(obj.BaseId, out XIVTreasure row))
             {
                 return null;

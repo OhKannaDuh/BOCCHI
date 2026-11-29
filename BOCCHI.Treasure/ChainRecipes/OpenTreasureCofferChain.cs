@@ -89,7 +89,7 @@ public class OpenTreasureCofferChain
                     return true;
                 }
 
-                // Pot reveals often report Y ≈ -500 — use 2D so we still walk up and open (#170).
+                // Pot reveals often report Y ≈ -500 — use 2D so we still walk up and open.
                 float dist2d = player.Position.Distance2D(nearby.Position);
                 if (dist2d > PreferredOpenDistance)
                 {
@@ -150,8 +150,7 @@ public class OpenTreasureCofferChain
     {
         Vector3 moveTarget = PathableWhenFar(destination);
 
-        // Stop only once within Pandora's ≤2y interact gate. Stopping earlier left us
-        // Interact-spamming outside game range until the 45s WaitUntil timed out.
+        // Stop only inside Pandora's 2y interact gate; stopping earlier spammed Interact until the timeout.
         if (player.Position.Distance2D(destination) <= PreferredOpenDistance)
         {
             StopNav();
@@ -213,10 +212,7 @@ public class OpenTreasureCofferChain
         FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure* tr
     )
     {
-        // Only a real Treasure has the Treasure struct behind it. Pot reveals are EventObj, and
-        // reading Flags/State through that cast is reading whatever happens to sit at those
-        // offsets — a junk "already opened" would silently retire an unopened coffer. For those,
-        // the Loot window is the only trustworthy signal.
+        // Pot reveals are EventObj, not Treasure: reading Flags through that cast can retire an unopened coffer.
         if (chest.ObjectKind == DalamudObjectKind.Treasure
             && (tr->Flags.HasFlag(TreasureFlags.Opened)
                 || tr->Flags.HasFlag(TreasureFlags.FadedOut)

@@ -57,7 +57,6 @@ public class PotsTreasureService
 
     public bool ManagedByMobFarmer { get; private set; }
 
-    /// <summary>Farmer timed hunt: keep hunting (with pot interrupts) until one hunt finishes.</summary>
     private bool managedIncludeHunt;
 
     private bool managedHuntStarted;
@@ -440,7 +439,6 @@ public class PotsTreasureService
             return;
         }
 
-        // One hunt finished (after optional pot interrupts) — back to Mob Farmer.
         logger.Debug("Pots & Treasure: farmer timed hunt finished — ending yield");
         StopManagedFromFarmer();
     }

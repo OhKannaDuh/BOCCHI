@@ -108,7 +108,6 @@ public class AutomatorRenderer
 
     public bool ShouldRender() => true;
 
-    // "Illegal Mode does nothing" was the most asked question; say why on screen instead of only in the log.
     private string? WhyIdle()
     {
         if (Automator.IsPotsAndTreasure)

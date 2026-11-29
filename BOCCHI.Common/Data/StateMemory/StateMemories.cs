@@ -383,29 +383,6 @@ public sealed class GoalPathStepMemory(IGoal goal, IPathCalculator calculator, b
 
     public IPathStep? GetNextPathStep() => PathSteps.Count > 0 && PathSteps.TryPeek(out IPathStep? step) ? step : null;
 
-    public bool IsApproachingAethernetTeleport()
-    {
-        if (PathSteps.Count == 0)
-        {
-            return false;
-        }
-
-        using IEnumerator<IPathStep> e = PathSteps.GetEnumerator();
-        if (!e.MoveNext())
-        {
-            return false;
-        }
-
-        if (e.Current.Kind == PathStepKind.Teleport)
-        {
-            return true;
-        }
-
-        return e.Current.Kind == PathStepKind.Pathfind
-               && e.MoveNext()
-               && e.Current.Kind == PathStepKind.Teleport;
-    }
-
     public void DequeuePathStep()
     {
         if (PathSteps.Any())

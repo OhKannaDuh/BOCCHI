@@ -283,8 +283,7 @@ public class TreasureRenderer
                 name,
                 details,
                 pos,
-                $"treasure_{treasure.GameObjectId}",
-                includeTeleport: false);
+                $"treasure_{treasure.GameObjectId}");
         }
     }
 

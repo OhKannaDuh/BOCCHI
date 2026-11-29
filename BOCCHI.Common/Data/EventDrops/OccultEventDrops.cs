@@ -2,9 +2,6 @@ using BOCCHI.Common.Data.Zones;
 
 namespace BOCCHI.Common.Data.EventDrops;
 
-/// <summary>
-///     Authored FATE/CE reward icons (demiatma / notes / soul shards) keyed by Occult zone.
-/// </summary>
 public static class OccultEventDrops
 {
     private static readonly Dictionary<ZoneId, Dictionary<uint, EventDropInfo>> Fates = new()
@@ -92,7 +89,6 @@ public static class OccultEventDrops
         return false;
     }
 
-    /// <summary>Looks up a note across South and North Horn FATE tables (id space does not overlap).</summary>
     public static bool TryGetNoteForFate(uint fateId, out MonsterNote note)
     {
         foreach (Dictionary<uint, EventDropInfo> table in Fates.Values)
@@ -108,7 +104,6 @@ public static class OccultEventDrops
         return false;
     }
 
-    /// <summary>Looks up a note across South and North Horn CE tables (id space does not overlap).</summary>
     public static bool TryGetNoteForCriticalEncounter(uint encounterId, out MonsterNote note)
     {
         foreach (Dictionary<uint, EventDropInfo> table in CriticalEncounters.Values)

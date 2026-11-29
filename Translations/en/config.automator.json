@@ -129,8 +129,8 @@
       "tooltip": "Stay on your mount while waiting for a Critical Encounter or for Forked Tower to start."
     },
     "stop_after_return": {
-      "label": "Stop after return and teleport",
-      "tooltip": "Semi-automatic: BOCCHI only gets you close to the next FATE or CE (Return and aethernet), then stops so you walk and fight yourself. If walking is quickest, it stops right away. Start Illegal Mode again for the next one.\nLeave it unticked for full automation, including the fighting."
+      "label": "Stop after Return",
+      "tooltip": "Semi-automatic: BOCCHI only uses Return to get you closer to the next FATE or CE, then stops so you walk and fight yourself. If Return doesn't help, it stops right away. Start Illegal Mode again for the next one.\nLeave it unticked for full automation, including the fighting."
     },
     "phantom_jobs_leveling_mode": {
       "label": "Level phantom jobs automatically",

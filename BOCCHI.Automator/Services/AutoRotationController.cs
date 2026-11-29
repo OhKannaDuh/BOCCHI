@@ -127,7 +127,7 @@ public class AutoRotationController(
             return;
         }
 
-        // Re-issuing Enable every tick made RSR flip Targeting Henched ↔ Off in FATEs (Lumi).
+        // Re-issuing Enable every tick made RSR flip Targeting between Henched and Off in FATEs.
         if (lastEnabledActivity == activity)
         {
             return;

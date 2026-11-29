@@ -53,14 +53,8 @@ public class TeleportCommand
             return;
         }
 
-        if (!navigation.CanTeleport(target, out string? reason))
-        {
-            chat.PrintError(reason ?? "Cannot teleport.");
-            return;
-        }
-
-        navigation.TeleportToward(target, "Slash teleport", "slash_tp");
-        chat.Print("Teleporting…");
+        navigation.PathTo(target, "Slash teleport", "slash_tp");
+        chat.Print("Travelling…");
     }
 
     private Vector3? GetFateDestination(bool pots)

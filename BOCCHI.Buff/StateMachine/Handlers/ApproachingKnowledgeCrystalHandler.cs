@@ -1,3 +1,4 @@
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.Buff.Data;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Aethernet;
@@ -21,11 +22,12 @@ public class ApproachingKnowledgeCrystalHandler
     IPlayer player,
     IPathfinder pathfinder,
     ICondition conditions,
-    IObjectTable objects,
     IAutomatorMemory memory,
-    MovementConfig movement
+    MappingTheRealmTrips trips
 ) : FlowStateHandler<BuffState>(BuffState.ApproachingKnowledgeCrystal)
 {
+    private readonly MappingTheRealmTrip trip = trips.Create("Buff::Crystal");
+
     private const float CrystalInteractionRange = 5f;
 
     private const float CrystalApproachRange = CrystalInteractionRange - 1.25f;
@@ -53,6 +55,7 @@ public class ApproachingKnowledgeCrystalHandler
 
         if (inRange)
         {
+            trip.Cancel();
             pathfinder.Stop();
 
             if (conditions[ConditionFlag.BetweenAreas]
@@ -67,6 +70,7 @@ public class ApproachingKnowledgeCrystalHandler
 
         if (manual)
         {
+            trip.Cancel();
             pathfinder.Stop();
             memory.Forget<ApplyingBuffsMemory>();
             memory.Forget<ManualBuffRunMemory>();
@@ -83,24 +87,11 @@ public class ApproachingKnowledgeCrystalHandler
 
         float distToDest = player.Position.Distance2D(destination);
 
-        if (pathfinder.GetState() == PathfindingState.Idle && distToDest > ArrivalRadius + ArrivalSlack)
+        // The approach point moves with you, so a running trip must not be replaced every tick.
+        if (distToDest > ArrivalRadius + ArrivalSlack && !trip.IsRunning)
         {
-            pathfinder.PathfindAndMoveTo(new(destination)
-            {
-                DistanceThreshold = ArrivalRadius,
-                // Crystal pads sit on aetheryte mesh — floor snap jumps to the wrong side.
-                ShouldSnapToFloor = false,
-            });
+            trip.Go(destination, ArrivalRadius);
         }
-
-        MountWait.TryCastIfNeeded(
-            conditions,
-            objects,
-            destination,
-            movement.ShouldAutoMount,
-            movement.PreferredMountId,
-            inBaseCamp: zone.IsInBasecamp(),
-            zone: zone);
 
         return null;
     }

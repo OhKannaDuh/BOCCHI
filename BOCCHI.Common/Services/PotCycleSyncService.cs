@@ -509,8 +509,7 @@ public sealed class PotCycleSyncService
         lastFetchedInstanceKey = null;
         fetchMissRetryUntilUtc = DateTime.MinValue;
 
-        // Do not clear the pot timer on FATE-roster churn. Local/remote anchors re-validate
-        // when the next pot is seen; wiping here caused "next pot → unknown".
+        // Do not clear the pot timer on FATE churn; wiping it showed "next pot: unknown".
         logger.Debug(
             firstKey
                 ? "instance key from fate={FateId} epoch={Epoch} key={KeyPrefix}…"
@@ -553,8 +552,7 @@ public sealed class PotCycleSyncService
         fetchRateLimitDelay = FetchRateLimitMinDelay;
         loggedFetchRateLimit = false;
 
-        // Entering a zone (or returning after leave) must not keep a previous instance's pot clock.
-        // Stale HasKnownAnchor blocks sync fetch and makes Illegal Mode leave for pots too early/late.
+        // A new zone visit must not keep the previous instance's pot clock, or pots are left for too early or late.
         potCycles.Invalidate(territory, "new island/instance fingerprint");
     }
 

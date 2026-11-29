@@ -17,7 +17,7 @@ public sealed class ChangelogPopupService
 
     public void OnStart()
     {
-        // Defer off StartHost — same rationale as MOTD (avoid load-time deadlock).
+        // Deferred off StartHost like the MOTD, or loading can deadlock.
         framework.RunOnTick(TryShowOnce);
     }
 

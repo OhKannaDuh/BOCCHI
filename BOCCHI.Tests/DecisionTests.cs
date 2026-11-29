@@ -3,7 +3,6 @@ using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Mobs;
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.Zones.Graph;
-using BOCCHI.Common.Data.Zones.Graph.Traversal;
 using BOCCHI.Common.Services.Logging;
 using Ocelot.Chain;
 using Ocelot.Chain.Middleware.Step;
@@ -90,44 +89,6 @@ public class DecisionTests
     }
 
     [Fact]
-    public async Task TheCheapestRouteWins()
-    {
-        GraphTraverser traverser = new(null!, null!, new QuietLog<DecisionTests>());
-        traverser.AddCalculator(new FixedRoute("walk", 300f, PathStep.Pathfind(Vector3.One)));
-        traverser.AddCalculator(new FixedRoute("return", 120f, PathStep.Return()));
-
-        List<PathStep> steps = await traverser.FindPath(Vector3.Zero, new Node());
-
-        Assert.Equal(PathStepKind.Return, Assert.Single(steps).Kind);
-    }
-
-    [Fact]
-    public async Task ARouteThatCannotBeatTheBestIsNotCalculated()
-    {
-        FixedRoute expensive = new("direct", 500f, PathStep.Pathfind(Vector3.One), lowerBound: 400f);
-        FixedRoute needed = new("shortcut", 80f, PathStep.Pathfind(Vector3.One), lowerBound: 50f);
-        GraphTraverser traverser = new(null!, null!, new QuietLog<DecisionTests>());
-        traverser.AddCalculator(expensive);
-        traverser.AddCalculator(needed);
-        traverser.AddCalculator(new FixedRoute("return", 120f, PathStep.Return()));
-
-        List<PathStep> steps = await traverser.FindPath(Vector3.Zero, new Node());
-
-        Assert.False(expensive.Calculated);
-        Assert.True(needed.Calculated);
-        Assert.Equal(PathStepKind.Pathfind, Assert.Single(steps).Kind);
-    }
-
-    [Fact]
-    public async Task NoRouteGivesNoSteps()
-    {
-        GraphTraverser traverser = new(null!, null!, new QuietLog<DecisionTests>());
-        traverser.AddCalculator(new FixedRoute("none", null));
-
-        Assert.Empty(await traverser.FindPath(Vector3.Zero, new Node()));
-    }
-
-    [Fact]
     public void TheSameLogLineInARowIsCountedNotRepeated()
     {
         DateTime now = new(2026, 11, 23, 12, 0, 0);
@@ -188,22 +149,6 @@ public class DecisionTests
 
         Assert.False(result.IsSuccess);
         Assert.Equal(4, calls);
-    }
-
-    private sealed class FixedRoute(string key, float? cost, PathStep? step = null, float? lowerBound = null)
-        : IGraphCandidateCalculator
-    {
-        public bool Calculated { get; private set; }
-
-        public string Key() => key;
-
-        public float? LowerBoundCost(ZoneGraph graph, Vector3 start, Node goal) => lowerBound;
-
-        public Task<TraversalCandidate?> CalculateAsync(ZoneGraph graph, Vector3 start, Node goal, IPathfinder pathfinder)
-        {
-            Calculated = true;
-            return Task.FromResult(cost is { } value ? new TraversalCandidate(value, [step!]) : null);
-        }
     }
 
     private sealed class NamedStep : IStep

@@ -49,8 +49,7 @@ public sealed class NinjaHideAssist(
 
     private DateTime? quietSinceUtc;
 
-    // The threat check flips often (a mob steps out of range, a gap between legs); swapping back at once
-    // dropped Hide, then swapped to Ninja again and waited out the 20 s recast.
+    // The threat check flips often; swapping back at once dropped Hide and waited out the 20 s recast again.
     public void RestorePreviousGearsetWhenQuiet()
     {
         quietSinceUtc ??= DateTime.UtcNow;

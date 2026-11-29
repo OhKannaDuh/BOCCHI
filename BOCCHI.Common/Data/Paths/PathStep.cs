@@ -15,13 +15,11 @@ public interface IPathStep
 }
 
 public abstract record PathStepType;
-public sealed record Teleport(uint id) : PathStepType;
 public sealed record Pathfind(Vector3 destination, float range) : PathStepType;
 public sealed record Return : PathStepType;
 
 public enum PathStepKind
 {
-    Teleport,
     Pathfind,
     Return
 }
@@ -38,18 +36,10 @@ public class PathStep : IPathStep
         return PathStepData switch
         {
             Pathfind(var destination, var range) => $"Pathfind to {destination:f2} (range = {range:f2})",
-            Teleport(var id) => $"Teleport to {id}",
             Return _ => "Return to Basecamp",
             var _ => throw new ArgumentOutOfRangeException(nameof(PathStepData))
         };
     }
-
-    public static PathStep Teleport(uint id) =>
-        new()
-        {
-            PathStepData = new Teleport(id),
-            Kind = PathStepKind.Teleport
-        };
 
     public static PathStep Pathfind(Vector3 destination, float range = 0f) =>
         new()

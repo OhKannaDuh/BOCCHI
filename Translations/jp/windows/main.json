@@ -37,8 +37,6 @@
     "goal": "目標",
     "route": "ルート",
     "path_step_walk": "移動中",
-    "path_step_teleport": "テレポート中",
-    "path_step_teleport_to": "{0} へテレポート",
     "path_step_return": "ベースキャンプへ帰還中",
     "chests": "マジックポット宝箱",
     "plugin_missing": "{0} が動いていません。このモードには必要です。",
@@ -150,7 +148,7 @@
       "time_idle": "待機時間",
       "description": "FATE、クリティカルエンカウント、マジックポットを次々に自動でこなします。",
       "why": {
-        "stop_after_return": "一時停止中：「デジョンとテレポのあと停止」がオンのため、残りは自分で移動します。次へ進むには停止して再開してください。",
+        "stop_after_return": "一時停止中：「デジョンのあと停止」がオンのため、残りは自分で移動します。次へ進むには停止して再開してください。",
         "nothing_allowed": "やることがありません：FATE、CE、マジックポットの設定がすべてオフです。",
         "waiting": "許可した FATE や CE が始まるのを待っています。"
       }
@@ -270,8 +268,6 @@
       "using_item": "フォーチュンキャロット使用",
       "waiting_for_bunny": "バニーチェスト待ち",
       "opening_bunny": "バニーチェスト開封中",
-      "approaching_aetheryte": "エーテルへ移動中",
-      "teleporting": "イーサネット転送中",
       "returning": "ベースキャンプへデジョン中"
     },
     "active_compact": "銅 {0}/{1}  ·  銀 {2}/{3}"

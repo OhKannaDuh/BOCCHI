@@ -12,6 +12,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Ocelot.Actions;
 using Ocelot.Chain;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
 using Ocelot.Services.Logger;
@@ -25,6 +26,7 @@ public sealed unsafe class CombatPathfindCancelService
     IClientState client,
     IPathfinder pathfinder,
     IVNavmeshIpc vnav,
+    IMappingTheRealmIpc mtr,
     IChainManager chains,
     IAutomatorMemory memory,
     IAutomator automator,
@@ -157,21 +159,13 @@ public sealed unsafe class CombatPathfindCancelService
 
     private void CancelPathfinding()
     {
-        // Don't abort aethernet Teleport mid-hop, or the Pathfind onto the pad before it —
-        // combat while walking to the camp pad was dropping Return→TP and remounting (#174).
-        if (memory.TryRemember<GoalPathStepMemory>(out GoalPathStepMemory path)
-            && path.IsApproachingAethernetTeleport())
-        {
-            return;
-        }
-
         logger.Debug("Combat action used — canceling pathfinding");
         pathfinder.Stop();
         vnav.Stop();
+        mtr.Stop();
         chains.CancelWhere(name =>
             name.StartsWith("ActivityGoto::", StringComparison.Ordinal)
-            || (PathStepSoftStop.IsPathStepChain(name)
-                && !name.StartsWith($"{PathStepSoftStop.Prefix}Teleport", StringComparison.Ordinal)));
+            || PathStepSoftStop.IsPathStepChain(name));
 
         memory.Forget<GoalPathStepMemory>();
         memory.Forget<BaseTeleportDelayMemory>();

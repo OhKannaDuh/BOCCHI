@@ -1,3 +1,5 @@
+using System.Numerics;
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.Common.Data.CriticalEncounters;
 using BOCCHI.Common.Data.Goals;
 using BOCCHI.Automator.Data;
@@ -9,7 +11,6 @@ using BOCCHI.Common.Data.Fates;
 using BOCCHI.Common.Data.MobFarmer;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph.Traversal;
 using BOCCHI.Common.Data.Zones.Graph;
 using BOCCHI.Common.Services;
 using BOCCHI.Fates.Services;
@@ -20,6 +21,7 @@ using Dalamud.Game.ClientState.Fates;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Plugin.Services;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Services.Data;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
@@ -30,10 +32,8 @@ using Xunit;
 
 namespace BOCCHI.Tests;
 
-// The behaviours that live inside game-facing code, run against stand-ins for the game.
 public class GameBehaviourTests
 {
-    // Discord (croizat): a mob dragged to a pot / CE waiting spot killed you while you waited.
     [Fact]
     public void AMobThatFollowsYouToAWaitingSpotOutranksWaiting()
     {
@@ -50,7 +50,7 @@ public class GameBehaviourTests
             null!,
             StandIn.For<IFateRepository>(),
             OccultCrescent(z => z.Answers("IsPotFate", true).Answers("GetPotFateData", new List<ActivityData> { new(2073, System.Numerics.Vector3.Zero) })),
-            new MovementConfig(),
+            new MappingTheRealmTrips(null!, null!, null!, null!, null!, null!, null!),
             null!);
         Assert.Equal(StatePriority.VeryHigh, waiting.GetScore());
         memory.TryAdd<WaitingForPotFateMemory>();
@@ -66,7 +66,6 @@ public class GameBehaviourTests
         Assert.Equal(StatePriority.High, handler.GetScore());
     }
 
-    // Stepping just outside the pot ring picked a random point across the pot, far enough to mount.
     [Fact]
     public void LeavingThePotRingWalksBackOnYourSide()
     {
@@ -81,7 +80,6 @@ public class GameBehaviourTests
         }
     }
 
-    // Died on a Mob Farmer pot trip: a CE that was not the goal switched off fighting back, and nothing else took the fight.
     [Fact]
     public void BeingInsideAnotherCeDoesNotStopFightingBack()
     {
@@ -107,7 +105,6 @@ public class GameBehaviourTests
         Assert.True(handler.GetScore() > StatePriority.VeryHigh);
     }
 
-    // Discord (Ziik): the second pot chest search walked back to the first pot's spots.
     [Fact]
     public void LeftoverFirstPotSpotsAreDroppedOnceAChestIsOpened()
     {
@@ -127,7 +124,6 @@ public class GameBehaviourTests
         Assert.Single(farm.Candidates);
     }
 
-    // Discord (Alho): Mob Farmer spent cooldowns and phantom actions before the pack was gathered.
     [Fact]
     public void MobFarmerOnlyRunsTheRotationToTagAnEnemyUntilTheFight()
     {
@@ -154,7 +150,6 @@ public class GameBehaviourTests
         Assert.Equal(["tick"], combat.Calls);
     }
 
-    // Your log, 01:48:40 / 01:49:04: an extra Return fired right after the hunt was paused.
     [Fact]
     public void AQueuedReturnIsForgottenWhenAHuntTakesOver()
     {
@@ -168,7 +163,6 @@ public class GameBehaviourTests
         Assert.False(memory.TryRemember<WaitingForPotFateMemory>(out WaitingForPotFateMemory _));
     }
 
-    // Discord (Rytlockie): wait a little before raising so nearby healers get the chance.
     [Theory]
     [InlineData(0, 0, TriageStage.Raising)]
     [InlineData(4, 5, TriageStage.Waiting)]
@@ -182,44 +176,36 @@ public class GameBehaviourTests
             TriageRules.Stage(TimeSpan.FromSeconds(elapsedSeconds), TimeSpan.FromSeconds(delaySeconds), TimeSpan.FromSeconds(90)));
     }
 
-    // GitHub #226: walked through mobs to a shard instead of using Return.
+    private static readonly Vector3 Camp = new(820, 72, -690);
+
     [Fact]
-    public void PreferringReturnRemovesTheWalkToAShardOnLongTrips()
+    public void ReturnIsUsedForLongTripsWhenCampIsCloserToTheGoal()
     {
-        Assert.Contains(RouteOptions.Calculators(considerReturn: true, preferReturn: false), c => c is WalkTeleportWalkCalculator);
-        Assert.DoesNotContain(RouteOptions.Calculators(considerReturn: true, preferReturn: true), c => c is WalkTeleportWalkCalculator);
-        Assert.Contains(RouteOptions.Calculators(considerReturn: true, preferReturn: true), c => c is ReturnTeleportWalkCalculator);
-    }
+        Vector3 farFromCamp = new(-600, 70, -600);
+        Vector3 goalNearCamp = new(500, 72, -500);
 
-    // Discord (Banyue, M1): with Return preferred, trips from camp walked the whole way because Return has no route from camp.
-    [Fact]
-    public async Task ThereIsNoReturnRouteFromCampSoTheShardRouteMustStay()
-    {
-        ZoneGraph graph = new();
-        Node aetheryte = new() { Type = NodeType.BaseCampAetheryte, Position = new(830, 72, -695) };
-        Node returnSpot = new() { Type = NodeType.BaseCampReturnPosition, Position = new(820, 72, -690) };
-        Node goal = new() { Type = NodeType.NormalFate, Position = new(-589, 96, 333) };
-        graph.AddNode(aetheryte);
-        graph.AddNode(returnSpot);
-        graph.AddNode(goal);
-        graph.AddEdge(returnSpot.Id, aetheryte.Id, 10, EdgeType.Walk);
-
-        TraversalCandidate? fromCamp = await new ReturnTeleportWalkCalculator().CalculateAsync(graph, new(825, 72, -692), goal, null!);
-
-        Assert.Null(fromCamp);
-        Assert.Contains(RouteOptions.Calculators(considerReturn: true, preferReturn: fromCamp != null), c => c is WalkTeleportWalkCalculator);
+        Assert.True(RouteOptions.ShouldReturnFirst(farFromCamp, goalNearCamp, Camp, preferReturn: true));
+        Assert.False(RouteOptions.ShouldReturnFirst(farFromCamp, goalNearCamp, Camp, preferReturn: false));
     }
 
     [Fact]
-    public void ShortTripsKeepTheShardWalkAndNeverUseReturn()
+    public void ReturnIsNotUsedFromCampOrForShortTrips()
     {
-        List<IGraphCandidateCalculator> calculators = RouteOptions.Calculators(considerReturn: false, preferReturn: true);
+        Vector3 goal = new(-589, 96, 333);
 
-        Assert.Contains(calculators, c => c is WalkTeleportWalkCalculator);
-        Assert.DoesNotContain(calculators, c => c is ReturnTeleportWalkCalculator);
+        Assert.False(RouteOptions.ShouldReturnFirst(new(825, 72, -692), goal, Camp, preferReturn: true));
+        Assert.False(RouteOptions.ShouldReturnFirst(goal + new Vector3(30, 0, 0), goal, Camp, preferReturn: true));
     }
 
-    // Discord (Balder): with "Do FATEs" off, Illegal Mode waited at a CE while a pot was due.
+    [Fact]
+    public void ReturnIsNotUsedWhenItWouldTakeYouFartherFromTheGoal()
+    {
+        Vector3 from = new(-100, 70, 0);
+        Vector3 goalAwayFromCamp = new(-700, 70, 400);
+
+        Assert.False(RouteOptions.ShouldReturnFirst(from, goalAwayFromCamp, Camp, preferReturn: true));
+    }
+
     [Fact]
     public void APotFateIsStillWantedWithDoFatesOffWhenAPotSettingIsOn()
     {
@@ -244,7 +230,6 @@ public class GameBehaviourTests
             null!,
             new QuietLog<InCombatHandler>());
 
-    // Audit 127: a spot saved in South Horn was picked in North Horn.
     [Fact]
     public void MobFarmerSkipsSpotsSavedInTheOtherZone()
     {

@@ -38,15 +38,11 @@ public static class DismountAssist
 
         if (!mounted)
         {
-            // On foot already. Dismounting leaves a jump/landing beat and actions fail with
-            // "while jumping", so that is the only thing left to wait out.
+            // Dismounting leaves a landing beat where actions fail with "while jumping".
             return Player.IsJumping;
         }
 
-        // Cast while mounted regardless of IsJumping: the dismount hop counts as jumping, and
-        // bailing here meant a character that never touched down never dismounted at all.
-        // No CanCast() gate — GetActionStatus reports non-zero for this general action, and the
-        // paths that actually work (UnmountStep) only check IsMounted.
+        // Cast whatever IsJumping and CanCast say: the dismount hop counts as jumping and this action never reports castable.
         if (EzThrottler.Throttle("DismountAssist::Dismount", 250))
         {
             bool sent = Actions.Dismount.Cast();

@@ -9,6 +9,7 @@ using BOCCHI.Services.Shopping;
 using BOCCHI.Treasure.Services;
 using Dalamud.Plugin.Services;
 using Ocelot.Chain;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.Translation;
@@ -27,6 +28,7 @@ public class AutomationModeGuard
     IBuffRunner buffRunner,
     IPathfinder pathfinder,
     IVNavmeshIpc vnav,
+    IMappingTheRealmIpc mtr,
     IChainManager chains,
     IChatGui chat,
     UIConfig uiConfig,
@@ -264,6 +266,7 @@ public class AutomationModeGuard
 
             pathfinder.Stop();
             vnav.Stop();
+            mtr.Stop();
             chains.CancelAll();
             BocchiChat.Print(chat, uiConfig, translator.T(".status.emergency_stop_done"));
         }
@@ -275,8 +278,7 @@ public class AutomationModeGuard
 
     private void SoftSuspendForShopping()
     {
-        // Knowledge-crystal walks (Illegal Mode buff SM or Mob Farmer BuffRunner) sit on the
-        // same North camp pad as the antiquarian — they must not keep owning vnav (#203).
+        // Crystal walks share the camp pad with the antiquarian and must not keep owning movement.
         if (buffRunner.IsRunning)
         {
             buffRunner.Stop();

@@ -3,20 +3,8 @@ using System.Numerics;
 
 namespace BOCCHI.Common.Data.EventDrops;
 
-/// <summary>
-///     Occult Record sources for Completionist Mode (note-filtered automation + survey / tower display).
-/// </summary>
 public static class FieldNoteTargets
 {
-    /// <param name="MkdLoreId">MKDLore / Occult Record row id.</param>
-    /// <param name="DisplayOnly">True for survey points and Forked Tower — not auto-chosen by Completionist.</param>
-    /// <param name="Note">Notes item when the record drops from a FATE/CE/tower; null for survey points.</param>
-    /// <param name="MapX">In-game map X for click-to-flag (survey points).</param>
-    /// <param name="MapY">In-game map Y for click-to-flag (survey points).</param>
-    /// <param name="WorldPosition">
-    ///     Authored world XZ for Ctrl+click travel (Y may be 0 — floored at path time).
-    ///     Derived from map coords with SizeFactor 100 / Offset 0 (OC Horn maps).
-    /// </param>
     public readonly record struct Entry(
         uint MkdLoreId,
         string SourceKey,
@@ -47,7 +35,7 @@ public static class FieldNoteTargets
         new(10, "shark_attack", false, MonsterNote.NymianPotaladus, [], [41]),
         new(8, "cursed_concern", false, MonsterNote.TradeTortoise, [], [45]),
 
-        // Open-world survey points — click flags; Ctrl+click cost-routes to WorldPosition
+        // Open-world survey points
         Survey(5, 38.6f, 7.6f, new(854.17f, 0f, -694.32f)), // Expedition Base Camp
         Survey(7, 31.4f, 17.0f, new(494.52f, 0f, -224.78f)), // Lost Citadel
         Survey(9, 20.2f, 12.2f, new(-64.94f, 0f, -464.55f)), // Vanishing Slope

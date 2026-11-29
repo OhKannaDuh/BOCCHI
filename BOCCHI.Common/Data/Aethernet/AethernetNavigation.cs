@@ -31,9 +31,6 @@ public static class AethernetNavigation
 
     public static float GetIdleOuterRadius(this AethernetData data) => data.GetBodyRadius() + EdgeClearance;
 
-    public static float GetLifestreamReadyRadius(this AethernetData data) =>
-        data.GetBodyRadius() + PathfindArrivalRadius;
-
     public static float GetLifestreamApproachRadius(this AethernetData data) => data.GetBodyRadius();
 
     public static Vector3 GetCampStandOffPosition(this AethernetData data, Vector3? from = null)
@@ -41,9 +38,6 @@ public static class AethernetNavigation
 
     public static Vector3 GetCampStandOffPosition(this Node node, Vector3? from = null)
         => GetRingPosition(node.Position, node.GetInteractPosition(), GetNodeBodyRadius(node), from);
-
-    public static float GetNodeLifestreamReadyRadius(this Node node) =>
-        GetNodeBodyRadius(node) + PathfindArrivalRadius;
 
     private static float DefaultBodyRadius => MathF.Max(2f, AethernetData.DefaultDeadRadius);
 
@@ -65,10 +59,7 @@ public static class AethernetNavigation
             dir = new Vector3(1f, 0f, 0f);
         }
 
-        // Always the outer ring on that side. Shrinking to Destination distance put the
-        // target inside the crystal; floor-snap then dragged it to the far-side pad.
-        // Use Destination / interact Y when set — crystal.Y is often above the walkable pad
-        // (North Horn Base Camp: crystal ~259.7, Destination footpad ~258.5).
+        // Outer ring on your side at the footpad's Y; a point inside the crystal floor-snapped to the far pad.
         Vector3 onRing = crystal + Vector3.Normalize(dir) * MathF.Max(radius, 0.5f);
         float standY = interactOrHint != Vector3.Zero ? interactOrHint.Y : crystal.Y;
         return new Vector3(onRing.X, standY, onRing.Z);
@@ -99,12 +90,6 @@ public static class AethernetNavigation
         }
 
         return OccultCrescentHelper.IsAethernetUnlocked(placeNameId);
-    }
-
-    public static bool IsWithinLifestreamRange(this IZone zone, Vector3 position)
-    {
-        return zone.EnumerateAetherytes()
-            .Any(aetheryte => position.Distance2D(aetheryte.Position) <= aetheryte.GetLifestreamReadyRadius());
     }
 
     public static bool IsWithinIdleWait(this IZone zone, Vector3 position)
@@ -172,22 +157,6 @@ public static class AethernetNavigation
         }
 
         return destination;
-    }
-
-    public static PathStep ResolveAetherytePathStep(IPathStep step, IZone zone, Vector3? from = null)
-    {
-        if (step is not PathStep pathStep || pathStep.PathStepData is not Pathfind(var destination, _))
-        {
-            return (PathStep)step;
-        }
-
-        Vector3 resolved = ResolveInteractDestination(destination, zone, from);
-        if (resolved == destination)
-        {
-            return pathStep;
-        }
-
-        return PathStep.Pathfind(resolved, PathfindArrivalRadius);
     }
 
     public static AethernetData? FindAetheryte(this IZone zone, uint placeNameId)

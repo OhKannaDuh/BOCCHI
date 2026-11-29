@@ -36,9 +36,7 @@
     "emergency_stop_done": "[BOCCHI] 紧急停止",
     "goal": "目标",
     "route": "路线",
-    "path_step_walk": "步行中",
-    "path_step_teleport": "传送中",
-    "path_step_teleport_to": "传送至 {0}",
+    "path_step_walk": "移动中",
     "path_step_return": "返回营地中",
     "chests": "魔法罐宝箱",
     "plugin_missing": "{0} 未运行。此模式离不开它。",
@@ -150,7 +148,7 @@
       "time_idle": "待机时长",
       "description": "自动依次完成危命任务、紧急遭遇战和魔法罐。",
       "why": {
-        "stop_after_return": "已暂停：“返回并传送后停止”已开启，剩下的路需要你自己走。点击停止再开始即可前往下一个。",
+        "stop_after_return": "已暂停：“返回后停止”已开启，剩下的路需要你自己走。点击停止再开始即可前往下一个。",
         "nothing_allowed": "没有可做的事：危命、紧急遭遇战和魔法罐的设置都已关闭。",
         "waiting": "正在等待你允许的危命或紧急遭遇战出现。"
       }
@@ -270,8 +268,6 @@
       "using_item": "使用幸运胡萝卜",
       "waiting_for_bunny": "等待兔子宝箱",
       "opening_bunny": "开启兔子宝箱",
-      "approaching_aetheryte": "走向以太之光",
-      "teleporting": "以太网络传送中",
       "returning": "返回调查队营地"
     },
     "active_compact": "青铜 {0}/{1}  ·  白银 {2}/{3}"

@@ -12,6 +12,7 @@ using BOCCHI.Common.Services.Paths;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Chain;
 using Ocelot.Extensions;
 using Ocelot.Services.Logger;
@@ -33,7 +34,7 @@ public class PathfindingHandler
     ITargetManager targetManager,
     IZoneProvider zones,
     AutomatorConfig config,
-    MovementConfig movement,
+    IMappingTheRealmIpc mtr,
     UIConfig uiConfig,
     ICondition conditions,
     IChatGui chat,
@@ -55,6 +56,11 @@ public class PathfindingHandler
     private DateTime mountBeforePauseDeadline = DateTime.MinValue;
 
     private int consecutiveRoutingFails;
+
+    private const int MaxFailedRouteSteps = 2;
+
+    // A plan is always rebuilt after a failed step, so an unreachable goal would otherwise be retried forever.
+    private int failedRouteSteps;
 
     public override void Enter()
     {
@@ -167,19 +173,6 @@ public class PathfindingHandler
 
         if (currentPathTask != null)
         {
-            if (path.GetNextPathStep()?.PathStepData is Pathfind(var destination, _))
-            {
-                IZone zone = zones.GetZone();
-                MountWait.TryCastIfNeeded(
-                    conditions,
-                    objects,
-                    destination,
-                    ShouldAutoMountToward(destination, zone),
-                    movement.PreferredMountId,
-                    zone.IsInBasecamp(),
-                    zone);
-            }
-
             if (currentPathTask.IsCompleted)
             {
                 if (currentPathTask.Status == TaskStatus.RanToCompletion)
@@ -188,12 +181,13 @@ public class PathfindingHandler
                     if (result.IsSuccess)
                     {
                         logger.Debug("Finished current task step...");
+                        failedRouteSteps = 0;
                         PathStepKind completedKind = path.GetNextPathStep()?.Kind ?? PathStepKind.Pathfind;
                         path.DequeuePathStep();
 
                         if (path.PauseWhenPlanCompletes
                             && path.GetNextPathStep() == null
-                            && completedKind is PathStepKind.Teleport or PathStepKind.Return)
+                            && completedKind is PathStepKind.Return)
                         {
                             currentPathTask = null;
                             memory.Forget<BaseTeleportDelayMemory>();
@@ -211,12 +205,13 @@ public class PathfindingHandler
                         logger.Warning("Path step failed: {Error}", result.ErrorMessage ?? "unknown");
                         pathfinder.Stop();
 
-                        // Keep Teleport — dequeuing skips the hop and leaves you stuck outside
-                        // the pad (or walking the long way). Approach retries next tick.
-                        if (path.GetNextPathStep()?.Kind != PathStepKind.Teleport)
+                        if (++failedRouteSteps >= MaxFailedRouteSteps)
                         {
-                            path.DequeuePathStep();
+                            DropUnreachableGoal("MappingTheRealm could not reach it");
+                            return;
                         }
+
+                        path.DequeuePathStep();
                     }
                 }
                 else if (currentPathTask.IsCanceled)
@@ -252,10 +247,9 @@ public class PathfindingHandler
                 return;
             }
 
-            if (step.PathStepData is Teleport)
+            if (step.PathStepData is Pathfind)
             {
-                // Return was handed off — wait until it finishes. Otherwise Teleport walks to
-                // the nearest shard and Lifestream opens short of camp.
+                // A route started while Return is still casting sets off from where Return was cast.
                 if (memory.TryRemember<ReturningStateMemory>(out ReturningStateMemory _))
                 {
                     return;
@@ -302,32 +296,9 @@ public class PathfindingHandler
         return delay.IsReady();
     }
 
-    private bool ShouldAutoMountToward(Vector3 destination, IZone zone)
-    {
-        if (!movement.ShouldAutoMount)
-        {
-            return false;
-        }
-
-        if (objects.LocalPlayer is not { } player)
-        {
-            return true;
-        }
-
-        if (!memory.TryRemember<GoalMemory>(out GoalMemory goal)
-            || goal.Goal.GoalType is not FateGoal fateGoal
-            || !zone.IsPotFate(fateGoal.id.Value))
-        {
-            return true;
-        }
-
-        float toGoal = player.Position.Distance2D(destination);
-        return toGoal > NavigationConstants.PotPrepositionMaxRadius * 1.5f;
-    }
-
     private void BeginMountThenPause(string reason)
     {
-        if (!movement.ShouldAutoMount || conditions[ConditionFlag.Mounted])
+        if (!mtr.GetMovement().UseMount || conditions[ConditionFlag.Mounted])
         {
             PauseForManualPathing(reason);
             return;
@@ -337,7 +308,7 @@ public class PathfindingHandler
         mountBeforePauseDeadline = DateTime.UtcNow + MountBeforePauseTimeout;
         if (!conditions[ConditionFlag.Mounting])
         {
-            MountWait.TryCast(movement.PreferredMountId);
+            MountWait.TryCast(mtr.GetMovement().MountId);
         }
     }
 
@@ -349,7 +320,7 @@ public class PathfindingHandler
         }
 
         if (conditions[ConditionFlag.Mounted]
-            || !movement.ShouldAutoMount
+            || !mtr.GetMovement().UseMount
             || DateTime.UtcNow >= mountBeforePauseDeadline)
         {
             string reason = pendingPauseReason;
@@ -361,15 +332,15 @@ public class PathfindingHandler
         if (!conditions[ConditionFlag.Mounting]
             && EzThrottler.Throttle("Pathfinding::MountBeforePause", 750))
         {
-            MountWait.TryCast(movement.PreferredMountId);
+            MountWait.TryCast(mtr.GetMovement().MountId);
         }
 
         return true;
     }
 
     private static string TeleportOnlyMessage(string where) =>
-        $"Stop after return and teleport: {where} — paused so you can walk the rest "
-        + "(Illegal Mode → Stop after return and teleport; toggle Illegal Mode to resume)";
+        $"Stop after Return: {where} — paused so you can walk the rest "
+        + "(Illegal Mode → Stop after Return; toggle Illegal Mode to resume)";
 
     private void ReplanAfterPathCancel(string reason)
     {
@@ -387,6 +358,7 @@ public class PathfindingHandler
         pathfinder.Stop();
         ResetPathfinding();
         consecutiveRoutingFails = 0;
+        failedRouteSteps = 0;
 
         if (memory.TryRemember<GoalMemory>(out GoalMemory goal))
         {

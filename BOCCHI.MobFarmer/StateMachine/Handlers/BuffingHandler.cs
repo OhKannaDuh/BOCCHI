@@ -288,8 +288,7 @@ public class BuffingHandler
             return;
         }
 
-        // Already issued this pull — wait for Fleetfooted or give up. Counterstance is
-        // GCD-only; re-casting every GCD when the buff check fails is the spam bug.
+        // Counterstance is GCD-only; re-casting while the buff check fails spams it.
         if (counterstanceIssued)
         {
             if (HasFleetfooted() || DateTimeOffset.UtcNow - (stepWaitStartedUtc ?? DateTimeOffset.UtcNow) >= StepGiveUp)

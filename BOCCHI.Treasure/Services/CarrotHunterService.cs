@@ -17,9 +17,10 @@ using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
 using Ocelot.Extensions;
-using Ocelot.Ipc.Lifestream;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
+using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 using Ocelot.Services.Translation;
@@ -35,7 +36,6 @@ public sealed class CarrotHunterService
     ICarrotTracker carrots,
     TreasureConfig treasureConfig,
     UIConfig uiConfig,
-    MovementConfig movementConfig,
     IPlayer player,
     ICondition conditions,
     IObjectTable objects,
@@ -45,14 +45,15 @@ public sealed class CarrotHunterService
     IAutomationModeGuard modeGuard,
     IChainFactory chains,
     IChainManager chainManager,
-    ILifestreamIpc lifestream,
+    IMappingTheRealmIpc mtr,
     IGameGui gui,
     IChatGui chat,
     IPluginLog log,
     ITranslator<MainWindow> translator,
     PandoraAutoOpenHold pandoraAutoOpen,
     NinjaHideAssist ninjaHide,
-    CarrotLocationSyncService carrotLocations
+    CarrotLocationSyncService carrotLocations,
+    ILogger<CarrotHunterService> logger
 ) : ICarrotHunter, IOnUpdate, IOnStop
 {
     private const uint FortuneCarrotItemId = 48096;
@@ -68,11 +69,9 @@ public sealed class CarrotHunterService
     // A carrot or bunny chest that can never be reached or used would otherwise hold the hunt on one spot forever.
     private static readonly TimeSpan PadWorkLimit = TimeSpan.FromSeconds(90);
 
-    private static readonly TimeSpan AetheryteApproachLimit = TimeSpan.FromMinutes(2);
 
     private TimeSpan? padWorkSince;
 
-    private TimeSpan? aetheryteApproachSince;
 
     private bool wasDown;
 
@@ -131,15 +130,15 @@ public sealed class CarrotHunterService
 
     private int fortuneCarrotUseAttempts;
 
-    private AethernetData? hopDeparture;
 
-    private AethernetData? hopArrival;
 
-    private Task<ChainResult>? activeTeleportChain;
+    private HuntTravelLeg? travelLegInstance;
+
+    private HuntTravelLeg travelLeg =>
+        travelLegInstance ??= new("CarrotHunt::Travel", chains, chainManager, mtr, pathfinder, vnav, logger);
 
     private bool returnThenStop;
 
-    private bool returnThenAethernet;
 
     private float approachBestDistance = float.MaxValue;
 
@@ -157,7 +156,7 @@ public sealed class CarrotHunterService
 
     public bool IsVnavAvailable => vnav.IsAvailable();
 
-    public bool IsVnavReady => vnav.IsNavmeshReady();
+    public bool IsVnavReady => vnav.IsNavmeshReady() && mtr.IsAvailable;
 
     public void OnStop()
     {
@@ -259,6 +258,8 @@ public sealed class CarrotHunterService
             return;
         }
 
+        travelLeg.CancelIfUnused();
+
         if (!zones.GetZone().IsOccultCrescentZone())
         {
             StopDueToLeavingOccultCrescent();
@@ -314,12 +315,6 @@ public sealed class CarrotHunterService
             case CarrotHuntPhase.Idle:
                 TickIdle();
                 break;
-            case CarrotHuntPhase.ApproachingAetheryte:
-                TickApproachingAetheryte();
-                break;
-            case CarrotHuntPhase.Teleporting:
-                TickTeleporting();
-                break;
             case CarrotHuntPhase.Returning:
                 TickReturning();
                 break;
@@ -368,7 +363,6 @@ public sealed class CarrotHunterService
 
         log.Information("Carrot hunt: {Reason} — returning to base camp", reason);
         returnThenStop = true;
-        returnThenAethernet = false;
         ClearHop();
         Phase = CarrotHuntPhase.Returning;
         return true;
@@ -397,10 +391,9 @@ public sealed class CarrotHunterService
     {
         ClearHop();
         returnThenStop = false;
-        returnThenAethernet = false;
         campReturn.Detach();
 
-        if (currentAuthored is not { } authored)
+        if (currentAuthored == null)
         {
             Phase = CarrotHuntPhase.Pathing;
             return;
@@ -421,48 +414,14 @@ public sealed class CarrotHunterService
             destination,
             aetherytes,
             main,
-            out AethernetData? departure,
-            out AethernetData? arrival,
+            out _,
+            out _,
             out _,
             allowReturn);
 
-        switch (mode)
-        {
-            case HopMode.Return:
-                Phase = CarrotHuntPhase.Returning;
-                return;
-
-            case HopMode.ReturnThenAethernet when arrival != null:
-                hopDeparture = main;
-                hopArrival = arrival;
-                returnThenAethernet = true;
-                Phase = CarrotHuntPhase.Returning;
-                return;
-
-            case HopMode.Aethernet when departure != null && arrival != null:
-                if (AetheryteApproach.IsAlreadyAtAetheryte(arrival, player.Position))
-                {
-                    Phase = CarrotHuntPhase.Pathing;
-                    return;
-                }
-
-                hopDeparture = departure;
-                hopArrival = arrival;
-
-                if (AetheryteApproach.IsReadyForLifestream(zone, lifestream, player.Position)
-                    && AetheryteApproach.IsAlreadyAtAetheryte(departure, player.Position))
-                {
-                    Phase = CarrotHuntPhase.Teleporting;
-                    return;
-                }
-
-                Phase = CarrotHuntPhase.ApproachingAetheryte;
-                return;
-
-            default:
-                Phase = CarrotHuntPhase.Pathing;
-                return;
-        }
+        Phase = mode is HopMode.Return or HopMode.ReturnThenAethernet
+            ? CarrotHuntPhase.Returning
+            : CarrotHuntPhase.Pathing;
     }
 
     private void TickReturning()
@@ -498,7 +457,6 @@ public sealed class CarrotHunterService
                 return;
             case CampReturnSession.TickResult.Failed:
                 log.Warning("Carrot hunt: Return failed — walking instead");
-                returnThenAethernet = false;
                 ClearHop();
                 if (returnThenStop)
                 {
@@ -524,113 +482,7 @@ public sealed class CarrotHunterService
             return;
         }
 
-        if (returnThenAethernet && hopArrival != null)
-        {
-            returnThenAethernet = false;
-            hopDeparture = zones.GetZone().GetMainAetheryte();
-            if (AetheryteApproach.IsAlreadyAtAetheryte(hopDeparture, player.Position))
-            {
-                Phase = CarrotHuntPhase.Teleporting;
-                return;
-            }
-
-            Phase = CarrotHuntPhase.ApproachingAetheryte;
-            return;
-        }
-
         Phase = CarrotHuntPhase.Pathing;
-    }
-
-    private void TickApproachingAetheryte()
-    {
-        if (TryDivertToNearbyLiveCarrot())
-        {
-            return;
-        }
-
-        if (hopDeparture is not { } departure)
-        {
-            Phase = CarrotHuntPhase.Pathing;
-            return;
-        }
-
-        if (stopwatch.Elapsed - (aetheryteApproachSince ??= stopwatch.Elapsed) >= AetheryteApproachLimit)
-        {
-            log.Warning("Carrot hunt: could not reach the aetheryte — walking instead");
-            vnav.Stop();
-            ClearHop();
-            Phase = CarrotHuntPhase.Pathing;
-            return;
-        }
-
-        IZone zone = zones.GetZone();
-        Vector3 standOff = departure.GetCampStandOffPosition(player.Position);
-
-        if (zone.IsWithinLifestreamRange(player.Position)
-            || player.Position.Distance2D(standOff) <= AethernetNavigation.PathfindArrivalRadius + AethernetNavigation.PathfindArrivalSlack)
-        {
-            vnav.Stop();
-            Phase = CarrotHuntPhase.Teleporting;
-            return;
-        }
-
-        if (!vnav.IsRunning() && !vnav.IsPathfinding())
-        {
-            vnav.PathfindAndMoveCloseTo(standOff, false, AethernetNavigation.PathfindArrivalRadius);
-        }
-
-        MaybeMount(standOff);
-    }
-
-    private void TickTeleporting()
-    {
-        if (hopArrival is { } arrival
-            && AetheryteApproach.IsAlreadyAtAetheryte(arrival, player.Position))
-        {
-            activeTeleportChain = null;
-            ClearHop();
-            Phase = CarrotHuntPhase.Pathing;
-            return;
-        }
-
-        if (hopDeparture is not { } departure)
-        {
-            ClearHop();
-            Phase = CarrotHuntPhase.Pathing;
-            return;
-        }
-
-        if (activeTeleportChain != null)
-        {
-            if (!activeTeleportChain.IsCompleted)
-            {
-                return;
-            }
-
-            bool teleported = activeTeleportChain.IsCompletedSuccessfully
-                              && (activeTeleportChain.Result?.IsSuccess ?? false);
-            activeTeleportChain = null;
-
-            if (!teleported)
-            {
-                log.Warning(
-                    "Carrot hunt: aethernet teleport to {Id} failed — walking instead",
-                    hopArrival?.Id ?? 0);
-                ClearHop();
-                Phase = CarrotHuntPhase.Pathing;
-                return;
-            }
-
-            ClearHop();
-            Phase = CarrotHuntPhase.Pathing;
-            return;
-        }
-
-        vnav.Stop();
-        uint placeNameId = hopArrival?.Id ?? departure.Id;
-        activeTeleportChain = chainManager.Manage(
-            chains.Create($"CarrotHunt::Teleport({placeNameId})")
-                .Then<AethernetTeleportChain, uint>(placeNameId));
     }
 
     private void TickPathing()
@@ -740,8 +592,7 @@ public sealed class CarrotHunterService
             return;
         }
 
-        // Do not UseItem from stuck-outside-range — the agent can accept the call while the
-        // game rejects the use (Ellie: "used" in log, no bunny, same pad later succeeds).
+        // Never UseItem from outside range: the call can succeed while the game rejects the use.
         if (dist > HuntDistances.UseRadius)
         {
             if (IsStuckNearTarget(dist))
@@ -1022,7 +873,6 @@ public sealed class CarrotHunterService
     {
         ClearHop();
         campReturn.Detach();
-        returnThenAethernet = false;
         returnThenStop = false;
         currentAuthored = null;
         currentLiveCarrotId = null;
@@ -1599,11 +1449,8 @@ public sealed class CarrotHunterService
     {
         ClearHop();
         campReturn.Detach();
-        returnThenAethernet = false;
         returnThenStop = false;
-        if (Phase is CarrotHuntPhase.ApproachingAetheryte
-            or CarrotHuntPhase.Teleporting
-            or CarrotHuntPhase.Returning)
+        if (Phase is CarrotHuntPhase.Returning)
         {
             Phase = CarrotHuntPhase.Pathing;
         }
@@ -1757,41 +1604,26 @@ public sealed class CarrotHunterService
             .FirstOrDefault(o => Vector3.Distance(position, o.Position) <= BunnySearchRadius);
     }
 
-    private void ClearHop()
-    {
-        hopDeparture = null;
-        hopArrival = null;
-        activeTeleportChain = null;
-        aetheryteApproachSince = null;
-    }
-
-    private void MaybeMount(Vector3 destination)
-    {
-        if (ninjaHideRequired)
-        {
-            return;
-        }
-
-        if (ninjaHide.IsStealthed
-            && !ninjaHide.TryEndStealthForTravel(StillThreatenedForRemount))
-        {
-            return;
-        }
-
-        MountWait.TryCastIfNeeded(
-            conditions,
-            objects,
-            destination,
-            movementConfig.ShouldAutoMount,
-            movementConfig.PreferredMountId,
-            inBaseCamp: false);
-    }
+    private void ClearHop() => travelLeg.Cancel();
 
     private bool TryNavigateToward(Vector3 destination, float arrivalRadius)
     {
         if (!ApplyNinjaHideGate())
         {
+            travelLeg.Cancel();
             return false;
+        }
+
+        // Mounting breaks Hide, so hidden or threatened legs go on foot.
+        bool stayOnFoot = ninjaHideRequired
+                         || (ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(StillThreatenedForRemount));
+        if (conditions[ConditionFlag.InCombat])
+        {
+            travelLeg.Cancel();
+        }
+        else if (travelLeg.TryTravel(player.Position, destination, zones.GetZone().TerritoryType, stayOnFoot))
+        {
+            return true;
         }
 
         if (!vnav.IsRunning() && !vnav.IsPathfinding()
@@ -1799,8 +1631,6 @@ public sealed class CarrotHunterService
         {
             vnav.PathfindAndMoveCloseTo(destination, false, arrivalRadius);
         }
-
-        MaybeMount(destination);
         return true;
     }
 
@@ -1895,7 +1725,7 @@ public sealed class CarrotHunterService
 
     private bool TryRecoverFromStuckWalk(int authoredId, float distance)
     {
-        if (distance <= HuntDistances.StuckNearRadius)
+        if (distance <= HuntDistances.StuckNearRadius || travelLeg.IsRunning)
         {
             ResetFarStuckWatch();
             return false;
@@ -2039,7 +1869,6 @@ public sealed class CarrotHunterService
         ClearHop();
         campReturn.Detach();
         returnThenStop = false;
-        returnThenAethernet = false;
     }
 
     private bool TryUseFortuneCarrot(bool manual = false)
@@ -2063,7 +1892,7 @@ public sealed class CarrotHunterService
     {
         chainManager.CancelWhere(name => name.StartsWith("CarrotHunt", StringComparison.Ordinal));
         campReturn.Detach();
-        activeTeleportChain = null;
+        travelLeg.Cancel();
         vnav.Stop();
         pathfinder.Stop();
     }

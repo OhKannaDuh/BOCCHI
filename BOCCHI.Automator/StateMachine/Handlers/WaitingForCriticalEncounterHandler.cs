@@ -57,9 +57,7 @@ public class WaitingForCriticalEncounterHandler
             return StatePriority.Never;
         }
 
-        // Already arrived — keep Waiting until outside the full red registration edge.
-        // The inset wait disc is only for first arrival; using it here yanked you back to the
-        // cyan stand as soon as you walked toward the rim.
+        // After arrival use the full red edge; the inset disc yanked you back from the rim.
         if (hasWaitLatch)
         {
             if (objects.LocalPlayer is { } latchedPlayer)

@@ -24,10 +24,6 @@ using System.Numerics;
 
 namespace BOCCHI.Automator.StateMachine.Handlers;
 
-/// <summary>
-/// Parks on the Forked Tower pad until the tower teleports us in (or registration lapses).
-/// Blood still needs the player to offer ciphers at the reliquary by hand — we only remind them.
-/// </summary>
 public class WaitingForForkedTowerHandler
 (
     IAutomatorMemory memory,

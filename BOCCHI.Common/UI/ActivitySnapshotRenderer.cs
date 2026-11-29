@@ -20,14 +20,13 @@ public static class ActivitySnapshotRenderer
         string title,
         string details,
         Vector3 destination,
-        string actionId,
-        bool includeTeleport = true
+        string actionId
     )
     {
         RenderCompact(title, details);
 
         ImGui.Indent(12f);
-        DrawActionButtons(navigation, destination, title, actionId, includeTeleport);
+        DrawActionButtons(navigation, destination, title, actionId);
         ImGui.Unindent(12f);
     }
 
@@ -59,8 +58,7 @@ public static class ActivitySnapshotRenderer
         IActivityNavigation navigation,
         Vector3 destination,
         string title,
-        string actionId,
-        bool includeTeleport
+        string actionId
     )
     {
         if (!navigation.CanPathfind)
@@ -75,30 +73,7 @@ public static class ActivitySnapshotRenderer
 
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip($"Path to {title} (aethernet when at a shard, then walk)");
-        }
-
-        if (!includeTeleport)
-        {
-            return;
-        }
-
-        ImGui.SameLine(0f, 4f);
-
-        bool canTeleport = navigation.CanTeleport(destination, out string? disabledReason);
-        using (ImRaii.Disabled(!canTeleport))
-        {
-            if (IconButton(FontAwesomeIcon.LocationArrow, $"tp_{actionId}"))
-            {
-                navigation.TeleportToward(destination, title, actionId);
-            }
-        }
-
-        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-        {
-            ImGui.SetTooltip(canTeleport
-                ? $"Teleport toward {title} (aethernet only — does not walk)"
-                : disabledReason ?? "Teleport unavailable");
+            ImGui.SetTooltip($"Go to {title}");
         }
     }
 

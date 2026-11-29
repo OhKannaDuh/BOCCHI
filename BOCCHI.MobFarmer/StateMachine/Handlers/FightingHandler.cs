@@ -1,6 +1,7 @@
 using BOCCHI.Common.Data.SupportJobs;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Zones;
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.Common.Targeting;
 using BOCCHI.MobFarmer.Data;
 using BOCCHI.MobFarmer.Services;
@@ -21,31 +22,26 @@ public class FightingHandler
 (
     MobFarmerConfig config,
     AutomatorConfig automatorConfig,
-    MovementConfig movementConfig,
+    MappingTheRealmTrips trips,
     IMobFarmer farmer,
     IFarmerCombatController combat,
     IMobScanner scanner,
     ITargetManager targets,
     ICondition conditions,
-    IObjectTable objects,
     IPathfinder pathfinder,
-    IZoneProvider zones,
     IPlayer player,
     ILogger<FightingHandler> logger
 ) : FlowStateHandler<FarmerPhase>(FarmerPhase.Fighting)
 {
     private const float HomeArriveRange = 2f;
 
-    private const ulong HomeWatchKey = 0;
-
-    private readonly FarmerWalkStuckAssist stuckAssist = new();
-
-    private bool abandonHomeReturn;
+    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::Home");
 
     public override void Enter()
     {
         base.Enter();
         // Stacking may still be walking — BossMod AI cannot dodge while vnav owns movement.
+        trip.Cancel();
         pathfinder.Stop();
         combat.EnableFighting();
     }
@@ -54,8 +50,7 @@ public class FightingHandler
     {
         PhantomJobChangeGate.NoteCombatEnded();
         combat.Disable();
-        stuckAssist.Reset();
-        abandonHomeReturn = false;
+        trip.Cancel();
         base.Exit(next);
     }
 
@@ -67,6 +62,7 @@ public class FightingHandler
 
         if (anyInCombat || conditions[ConditionFlag.InCombat])
         {
+            trip.Cancel();
             combat.EnableFighting();
             if (DismountAssist.TryDismount(conditions))
             {
@@ -102,79 +98,19 @@ public class FightingHandler
         {
             float homeDistance = player.Position.Distance2D(farmer.StartingPoint);
 
-            if (abandonHomeReturn)
+            if (trip.Failed)
             {
-                abandonHomeReturn = false;
+                logger.Info("Mob Farmer: could not return home — resuming from here");
+                trip.Cancel();
                 return FarmerPhase.Waiting;
             }
 
-            if (TryRecoverFromStuck(homeDistance, farmer.StartingPoint))
-            {
-                return null;
-            }
-
-            if (pathfinder.GetState() == PathfindingState.Idle)
-            {
-                IssuePath(farmer.StartingPoint);
-            }
-
-            MountWait.TryCastIfNeeded(
-                conditions,
-                objects,
-                farmer.StartingPoint,
-                movementConfig.ShouldAutoMount,
-                movementConfig.PreferredMountId,
-                zones.GetZone().IsInBasecamp());
-
+            trip.Go(farmer.StartingPoint, HomeArriveRange);
             return homeDistance <= HomeArriveRange ? FarmerPhase.Waiting : null;
         }
 
+        trip.Cancel();
         pathfinder.Stop();
-        stuckAssist.Reset();
         return FarmerPhase.Waiting;
-    }
-
-    private bool TryRecoverFromStuck(float distance, Vector3 goal)
-    {
-        FarmerWalkStuckAssist.Recovery recovery = stuckAssist.Tick(
-            HomeWatchKey,
-            distance,
-            goal,
-            pathfinder.GetState());
-
-        switch (recovery)
-        {
-            case FarmerWalkStuckAssist.Recovery.Nudge:
-                logger.Debug("Mob Farmer: stuck returning home — nudging sideways");
-                pathfinder.Stop();
-                IssuePath(FarmerWalkStuckAssist.LateralNudge(player.Position, goal));
-                return true;
-
-            case FarmerWalkStuckAssist.Recovery.RepathGoal:
-                logger.Debug("Mob Farmer: still stuck returning home — repathing");
-                pathfinder.Stop();
-                IssuePath(goal);
-                return true;
-
-            case FarmerWalkStuckAssist.Recovery.GiveUp:
-                logger.Info(
-                    "Mob Farmer: could not return home after stuck recoveries — resuming from here");
-                pathfinder.Stop();
-                stuckAssist.Reset();
-                abandonHomeReturn = true;
-                return true;
-
-            default:
-                return false;
-        }
-    }
-
-    private void IssuePath(Vector3 destination)
-    {
-        pathfinder.PathfindAndMoveTo(new(destination)
-        {
-            AllowFlying = false,
-            DistanceThreshold = HomeArriveRange,
-        });
     }
 }

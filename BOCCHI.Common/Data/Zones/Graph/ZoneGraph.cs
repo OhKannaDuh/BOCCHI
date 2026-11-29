@@ -215,25 +215,6 @@ public class ZoneGraph
     public Node? GetInboundTeleport(Node goal) =>
         GetInboundTeleports(goal).FirstOrDefault().Teleport;
 
-    public IReadOnlyList<(Node Teleport, float Cost)> GetUsableInboundTeleports(Node goal)
-    {
-        IReadOnlyList<(Node Teleport, float Cost)> wired = GetInboundTeleports(goal)
-            .Where(entry => IsTeleportUsable(entry.Teleport))
-            .ToList();
-        if (wired.Count > 0)
-        {
-            return wired;
-        }
-
-        return EstimateUsableInboundTeleports(goal.Position);
-    }
-
-    public IReadOnlyList<(Node Teleport, float Cost)> EstimateUsableInboundTeleports(Vector3 goalPosition) =>
-        GetUsableTeleportNodes()
-            .Select(tp => (Teleport: tp, Cost: tp.Position.Distance2D(goalPosition)))
-            .OrderBy(entry => entry.Cost)
-            .ToList();
-
     public IReadOnlyList<(Node Teleport, float Cost)> GetInboundTeleports(Node goal)
     {
         uint? preferredId = goal.Metadata is ActivityNodeMetadata { PreferredAethernetId: { } id } ? id : null;
@@ -277,12 +258,6 @@ public class ZoneGraph
 
     public IEnumerable<Node> GetTeleportNodes() =>
         GetNodesByTypes(NodeType.BaseCampAetheryte, NodeType.AethernetShard);
-
-    public IEnumerable<Node> GetUsableTeleportNodes() => GetTeleportNodes().Where(IsTeleportUsable);
-
-    public static bool IsTeleportUsable(Node node) =>
-        node.Metadata is not TeleportNodeMetadata teleport
-        || OccultCrescentHelper.IsAethernetUnlocked(teleport.AetheryteId);
 
     public IEnumerable<Node> GetActivityNodes() => GetNodesByTypes(NodeType.NormalFate, NodeType.PotFate, NodeType.CriticalEncounter);
 

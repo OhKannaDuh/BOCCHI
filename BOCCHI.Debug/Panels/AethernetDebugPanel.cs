@@ -6,7 +6,6 @@ using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using Lumina.Excel.Sheets;
-using Ocelot.Ipc.Lifestream;
 using Ocelot.Services.UI;
 using System.Numerics;
 using System.Text;
@@ -19,7 +18,6 @@ public sealed class AethernetDebugPanel
     IObjectTable objects,
     IDataManager data,
     IZoneProvider zones,
-    ILifestreamIpc lifestream,
     IPluginLog log,
     IBrandingService branding,
     IUIService ui
@@ -43,15 +41,6 @@ public sealed class AethernetDebugPanel
             TerritoryInfo* info = TerritoryInfo.Instance();
             uint subArea = info == null ? 0u : info->SubAreaPlaceNameId;
             ui.LabelledValue("SubArea PlaceName Id", FormatPlaceName(subArea));
-        }
-
-        try
-        {
-            ui.LabelledValue("Lifestream active custom", lifestream.GetActiveCustomAetheryte());
-        }
-        catch
-        {
-            ui.LabelledValue("Lifestream active custom", "(IPC unavailable)");
         }
 
         IGameObject? target = targets.Target ?? targets.SoftTarget;
@@ -189,18 +178,6 @@ public sealed class AethernetDebugPanel
             {
                 placeNameId = info->SubAreaPlaceNameId;
             }
-        }
-
-        try
-        {
-            uint active = lifestream.GetActiveCustomAetheryte();
-            if (active != 0 && active < 100_000)
-            {
-                placeNameId = active;
-            }
-        }
-        catch
-        {
         }
 
         if (placeNameId == 0)

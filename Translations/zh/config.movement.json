@@ -1,28 +1,10 @@
 {
   "label": "移动",
-  "tooltip": "坐骑、冲刺和脱困。所有模式都会使用。",
+  "tooltip": "路线设置。坐骑和冲刺按照MappingTheRealm的设置。",
   "sections": {
-    "mount": "坐骑与冲刺",
-    "unstuck": "卡住处理",
     "travel": "路线"
   },
   "fields": {
-    "sprint_on_aetheryte_approach": {
-      "label": "冲刺前往以太之光"
-    },
-    "should_auto_mount": {
-      "label": "赶路时上坐骑",
-      "tooltip": "长途移动时上坐骑，被打下来后会重新上。"
-    },
-    "preferred_mount_id": {
-      "label": "偏好坐骑",
-      "roulette": "坐骑轮盘",
-      "search": "搜索坐骑……"
-    },
-    "should_jump_when_stuck": {
-      "label": "卡住时跳跃",
-      "tooltip": "卡在石头、台阶或楼梯上时跳跃。"
-    },
     "prefer_return_over_shard_walk": {
       "label": "使用返回代替步行到以太之晶",
       "tooltip": "长途移动时，如果返回可用就返回营地，这样不必从敌人身边走到以太之晶。"

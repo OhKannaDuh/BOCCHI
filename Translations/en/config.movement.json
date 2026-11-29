@@ -1,28 +1,10 @@
 {
   "label": "Movement",
-  "tooltip": "Mounts, sprinting and getting unstuck. Used by every mode.",
+  "tooltip": "Routes. Mounting and sprinting follow your MappingTheRealm settings.",
   "sections": {
-    "mount": "Mount & sprint",
-    "unstuck": "Getting unstuck",
     "travel": "Routes"
   },
   "fields": {
-    "sprint_on_aetheryte_approach": {
-      "label": "Sprint to aetherytes"
-    },
-    "should_auto_mount": {
-      "label": "Mount while traveling",
-      "tooltip": "Mounts for long trips, and gets back on if you are knocked off."
-    },
-    "preferred_mount_id": {
-      "label": "Preferred mount",
-      "roulette": "Mount Roulette",
-      "search": "Search mounts..."
-    },
-    "should_jump_when_stuck": {
-      "label": "Jump when stuck",
-      "tooltip": "Jump when you are stuck on a rock, ledge or stairs."
-    },
     "prefer_return_over_shard_walk": {
       "label": "Use Return instead of walking to a shard",
       "tooltip": "For long trips, uses Return to camp when it is ready, so you don't walk past enemies to reach a shard."

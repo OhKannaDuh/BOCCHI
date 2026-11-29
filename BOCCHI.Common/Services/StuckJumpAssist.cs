@@ -54,7 +54,7 @@ public sealed class StuckJumpAssist(
 
     public void Update()
     {
-        if (!config.ShouldJumpWhenStuck || !zones.GetZone().IsOccultCrescentZone() || !vnav.IsRunning())
+        if (!zones.GetZone().IsOccultCrescentZone() || !vnav.IsRunning())
         {
             movedAtUtc = DateTime.MinValue;
             jumpsAtSnag = 0;

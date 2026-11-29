@@ -46,8 +46,7 @@ public sealed class FarmSpotListRenderer(IPlayer player, IClientState client) : 
             {
                 FarmSpot spot = spots[i];
                 ImGui.PushID(i);
-                // ### keeps the ImGui ID stable when the display name changes (## would remount
-                // the header each keystroke and steal InputText focus — GitHub #213).
+                // ### keeps the ImGui ID stable while renaming; ## stole InputText focus each keystroke.
                 if (ImGui.CollapsingHeader($"{spot.Name}###spot{i}"))
                 {
                     changed |= DrawSpot(spot, translator, fieldKey);

@@ -22,7 +22,6 @@ public class PhantomJobChangeGateTests : IDisposable
         now = now.AddSeconds(6);
     }
 
-    // Audit: leaving combat blocks job changes for the full five-second settle period.
     [Fact]
     public void CombatExitBlocksUntilFiveSecondsHaveElapsed()
     {
@@ -36,7 +35,6 @@ public class PhantomJobChangeGateTests : IDisposable
         Assert.False(PhantomJobChangeGate.IsBlocked(conditions));
     }
 
-    // Audit: combat itself blocks job changes even after the settle deadline.
     [Fact]
     public void BeingInCombatBlocksJobChanges()
     {

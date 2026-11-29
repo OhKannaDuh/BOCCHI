@@ -350,9 +350,7 @@ public static class PotFallbackWindow
             return new(true, $"{activityName} allowed: pot prediction overdue (stale).");
         }
 
-        // Cutoff is minutes until the pot spawns — independent of spawn-lead (leave-early).
-        // Measuring against departure (= spawn − lead) stacked the sliders and blocked FATEs
-        // for lead+cutoff minutes (e.g. lead 5 + FATE 5 ⇒ no FATEs for 10m).
+        // Measure the cutoff to the spawn, not the departure, or the two sliders add up and block FATEs.
         if (cutoffWindow > TimeSpan.Zero && timeUntilSpawn <= cutoffWindow)
         {
             return new(

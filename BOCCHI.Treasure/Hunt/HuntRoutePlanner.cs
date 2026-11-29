@@ -512,18 +512,8 @@ public abstract class HuntRoutePlanner
         {
             case "return":
                 return BuildEntryLeg(toId);
-            case "teleport" when TryParseAethernet(transition?.To, out HuntAethernet shard):
-                if (!IsUsableHuntDestination(shard))
-                {
-                    return GetBestSteps(fromId, toId).Steps;
-                }
-
-                return
-                [
-                    HuntPathfinderStep.ReturnToBaseCamp(),
-                    HuntPathfinderStep.TeleportToAethernet(shard),
-                    HuntPathfinderStep.WalkToDestination(toId)
-                ];
+            case "teleport":
+                return [HuntPathfinderStep.ReturnToBaseCamp(), HuntPathfinderStep.WalkToDestination(toId)];
             case "none":
             case "walk":
                 return [HuntPathfinderStep.WalkToDestination(toId)];
@@ -532,69 +522,10 @@ public abstract class HuntRoutePlanner
         }
     }
 
-    public List<HuntPathfinderStep> BuildEntryLeg(uint toId, bool alreadyInCamp = false)
-    {
-        HuntAethernet baseCamp = BaseCampAethernet;
-
-        float bestCost = float.MaxValue;
-        if (data.AethernetToNodeDistances.TryGetValue(baseCamp, out List<HuntToNode>? fromBase))
-        {
-            HuntToNode walkFromCamp = fromBase.FirstOrDefault(x => x.Id == toId);
-            if (walkFromCamp.Id == toId)
-            {
-                bestCost = walkFromCamp.Distance;
-            }
-        }
-
-        HuntAethernet? bestShard = null;
-        foreach ((HuntAethernet aethernet, List<HuntToNode> list) in data.AethernetToNodeDistances)
-        {
-            if (aethernet == baseCamp || !IsUsableHuntDestination(aethernet))
-            {
-                continue;
-            }
-
-            HuntToNode to = list.FirstOrDefault(x => x.Id == toId);
-            if (to.Id != toId)
-            {
-                continue;
-            }
-
-            float cost = NavigationConstants.AethernetHopCost + to.Distance;
-            if (cost >= bestCost)
-            {
-                continue;
-            }
-
-            bestCost = cost;
-            bestShard = aethernet;
-        }
-
-        List<HuntPathfinderStep> steps = [];
-        if (!alreadyInCamp)
-        {
-            steps.Add(HuntPathfinderStep.ReturnToBaseCamp());
-        }
-
-        if (bestShard is HuntAethernet shard)
-        {
-            steps.Add(HuntPathfinderStep.TeleportToAethernet(shard));
-        }
-
-        steps.Add(HuntPathfinderStep.WalkToDestination(toId));
-        return steps;
-    }
-
-    private static bool TryParseAethernet(string? name, out HuntAethernet aethernet)
-    {
-        aethernet = default;
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            return false;
-        }
-
-        return Enum.TryParse(name.Trim(), ignoreCase: true, out aethernet);
-    }
+    public List<HuntPathfinderStep> BuildEntryLeg(uint toId, bool alreadyInCamp = false) =>
+        alreadyInCamp
+            ? [HuntPathfinderStep.WalkToDestination(toId)]
+            : [HuntPathfinderStep.ReturnToBaseCamp(), HuntPathfinderStep.WalkToDestination(toId)];
 
     private bool IsUsableHuntDestination(HuntAethernet aethernet) =>
         aethernet == BaseCampAethernet
@@ -635,12 +566,7 @@ public abstract class HuntRoutePlanner
                 if (cost < bestCost)
                 {
                     bestCost = cost;
-                    bestSteps =
-                    [
-                        HuntPathfinderStep.WalkToAethernet(fromShard.Aethernet),
-                        HuntPathfinderStep.TeleportToAethernet(aethernet),
-                        HuntPathfinderStep.WalkToDestination(toId)
-                    ];
+                    bestSteps = [HuntPathfinderStep.WalkToDestination(toId)];
                 }
             }
         }
@@ -681,12 +607,7 @@ public abstract class HuntRoutePlanner
             if (cost < bestCost)
             {
                 bestCost = cost;
-                bestSteps =
-                [
-                    HuntPathfinderStep.ReturnToBaseCamp(),
-                    HuntPathfinderStep.TeleportToAethernet(aethernet),
-                    HuntPathfinderStep.WalkToDestination(toId)
-                ];
+                bestSteps = [HuntPathfinderStep.ReturnToBaseCamp(), HuntPathfinderStep.WalkToDestination(toId)];
             }
         }
 

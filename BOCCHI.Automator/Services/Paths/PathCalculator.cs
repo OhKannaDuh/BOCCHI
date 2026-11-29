@@ -6,7 +6,6 @@ using BOCCHI.Common.Data.Goals;
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Data.Zones.Graph;
-using BOCCHI.Common.Data.Zones.Graph.Traversal;
 using BOCCHI.Common.Services;
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Treasure.Services;
@@ -22,7 +21,6 @@ namespace BOCCHI.Automator.Services.Paths;
 
 public class PathCalculator
 (
-    IPathfinder pathfinder,
     IObjectTable objects,
     IZoneProvider zones,
     IFateRepository fates,
@@ -69,13 +67,7 @@ public class PathCalculator
             Position = destination,
         };
 
-        List<PathStep> steps = await FindResolvedPathSteps(
-            graph,
-            zone,
-            from,
-            goalNode,
-            distance > NavigationConstants.MaxDirectWalkDistance,
-            preferReturn);
+        List<PathStep> steps = RouteOptions.Plan(graph, from, goalNode, preferReturn);
 
         if (steps.Count == 0)
         {
@@ -253,13 +245,7 @@ public class PathCalculator
             return PathCalculationResult.NoTravelNeeded();
         }
 
-        List<PathStep> resolvedSteps = await FindResolvedPathSteps(
-            graph,
-            zone,
-            from,
-            pathGoal,
-            !insideCeWait && distanceToGoal > NavigationConstants.MaxDirectWalkDistance,
-            preferReturn);
+        List<PathStep> resolvedSteps = RouteOptions.Plan(graph, from, pathGoal, preferReturn);
 
         if (potPrepositionStandOff is { } standOff)
         {
@@ -295,8 +281,7 @@ public class PathCalculator
                 }
                 else
                 {
-                    // Keep DirectWalk's last target — rewriting to an off-mesh wait centre
-                    // cancel/replans forever (Eternal Watch Y~1.22 under the platform).
+                    // Rewriting to an off-mesh wait centre replans forever (Eternal Watch sits under the platform).
                     logger.Debug(
                         "CE approach off-mesh at {Approach:F0} — keeping planned path toward {Goal:F0}",
                         approach,
@@ -305,8 +290,7 @@ public class PathCalculator
             }
             catch (Exception ex)
             {
-                // vnav snap IPC can fault mid-rewrite; keep the graph plan so we do not
-                // surface RoutingFailed after calculators already found a cost.
+                // The vnav snap can throw mid-rewrite; keep the planned route instead of failing it.
                 logger.Warning(
                     ex,
                     "CE approach rewrite failed — keeping planned path toward {Goal:F0}",
@@ -423,30 +407,7 @@ public class PathCalculator
 
     // Action state is only safe to read on the framework thread; a retry after an await may not be on it.
     private bool IsReturnPreferredNow() =>
-        movement.PreferReturnOverShardWalk && framework.IsInFrameworkUpdateThread && OccultReturn.CanCast();
-
-    private async Task<List<PathStep>> FindResolvedPathSteps(
-        ZoneGraph graph,
-        IZone zone,
-        Vector3 from,
-        Node goal,
-        bool addReturnCalculator,
-        bool preferReturn)
-    {
-        // At camp or a shard there is no Return route; dropping the shard route then left only a walk from camp.
-        preferReturn = preferReturn && await new ReturnTeleportWalkCalculator().CalculateAsync(graph, from, goal, pathfinder) != null;
-
-        GraphTraverser traverser = new(graph, pathfinder, logger);
-        foreach (IGraphCandidateCalculator calculator in RouteOptions.Calculators(addReturnCalculator, preferReturn))
-        {
-            traverser.AddCalculator(calculator);
-        }
-
-        List<PathStep> steps = await traverser.FindPath(from, goal);
-        return steps
-            .Select(step => AethernetNavigation.ResolveAetherytePathStep(step, zone, from))
-            .ToList();
-    }
+        (movement.PreferReturnOverShardWalk || config.StopAfterReturn) && framework.IsInFrameworkUpdateThread && OccultReturn.CanCast();
 
     private bool TryResolveCriticalEncounterPathfindTarget(
         Vector3 approach,

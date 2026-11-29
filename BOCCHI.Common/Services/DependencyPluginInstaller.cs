@@ -24,12 +24,6 @@ public static class DependencyPlugins
 
     public static readonly DependencyPlugin VNavmesh = new("vnavmesh", "vnavmesh", Veyn);
 
-    public static readonly DependencyPlugin Lifestream = new(
-        "Lifestream",
-        "Lifestream",
-        "https://github.com/NightmareXIV/MyDalamudPlugins/raw/main/pluginmaster.json",
-        "https://raw.githubusercontent.com/NightmareXIV/MyDalamudPlugins/main/pluginmaster.json");
-
     public static readonly DependencyPlugin Knightshopper = new("Knightshopper", "Knightshopper", "https://puni.sh/api/repository/knightmore");
 
     public static readonly DependencyPlugin MappingTheRealm = new("MappingTheRealm", "MappingTheRealm", "https://puni.sh/api/repository/knightmore");

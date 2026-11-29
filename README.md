@@ -33,7 +33,7 @@ Also: knowledge crystal buffs, gold / silver / XP per hour, a pot timer, Forked 
 | Plugin | For |
 |---|---|
 | **vnavmesh** | Walking (required) |
-| **Lifestream** | Aethernet teleports (required) |
+| **MappingTheRealm** | Travel and aethernet shards (required) |
 | **BossMod** | Targeting and movement in fights |
 | **Wrath Combo** | Your job rotation (or use BossMod's own) |
 | **Knightshopper** | Shopping (optional) |

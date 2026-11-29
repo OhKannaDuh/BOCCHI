@@ -1,3 +1,4 @@
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.Automator.Data;
 using BOCCHI.Automator.Services;
 using BOCCHI.Common.Config;
@@ -29,10 +30,12 @@ public class WaitingForPotFateHandler
     IChainManager manager,
     IFateRepository fates,
     IZoneProvider zones,
-    MovementConfig movement,
+    MappingTheRealmTrips trips,
     AutoRotationController autoRotation
 ) : ScoreStateHandler<AutomatorState, StatePriority>(AutomatorState.WaitingForPotFate)
 {
+    private readonly MappingTheRealmTrip trip = trips.Create("PotWait::Ring");
+
     public override StatePriority GetScore()
     {
         if (objects.LocalPlayer is not { } player)
@@ -81,6 +84,7 @@ public class WaitingForPotFateHandler
         manager.CancelAll();
         memory.Forget<GoalPathStepMemory>();
         memory.TryAdd<WaitingForPotFateMemory>();
+        trip.Cancel();
         pathfinder.Stop();
     }
 
@@ -112,18 +116,11 @@ public class WaitingForPotFateHandler
         {
             Vector3 approach = NavigationApproach.GetPotPrepositionPosition(potCenter, player.Position);
 
-            if (pathfinder.IsIdle())
+            // The ring point moves with you, so a running trip must not be replaced every tick.
+            if (!trip.IsRunning)
             {
-                pathfinder.PathfindAndMoveTo(new(approach));
+                trip.Go(approach);
             }
-
-            MountWait.TryCastIfNeeded(
-                conditions,
-                objects,
-                approach,
-                movement.ShouldAutoMount,
-                movement.PreferredMountId,
-                zones.GetZone().IsInBasecamp());
 
             return;
         }
@@ -131,6 +128,7 @@ public class WaitingForPotFateHandler
         if (DismountAssist.IsMounted(conditions))
         {
             DismountAssist.TryDismount(conditions);
+            trip.Cancel();
             pathfinder.Stop();
         }
     }

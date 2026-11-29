@@ -101,8 +101,7 @@ public class TreasureTracker : ITreasureTracker, IOnUpdate, IDisposable
             return;
         }
 
-        // Key by GameObjectId — BaseId is shared by every bronze/silver of that type,
-        // so a dictionary on BaseId kept only one coffer and dropped the rest (no radar line).
+        // Key by GameObjectId: BaseId is shared, so keying on it kept only one coffer of each type.
         Dictionary<ulong, IGameObject> worldTreasures = objects
             .Where(o => o is { ObjectKind: ObjectKind.Treasure, IsDead: false } && o.IsValid())
             .GroupBy(o => o.GameObjectId)

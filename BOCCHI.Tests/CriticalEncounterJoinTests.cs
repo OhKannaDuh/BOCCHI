@@ -9,7 +9,6 @@ namespace BOCCHI.Tests;
 
 public class CriticalEncounterJoinTests
 {
-    // Audit: only registration and warmup states allow a preparing encounter to be selected.
     [Theory]
     [InlineData(DynamicEventState.Register, true)]
     [InlineData(DynamicEventState.Warmup, true)]
@@ -21,7 +20,6 @@ public class CriticalEncounterJoinTests
         Assert.Equal(expected, encounter.IsPreparing());
     }
 
-    // Audit: unknown start times remain unknown and expired deadlines stay negative.
     [Theory]
     [InlineData(0, null)]
     [InlineData(1060, 60)]
@@ -34,7 +32,6 @@ public class CriticalEncounterJoinTests
         Assert.Equal(seconds.HasValue ? TimeSpan.FromSeconds(seconds.Value) : (TimeSpan?)null, remaining);
     }
 
-    // Audit: registration includes the boundary and respects circular versus square arenas.
     [Theory]
     [InlineData(ActivityAreaShape.Circle, 40, 0, true)]
     [InlineData(ActivityAreaShape.Circle, 40.01f, 0, false)]
@@ -47,7 +44,6 @@ public class CriticalEncounterJoinTests
         Assert.Equal(expected, NavigationConstants.IsInsideCriticalEncounterRegistrationArea(center, 40, shape, center + new Vector3(x, 0, z)));
     }
 
-    // Audit: an invalid registration radius must not mark the center as inside.
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
