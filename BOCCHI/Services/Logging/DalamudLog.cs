@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 
 namespace BOCCHI.Services.Logging;
 
-// Adapted from WrathCombo's DebugFile.GetLastLogs.
 public static class DalamudLog
 {
     private static readonly Regex Header = new(@"^(\d{4}-\d{2}-\d{2} )?\d{2}:\d{2}:\d{2}\.\d{3}", RegexOptions.Compiled);
