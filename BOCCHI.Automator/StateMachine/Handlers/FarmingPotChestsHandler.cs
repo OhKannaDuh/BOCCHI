@@ -122,6 +122,10 @@ public class FarmingPotChestsHandler
 
     private Vector3? offMeshTarget;
 
+    private Vector3? walkInTarget;
+
+    private DateTimeOffset walkInSince;
+
     private DateTimeOffset offMeshSince = DateTimeOffset.MinValue;
 
     private DateTimeOffset approachSince = DateTimeOffset.MinValue;
@@ -693,6 +697,12 @@ public class FarmingPotChestsHandler
             return;
         }
 
+        if (distance > OpenTreasureCofferChain.MaxOpenAttemptDistance && TryWalkIntoRing(pathable, distance))
+        {
+            farm.SettledAtUtc = DateTimeOffset.MinValue;
+            return;
+        }
+
         if (TryWalkOffMeshGap(target))
         {
             farm.SettledAtUtc = DateTimeOffset.MinValue;
@@ -732,6 +742,31 @@ public class FarmingPotChestsHandler
         }
 
         SkipCurrentCandidate(farm);
+    }
+
+    // The 5y ring is straight-line, so the far side of a wall counted as arrived (NH pot in the alley between buildings).
+    private bool TryWalkIntoRing(Vector3 pathable, float distance)
+    {
+        if (walkInTarget is not { } issued || issued.Distance2D(pathable) > 2f)
+        {
+            walkInTarget = pathable;
+            walkInSince = DateTimeOffset.UtcNow;
+            pathfinder.Stop();
+            pathfinder.PathfindAndMoveTo(new(pathable));
+            return true;
+        }
+
+        if (DateTimeOffset.UtcNow - walkInSince < TimeSpan.FromSeconds(1))
+        {
+            return true;
+        }
+
+        if (pathfinder.IsIdle() || IsApproachStuck(pathable, distance))
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private bool TryWalkOffMeshGap(Vector3 target)
