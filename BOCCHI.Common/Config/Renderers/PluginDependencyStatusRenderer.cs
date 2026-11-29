@@ -49,6 +49,7 @@ public sealed class PluginDependencyStatusRenderer(
         BocchiUi.MutedWrapped(T(translator, "shopping_intro"));
         ImGui.Spacing();
         Draw("Knightshopper", DependencyPlugins.Knightshopper, translator, (_, t) => IpcStatus(knightshopper.IsAvailable, t));
+        Draw("MappingTheRealm", DependencyPlugins.MappingTheRealm, translator);
 
         ImGui.Spacing();
         BocchiUi.SectionTitle(T(translator, "optional"));

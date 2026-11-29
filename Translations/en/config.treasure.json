@@ -65,6 +65,10 @@
       "label": "Min silver remaining to auto-hunt (%)",
       "tooltip": "Auto treasure hunts start when at least this share of the 8 silver coffers is left, or when enough bronze is left. Used by Illegal Mode and Mob Farmer."
     },
+    "fight_enemies_you_cannot_outrun": {
+      "label": "Fight enemies you cannot outrun",
+      "tooltip": "After being chased for 10 seconds, stop and fight with your combat plugin. Off: keep running and never fight. Also used by Carrot Hunt and Illegal Mode's treasure hunt."
+    },
     "skip_unsafe_treasure_windows": {
       "label": "Skip dangerous weather / Ashkin",
       "tooltip": "Pause the Treasure Hunt in South Horn during Ashkin or other dangerous weather, and continue when it is over."

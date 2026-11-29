@@ -147,8 +147,12 @@
     },
     "should_cast_treasure_sight": {
       "label": "在营地使用魔寻宝",
-      "tooltip": "在营地每2分钟使用一次魔寻宝，手动寻宝时也能让顶部的宝箱数量保持最新。",
+      "tooltip": "在营地使用魔寻宝，手动寻宝时也能让顶部的宝箱数量保持最新。间隔在下方设置。",
       "tooltip_disabled": "开启自动寻宝时无需此项：自动寻宝已经会使用魔寻宝。"
+    },
+    "treasure_sight_recast_interval_seconds": {
+      "label": "魔寻宝的间隔（秒）",
+      "tooltip": "在营地等待时使用魔寻宝的间隔。"
     },
     "auto_repair_threshold": {
       "label": "耐久低于（%）时修理"

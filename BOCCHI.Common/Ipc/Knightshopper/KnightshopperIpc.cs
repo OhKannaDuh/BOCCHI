@@ -11,9 +11,11 @@ public sealed class KnightshopperIpc : IKnightshopperIpc
     private readonly ICallGateSubscriber<Guid, (int, int, int, uint, string)> getStatus;
     private readonly ICallGateSubscriber<Guid, bool> isRunning;
     private readonly ICallGateSubscriber<Guid, bool> cancel;
+    private readonly IDalamudPluginInterface pluginInterface;
 
     public KnightshopperIpc(IDalamudPluginInterface pluginInterface)
     {
+        this.pluginInterface = pluginInterface;
         apiVersion = pluginInterface.GetIpcSubscriber<int>("Knightshopper.ApiVersion");
         isBusy = pluginInterface.GetIpcSubscriber<bool>("Knightshopper.IsBusy");
         start = pluginInterface.GetIpcSubscriber<int, (int, Guid, string)>("Knightshopper.Purchase.Start");
@@ -28,7 +30,9 @@ public sealed class KnightshopperIpc : IKnightshopperIpc
         {
             try
             {
-                return apiVersion.HasFunction;
+                // Without MappingTheRealm Knightshopper cannot walk in Occult Crescent and the shopping trip loops.
+                return apiVersion.HasFunction
+                       && pluginInterface.InstalledPlugins.Any(p => p.IsLoaded && p.InternalName == "MappingTheRealm");
             }
             catch
             {

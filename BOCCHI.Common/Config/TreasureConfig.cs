@@ -60,6 +60,9 @@ public class TreasureConfig : IAutoConfig
     [JsonIgnore]
     public float EmptyPadTrustDistance => 60f;
 
+    [Checkbox(Order = 16, Section = "treasure_hunt")]
+    public bool FightEnemiesYouCannotOutrun { get; set; } = true;
+
     [Checkbox(Order = 17, Section = "treasure_hunt")]
     public bool SkipUnsafeTreasureWindows { get; set; } = true;
 

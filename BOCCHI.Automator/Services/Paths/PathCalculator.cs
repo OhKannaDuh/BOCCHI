@@ -433,6 +433,9 @@ public class PathCalculator
         bool addReturnCalculator,
         bool preferReturn)
     {
+        // At camp or a shard there is no Return route; dropping the shard route then left only a walk from camp.
+        preferReturn = preferReturn && await new ReturnTeleportWalkCalculator().CalculateAsync(graph, from, goal, pathfinder) != null;
+
         GraphTraverser traverser = new(graph, pathfinder, logger);
         foreach (IGraphCandidateCalculator calculator in RouteOptions.Calculators(addReturnCalculator, preferReturn))
         {

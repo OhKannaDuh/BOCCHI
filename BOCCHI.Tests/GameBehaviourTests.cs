@@ -191,6 +191,25 @@ public class GameBehaviourTests
         Assert.Contains(RouteOptions.Calculators(considerReturn: true, preferReturn: true), c => c is ReturnTeleportWalkCalculator);
     }
 
+    // Discord (Banyue, M1): with Return preferred, trips from camp walked the whole way because Return has no route from camp.
+    [Fact]
+    public async Task ThereIsNoReturnRouteFromCampSoTheShardRouteMustStay()
+    {
+        ZoneGraph graph = new();
+        Node aetheryte = new() { Type = NodeType.BaseCampAetheryte, Position = new(830, 72, -695) };
+        Node returnSpot = new() { Type = NodeType.BaseCampReturnPosition, Position = new(820, 72, -690) };
+        Node goal = new() { Type = NodeType.NormalFate, Position = new(-589, 96, 333) };
+        graph.AddNode(aetheryte);
+        graph.AddNode(returnSpot);
+        graph.AddNode(goal);
+        graph.AddEdge(returnSpot.Id, aetheryte.Id, 10, EdgeType.Walk);
+
+        TraversalCandidate? fromCamp = await new ReturnTeleportWalkCalculator().CalculateAsync(graph, new(825, 72, -692), goal, null!);
+
+        Assert.Null(fromCamp);
+        Assert.Contains(RouteOptions.Calculators(considerReturn: true, preferReturn: fromCamp != null), c => c is WalkTeleportWalkCalculator);
+    }
+
     [Fact]
     public void ShortTripsKeepTheShardWalkAndNeverUseReturn()
     {

@@ -147,8 +147,12 @@
     },
     "should_cast_treasure_sight": {
       "label": "キャンプでトレジャーサイト",
-      "tooltip": "キャンプで2分ごとにトレジャーサイトを使い、手動で探すときも上部の宝箱の数を最新に保ちます。",
+      "tooltip": "キャンプでトレジャーサイトを使い、手動で探すときも上部の宝箱の数を最新に保ちます。間隔は下で設定します。",
       "tooltip_disabled": "自動トレジャーハントがオンの間は不要です。そちらがトレジャーサイトを使います。"
+    },
+    "treasure_sight_recast_interval_seconds": {
+      "label": "トレジャーサイトを使う間隔（秒）",
+      "tooltip": "キャンプで待機中にトレジャーサイトを使う間隔。"
     },
     "auto_repair_threshold": {
       "label": "この耐久以下で修理（%）"

@@ -324,6 +324,7 @@ public class IllegalModeTreasureFillerService
         }
 
         bool stillChased = outrun.Update(conditions[ConditionFlag.InCombat], DateTimeOffset.UtcNow)
+                           && treasureConfig.FightEnemiesYouCannotOutrun
                            && automatorConfig.CombatAutorotation.UsesCombatAutomation()
                            && (defendingHunt || !hunter.Paused);
         if (!stillChased)

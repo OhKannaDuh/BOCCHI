@@ -108,8 +108,17 @@ public class AutomatorConfig : IAutoConfig
         Section = "treasure")]
     public bool ShouldCastTreasureSight { get; set; } = false;
 
-    [JsonIgnore]
-    public int TreasureSightRecastIntervalSeconds => 120;
+    [IntRange(
+        60,
+        600,
+        Order = 18,
+        Indent = 2,
+        Requires = nameof(UsesTreasureSightInterval),
+        Section = "treasure")]
+    public int TreasureSightRecastIntervalSeconds { get; set; } = 120;
+
+    public bool UsesTreasureSightInterval =>
+        EnableAutomaticTreasureHuntDuringIllegalMode || ShouldCastTreasureSight;
 
     [JsonIgnore]
     public int MaxRemoteIdleTimeSeconds => 10;

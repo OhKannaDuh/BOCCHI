@@ -17,6 +17,7 @@ public sealed class HuntSelfDefenceService
     ICondition conditions,
     IObjectTable objects,
     AutomatorConfig config,
+    TreasureConfig treasureConfig,
     AutoRotationController rotation,
     IPathfinder pathfinder,
     ILogger<HuntSelfDefenceService> logger
@@ -66,6 +67,7 @@ public sealed class HuntSelfDefenceService
         }
 
         if (!chased
+            || !treasureConfig.FightEnemiesYouCannotOutrun
             || !config.CombatAutorotation.UsesCombatAutomation()
             || (treasure ? hunter.Paused : carrots.Paused))
         {

@@ -98,6 +98,11 @@ public sealed class CarrotHunterService
     // Without this a carrot the hunt gave up on is picked again through every neighbouring spot.
     private readonly HashSet<ulong> gaveUpLiveCarrotIds = [];
 
+    // A stall and a pause both reset the stuck watch, so without a count a carrot below a ledge looped through camp forever.
+    private readonly Dictionary<int, int> reroutesByAuthoredId = [];
+
+    private const int MaxReroutesPerSpot = 2;
+
     private readonly List<CarrotData> tour = [];
 
     private int tourIndex;
@@ -1910,6 +1915,14 @@ public sealed class CarrotHunterService
             case WalkStuckWatch.Action.Repath:
                 if (!HuntDistances.IsSameFloor(player.Position, currentTargetPosition))
                 {
+                    int reroutes = reroutesByAuthoredId[authoredId] = reroutesByAuthoredId.GetValueOrDefault(authoredId) + 1;
+                    if (reroutes > MaxReroutesPerSpot)
+                    {
+                        log.Information("Carrot hunt: skipping authored {Id} — still could not reach it after {Count} re-routes", authoredId, MaxReroutesPerSpot);
+                        SkipCurrentAuthored();
+                        return true;
+                    }
+
                     log.Debug(
                         "Carrot hunt: still stuck on authored {Id} (wrong floor) — re-routing via camp/aethernet",
                         authoredId);
@@ -2019,6 +2032,7 @@ public sealed class CarrotHunterService
         padWorkSince = null;
         usedLiveCarrotIdsAtPad.Clear();
         gaveUpLiveCarrotIds.Clear();
+        reroutesByAuthoredId.Clear();
         ClearEmptyPadCandidate();
         ResetApproachProgress();
         ResetFarStuckWatch();

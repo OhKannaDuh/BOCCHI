@@ -147,8 +147,12 @@
     },
     "should_cast_treasure_sight": {
       "label": "Cast Treasure Sight at camp",
-      "tooltip": "Cast Treasure Sight at camp every 2 minutes, so the coffer count at the top stays current while you hunt by hand.",
+      "tooltip": "Cast Treasure Sight at camp, so the coffer count at the top stays current while you hunt by hand. How often is set below.",
       "tooltip_disabled": "Not needed while Auto treasure hunt is on: it already casts Treasure Sight."
+    },
+    "treasure_sight_recast_interval_seconds": {
+      "label": "Seconds between Treasure Sight casts",
+      "tooltip": "How often Treasure Sight is used while waiting at camp."
     },
     "auto_repair_threshold": {
       "label": "Repair gear below (%)"
