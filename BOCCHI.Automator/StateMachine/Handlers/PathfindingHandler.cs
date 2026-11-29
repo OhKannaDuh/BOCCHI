@@ -12,6 +12,8 @@ using BOCCHI.Common.Services.Paths;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
+using FFXIVClientStructs.FFXIV.Client.Game.Control;
+using Ocelot.Actions;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Chain;
 using Ocelot.Extensions;
@@ -308,7 +310,7 @@ public class PathfindingHandler
         mountBeforePauseDeadline = DateTime.UtcNow + MountBeforePauseTimeout;
         if (!conditions[ConditionFlag.Mounting])
         {
-            MountWait.TryCast(mtr.GetMovement().MountId);
+            TryCastMount(mtr.GetMovement().MountId);
         }
     }
 
@@ -332,7 +334,7 @@ public class PathfindingHandler
         if (!conditions[ConditionFlag.Mounting]
             && EzThrottler.Throttle("Pathfinding::MountBeforePause", 750))
         {
-            MountWait.TryCast(mtr.GetMovement().MountId);
+            TryCastMount(mtr.GetMovement().MountId);
         }
 
         return true;
@@ -390,5 +392,34 @@ public class PathfindingHandler
         currentPathTask = null;
         pendingPauseReason = null;
         pathfinder.Stop();
+    }
+
+    private static unsafe void ClearHardAndSoftTarget()
+    {
+        TargetSystem* targets = TargetSystem.Instance();
+        if (targets == null)
+        {
+            return;
+        }
+
+        targets->Target = null;
+        targets->SoftTarget = null;
+    }
+
+    private static void TryCastMount(uint preferredMountId = 0)
+    {
+        ClearHardAndSoftTarget();
+
+        Ocelot.Actions.Action mount = Actions.Mount(preferredMountId);
+        if (mount.CanCast())
+        {
+            mount.Cast();
+            return;
+        }
+
+        if (preferredMountId != 0 && Actions.MountRoulette.CanCast())
+        {
+            Actions.MountRoulette.Cast();
+        }
     }
 }

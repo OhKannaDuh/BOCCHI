@@ -94,7 +94,7 @@ public class AutomatorRenderer
         if (memory.TryRemember<GoalPathStepMemory>(out GoalPathStepMemory goalPathStepMemory)
             && goalPathStepMemory.PathSteps.Count > 0)
         {
-            List<string> steps = goalPathStepMemory.PathSteps.Select(step => PathStepFormatHelper.Describe(step, translator, data)).ToList();
+            List<string> steps = goalPathStepMemory.PathSteps.Select(step => DescribePathStep(step)).ToList();
             ImGui.TextColored(BocchiUi.Header, translator.T(".status.route"));
             ImGui.SameLine(0f, 8f);
             ImGui.TextColored(OcelotTheme.GoldBright, steps[0]);
@@ -137,4 +137,11 @@ public class AutomatorRenderer
         || memory.TryRemember<GoalMemory>(out GoalMemory _)
         || memory.TryRemember<PotChestFarmMemory>(out PotChestFarmMemory _)
         || memory.TryRemember<GoalPathStepMemory>(out GoalPathStepMemory _);
+
+    private string DescribePathStep(IPathStep step) => step.PathStepData switch
+    {
+        Pathfind => translator.T(".status.path_step_walk"),
+        Return => translator.T(".status.path_step_return"),
+        _ => step.Describe()
+    };
 }

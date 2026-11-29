@@ -1,7 +1,5 @@
 using Dalamud.Game.ClientState.Fates;
-using Ocelot.Services.Data;
 using System.Numerics;
-using FateData = Lumina.Excel.Sheets.Fate;
 
 namespace BOCCHI.Common.Data.Fates;
 
@@ -10,9 +8,8 @@ public readonly record struct FateId(ushort Value)
     public override string ToString() => Value.ToString();
 }
 
-public class Fate(FateId id, IFate context, IDataRepository<FateData> fateDataRepository)
+public class Fate(FateId id, IFate context)
 {
-    public readonly FateData GameData = fateDataRepository.Get(context.FateId);
     public readonly FateId Id = id;
 
     public readonly string Name = context.Name.ToString();

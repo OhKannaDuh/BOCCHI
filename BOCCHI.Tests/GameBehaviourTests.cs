@@ -185,8 +185,8 @@ public class GameBehaviourTests
         Vector3 farFromCamp = new(-600, 70, -600);
         Vector3 goalNearCamp = new(500, 72, -500);
 
-        Assert.True(RouteOptions.ShouldReturnFirst(farFromCamp, goalNearCamp, Camp, preferReturn: true));
-        Assert.False(RouteOptions.ShouldReturnFirst(farFromCamp, goalNearCamp, Camp, preferReturn: false));
+        Assert.True(PathCalculator.ShouldReturnFirst(farFromCamp, goalNearCamp, Camp, preferReturn: true));
+        Assert.False(PathCalculator.ShouldReturnFirst(farFromCamp, goalNearCamp, Camp, preferReturn: false));
     }
 
     [Fact]
@@ -194,8 +194,8 @@ public class GameBehaviourTests
     {
         Vector3 goal = new(-589, 96, 333);
 
-        Assert.False(RouteOptions.ShouldReturnFirst(new(825, 72, -692), goal, Camp, preferReturn: true));
-        Assert.False(RouteOptions.ShouldReturnFirst(goal + new Vector3(30, 0, 0), goal, Camp, preferReturn: true));
+        Assert.False(PathCalculator.ShouldReturnFirst(new(825, 72, -692), goal, Camp, preferReturn: true));
+        Assert.False(PathCalculator.ShouldReturnFirst(goal + new Vector3(30, 0, 0), goal, Camp, preferReturn: true));
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public class GameBehaviourTests
         Vector3 from = new(-100, 70, 0);
         Vector3 goalAwayFromCamp = new(-700, 70, 400);
 
-        Assert.False(RouteOptions.ShouldReturnFirst(from, goalAwayFromCamp, Camp, preferReturn: true));
+        Assert.False(PathCalculator.ShouldReturnFirst(from, goalAwayFromCamp, Camp, preferReturn: true));
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public class GameBehaviourTests
 
         float ToRingCentre(float standRadius) =>
             Assert.IsType<Pathfind>(Assert.Single(
-                    RouteOptions.Plan(from, ce, Camp, preferReturn: false, ceCombatRadius: 30f, ceStandRadius: standRadius))
+                    PathCalculator.Plan(from, ce, Camp, preferReturn: false, ceCombatRadius: 30f, ceStandRadius: standRadius))
                 .PathStepData).destination.Distance2D(ce);
 
         Assert.InRange(ToRingCentre(0f), 30f * 0.25f - 0.01f, 30f * 0.4f + 0.01f);
@@ -309,8 +309,7 @@ public class GameBehaviourTests
                 .Answers("FateId", id)
                 .Answers("Name", new SeString())
                 .Answers("Progress", (byte)10)
-                .Answers("TimeRemaining", 600L)),
-            StandIn.For<IDataRepository<Lumina.Excel.Sheets.Fate>>());
+                .Answers("TimeRemaining", 600L)));
 
     private sealed class RecordingCombat : IFarmerCombatController
     {

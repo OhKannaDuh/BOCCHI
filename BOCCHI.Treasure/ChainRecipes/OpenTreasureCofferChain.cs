@@ -43,8 +43,6 @@ public class OpenTreasureCofferChain
 
     public static float MaxOpenAttemptDistance => PreferredOpenDistance + OpenAttemptSlack;
 
-    public const float InteractDistance = PreferredOpenDistance;
-
     public const float OffMeshFinishRange = 12f;
 
     public override string Name => "Open Treasure Coffer";

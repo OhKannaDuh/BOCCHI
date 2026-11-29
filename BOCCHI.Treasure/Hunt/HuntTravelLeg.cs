@@ -9,7 +9,6 @@ using System.Numerics;
 
 namespace BOCCHI.Treasure.Hunt;
 
-// Far legs go through MappingTheRealm; the last stretch stays on vnav for the snap, open and ledge-jump handling.
 public sealed class HuntTravelLeg(
     string chainName,
     IChainFactory chains,
