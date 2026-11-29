@@ -1,22 +1,13 @@
 using BOCCHI.Common.Data.Aethernet;
-using BOCCHI.Common.Data.Zones.Graph;
-using BOCCHI.Common.Data.Zones.Graph.Factory;
-using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
-using Ocelot.Services.Logger;
-using Ocelot.Services.Pathfinding;
 using System.Numerics;
 
 namespace BOCCHI.Common.Data.Zones.Implementations.NorthHorn;
 
 public class NorthHorn
 (
-    IObjectTable objects,
-    IDalamudPluginInterface plugin,
-    IGraphFactory graphs,
-    IPathfinder pathfinder,
-    ILogger logger
-) : BaseZone(objects, plugin, graphs, pathfinder, logger, ZoneId.NorthHorn)
+    IObjectTable objects
+) : BaseZone(objects, ZoneId.NorthHorn)
 {
     private static readonly AethernetData BaseCamp = new()
     {
@@ -109,23 +100,23 @@ public class NorthHorn
 
     public override List<ActivityData> GetNormalFateData() =>
     [
-        new(2081, new(-440f, 47.02659f, -790f), PreferredAethernetId: MolderingOutskirts.Id), // A Rotten Affair
+        new(2081, new(-440f, 47.02659f, -790f)), // A Rotten Affair
         new(2078, new(-402.0002f, 29.76808f, -252.9997f)), // Allure of the Occult
-        new(2075, new(510f, 16.76658f, -29.99999f), PreferredAethernetId: TheCrownOfKarnak.Id), // Eye to Eye (not Unhallowed — water gap)
+        new(2075, new(510f, 16.76658f, -29.99999f)), // Eye to Eye
         new(2082, new(-855.7433f, 70.67716f, 482.1518f)), // Gale-force Encounter
         new(2079, new(-170f, 30f, -500f)), // Inconstant Gardener
         new(2074, new(724f, 70f, 220f)), // Raging Thrall
-        new(2083, new(-661.0049f, 87f, -54.00021f), PreferredAethernetId: MolderingOutskirts.Id), // Scale Model
+        new(2083, new(-661.0049f, 87f, -54.00021f)), // Scale Model
         new(2076, new(95f, 10f, 470f)), // Shoreline Showdown
         new(2080, new(-90f, 67.47852f, 865.9999f)), // Territorial Dispute
         new(2084, new(140f, 37f, -708f)), // Thunderregnum
-        new(2077, new(330f, 0f, -250f), PreferredAethernetId: SinkingSanctuary.Id) // Waved Away
+        new(2077, new(330f, 0f, -250f)) // Waved Away
     ];
 
     public override List<ActivityData> GetPotFateData() =>
     [
-        new(2072, new(233f, 7.729229f, -470f), PreferredAethernetId: SinkingSanctuary.Id), // Daylight Pottery (North)
-        new(2073, new(-505.2822f, 53.14409f, 244.041f), PreferredAethernetId: SuspendedMasonry.Id) // In a Pot of Bother (South)
+        new(2072, new(233f, 7.729229f, -470f)), // Daylight Pottery (North)
+        new(2073, new(-505.2822f, 53.14409f, 244.041f)) // In a Pot of Bother (South)
     ];
 
     // Staging + AreaShape. Registration size/centre come from live LGB MapRange, not these rows.
@@ -139,10 +130,10 @@ public class NorthHorn
         new(57, new(224f, 52f, -860f), AreaShape: ActivityAreaShape.Square), // Dark Artistry
         new(50, new(-215f, 18f, -65f)), // Doubled Trouble
         new(58, new(-390f, 68f, 700f)), // Familiar Tactics
-        new(52, new(659f, 132f, 659f), PreferredAethernetId: TheCrownOfKarnak.Id), // Forbidden Folios
+        new(52, new(659f, 132f, 659f)), // Forbidden Folios
         new(54, new(765f, 70f, 0f)), // Imbalanced Diet
         // Circle (LGB TriggerBoxShape can report box for this one).
-        new(61, new(-150f, 70f, -860f), PreferredAethernetId: MolderingOutskirts.Id), // Lost on the Wind
+        new(61, new(-150f, 70f, -860f)), // Lost on the Wind
         new(49, new(-870f, 20f, -560f)), // Many Mouths to Feed
         new(51, new(-519f, 48f, -641f)), // Quarried Away
         new(60, new(152f, 70f, 716f)), // Tiny Terror

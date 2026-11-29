@@ -2,7 +2,7 @@ using System.Numerics;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Mobs;
 using BOCCHI.Common.Data.Paths;
-using BOCCHI.Common.Data.Zones.Graph;
+using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services.Logging;
 using Ocelot.Chain;
 using Ocelot.Chain.Middleware.Step;

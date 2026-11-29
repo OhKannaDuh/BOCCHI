@@ -1,6 +1,5 @@
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using Ocelot.Extensions;
 using System.Numerics;
 
@@ -18,12 +17,18 @@ public static class RouteOptions
                && at.Distance2D(goal) < toGoal;
     }
 
-    public static List<PathStep> Plan(ZoneGraph graph, Vector3 from, Node goal, bool preferReturn)
+    public static List<PathStep> Plan(
+        Vector3 from,
+        Vector3 goal,
+        Vector3 camp,
+        bool preferReturn,
+        float ceCombatRadius = 0f,
+        ActivityAreaShape ceShape = ActivityAreaShape.Circle,
+        float ceStandRadius = 0f)
     {
-        Vector3? camp = graph.GetBaseCampReturnPositionNode()?.Position;
-        bool returnFirst = ShouldReturnFirst(from, goal.Position, camp, preferReturn);
+        bool returnFirst = ShouldReturnFirst(from, goal, camp, preferReturn);
         PathStep travel = PathStep.Pathfind(
-            NavigationApproach.ResolveActivityApproach(goal, returnFirst ? camp!.Value : from),
+            NavigationApproach.ResolveActivityApproach(goal, returnFirst ? camp : from, ceCombatRadius, ceShape, ceStandRadius),
             NavigationConstants.EventArrivalRadius);
         return returnFirst ? [PathStep.Return(), travel] : [travel];
     }

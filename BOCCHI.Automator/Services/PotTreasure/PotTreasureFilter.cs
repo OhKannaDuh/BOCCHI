@@ -1,6 +1,5 @@
 using System.Numerics;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using Ocelot.Extensions;
 
 namespace BOCCHI.Automator.Services.PotTreasure;

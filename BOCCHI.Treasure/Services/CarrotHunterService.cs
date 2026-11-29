@@ -3,7 +3,6 @@ using BOCCHI.Common.Config;
 using BOCCHI.Common.Data;
 using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using BOCCHI.Common.Services;
 using BOCCHI.Treasure.ChainRecipes;
 using BOCCHI.Treasure.Data;

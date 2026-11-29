@@ -1,4 +1,4 @@
-using BOCCHI.Common.Data.Zones.Graph;
+using BOCCHI.Common.Data.Zones;
 using System.Numerics;
 
 namespace BOCCHI.Treasure.Services;

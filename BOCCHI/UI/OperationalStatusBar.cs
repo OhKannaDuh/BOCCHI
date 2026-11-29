@@ -202,20 +202,6 @@ public class OperationalStatusBar
             BocchiUi.DrawStatusChip(potChip, BocchiUi.StatusChipKind.Muted);
         }
 
-        if (ZoneGraphStatusUi.TryFormat(
-                zones.GetZone(),
-                translator,
-                out _,
-                out string pathMapValue,
-                out bool pathMapBusy)
-            && pathMapBusy)
-        {
-            ImGui.SameLine(0f, 10f);
-            BocchiUi.DrawStatusChip(
-                $"{translator.T(".automation.automator.path_map")}: {pathMapValue}",
-                BocchiUi.StatusChipKind.Warn);
-        }
-
         if (uiConfig.ShowBuffSection)
         {
             ImGui.SameLine(0f, 10f);

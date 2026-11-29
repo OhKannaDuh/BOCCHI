@@ -1,6 +1,5 @@
 ﻿using BOCCHI.Common.Data.CriticalEncounters;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using BOCCHI.Common.Services;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
 using System.Numerics;
@@ -31,7 +30,6 @@ public class CriticalEncounterFactory(IZoneProvider zones, CriticalEncounterGeom
         {
             shape = NavigationConstants.ResolveCriticalEncounterShape(authored, area.IsSquare);
             created.ApplyCombatGeometry(area.Radius, shape, area.Center, authored?.CombatRadius);
-            zone.ApplyCriticalEncounterCombat(ev.DynamicEventId, created.UnpaddedCombatRadius, shape);
         }
 
         return created;

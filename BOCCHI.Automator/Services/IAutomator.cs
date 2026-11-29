@@ -3,7 +3,7 @@ using BOCCHI.Common.Services;
 
 namespace BOCCHI.Automator.Services;
 
-public interface IAutomator : IPathMapRebuilder
+public interface IAutomator
 {
     bool Enabled { get; }
 

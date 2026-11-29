@@ -1,6 +1,5 @@
 using BOCCHI.Common.Config.Fields;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using Dalamud.Plugin.Services;
 using Lumina.Excel;
 using Ocelot.Config.Renderers;

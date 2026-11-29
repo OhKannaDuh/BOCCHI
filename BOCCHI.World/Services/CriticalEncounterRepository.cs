@@ -1,6 +1,5 @@
 ﻿using BOCCHI.Common.Data.CriticalEncounters;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using BOCCHI.Common.Services;
 using BOCCHI.Common.Services.Data;
 using BOCCHI.CriticalEncounters.Data;
@@ -136,10 +135,6 @@ public class CriticalEncounterRepository
                 criticalEncounter.Id.Value,
                 area.IsSquare);
             criticalEncounter.ApplyCombatGeometry(area.Radius, shape, area.Center, authored?.CombatRadius);
-            zone.ApplyCriticalEncounterCombat(
-                criticalEncounter.Id.Value,
-                criticalEncounter.UnpaddedCombatRadius,
-                shape);
         }
 
         BuildSnapshots(tracked);

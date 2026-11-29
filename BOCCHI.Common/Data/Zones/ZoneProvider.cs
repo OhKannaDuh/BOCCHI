@@ -1,6 +1,5 @@
 using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.KnowledgeCrystals;
-using BOCCHI.Common.Data.Zones.Graph;
 using Dalamud.Plugin.Services;
 using System.Numerics;
 
@@ -47,18 +46,4 @@ public class NullZone : IZone
     public Vector3? ForkedTowerEntrance => null;
 
     public bool IsInForkedTower() => false;
-
-    public Task<ZoneGraph> GetGraph() => Task.FromResult(new ZoneGraph());
-
-    public ZoneGraphLoadState GraphLoadState => ZoneGraphLoadState.Idle;
-
-    public ZoneGraphSource GraphSource => ZoneGraphSource.None;
-
-    public void InvalidateGraph(string? reason = null)
-    {
-    }
-
-    public void ApplyCriticalEncounterCombat(int eventId, float combatRadius, ActivityAreaShape shape)
-    {
-    }
 }

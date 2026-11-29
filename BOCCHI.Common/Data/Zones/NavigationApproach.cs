@@ -1,5 +1,4 @@
 using BOCCHI.Common.Data.CriticalEncounters;
-using BOCCHI.Common.Data.Zones.Graph;
 using BOCCHI.Common.Services;
 using Ocelot.Extensions;
 using System.Numerics;
@@ -208,22 +207,22 @@ public static class NavigationApproach
         return center + new Vector3(MathF.Cos(angle) * dist, 0f, MathF.Sin(angle) * dist);
     }
 
-    public static Vector3 ResolveActivityApproach(Node goal, Vector3 from)
+    public static Vector3 ResolveActivityApproach(
+        Vector3 goal,
+        Vector3 from,
+        float ceCombatRadius = 0f,
+        ActivityAreaShape ceShape = ActivityAreaShape.Circle,
+        float ceStandRadius = 0f)
     {
-        if (goal.Type == NodeType.CriticalEncounter
-            && goal.Metadata is ActivityNodeMetadata { CombatRadius: > 0 } meta)
+        if (ceCombatRadius > 0f)
         {
-            float radius = meta.CombatRadius > CriticalEncounter.MaxRegistrationRadius
+            float radius = ceCombatRadius > CriticalEncounter.MaxRegistrationRadius
                 ? CriticalEncounter.FallbackRegistrationRadius
-                : meta.CombatRadius;
-            return GetCriticalEncounterApproachPosition(
-                goal.Position,
-                radius,
-                meta.AreaShape,
-                meta.StandRadius);
+                : ceCombatRadius;
+            return GetCriticalEncounterApproachPosition(goal, radius, ceShape, ceStandRadius);
         }
 
-        return GetEventPosition(goal.Position, from);
+        return GetEventPosition(goal, from);
     }
 
     public static bool TryResolveCriticalEncounterApproach(

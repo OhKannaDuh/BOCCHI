@@ -2,7 +2,6 @@ using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.CriticalEncounters;
 using BOCCHI.Common.Data.KnowledgeCrystals;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using BOCCHI.Common.Services;
 using Ocelot.Graphics;
 using Ocelot.Lifecycle;
@@ -50,16 +49,6 @@ public class DrawCEs(IOverlayRenderer overlay, ICriticalEncounterRepository ces,
             overlay.StrokeCircle(main.Position, main.GetBodyRadius(), new(1f, 0f, 1f));
             overlay.StrokeCircle(main.Position, main.GetIdleOuterRadius(), new(0f, 1f, 1f));
         }
-
-#if DEBUG
-        foreach (List<Vector3> points in GraphConfig.DebugPathLines)
-        {
-            for (int i = 0; i < points.Count - 1; i++)
-            {
-                overlay.StrokeLine(points[i], points[i + 1], new(1f, 0f, 0f));
-            }
-        }
-#endif
     }
 
     private void StrokeSquare(Vector3 center, float halfExtent, Color color)

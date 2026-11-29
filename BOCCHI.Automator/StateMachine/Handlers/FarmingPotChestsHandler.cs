@@ -4,7 +4,6 @@ using BOCCHI.Automator.Services.PotTreasure;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Services;
 using BOCCHI.Common.Services.Paths;

@@ -1,7 +1,6 @@
 using System.Numerics;
 using BOCCHI.Common.Data.CriticalEncounters;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
 using Xunit;
 

@@ -9,3 +9,4 @@
 - Jumping when stuck is always on
 - The teleport-only button next to activities is gone: the go-to button and `/bocchi tp` travel all the way, using shards when quicker
 - FATEs, Critical Encounters and pot spots: BOCCHI stops on ground it can actually reach, not on the other side of a wall
+- The "Rebuild path map" button and the path map status are gone, as they're no longer needed

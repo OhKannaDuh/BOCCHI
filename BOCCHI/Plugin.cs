@@ -8,7 +8,6 @@ using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.Mobs;
 using BOCCHI.Common.Data.SupportJobs;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph.Factory;
 using BOCCHI.Common.Data.Zones.Implementations.NorthHorn;
 using BOCCHI.Common.Data.Zones.Implementations.SouthHorn;
 using BOCCHI.Common.Ipc.EurekaLinker;
@@ -129,8 +128,6 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
         services.AddZones()
             .AddZone<SouthHorn>()
             .AddZone<NorthHorn>();
-
-        services.AddSingleton<IGraphFactory, GraphFactory>();
 
         services.AddSingleton<CriticalEncounterGeometry>();
         services.AddSingleton<IActivityNavigation, ActivityNavigation>();

@@ -9,9 +9,4 @@
         <ProjectReference Include="..\Ocelot\Ocelot.Rotation\Ocelot.Rotation.csproj"/>
     </ItemGroup>
 
-    <ItemGroup>
-        <None Include="Data\ZoneGraphs\**\*">
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </None>
-    </ItemGroup>
 </Project>

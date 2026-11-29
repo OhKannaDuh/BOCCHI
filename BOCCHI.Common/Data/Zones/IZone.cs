@@ -1,6 +1,5 @@
 using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.KnowledgeCrystals;
-using BOCCHI.Common.Data.Zones.Graph;
 using System.Numerics;
 
 namespace BOCCHI.Common.Data.Zones;
@@ -91,14 +90,4 @@ public interface IZone
     List<Vector3> GetAuthoredKnowledgeCrystalCenters() => [];
 
     TreasureRoutePolicy GetTreasureRoutePolicy() => new();
-
-    Task<ZoneGraph> GetGraph();
-
-    ZoneGraphLoadState GraphLoadState { get; }
-
-    ZoneGraphSource GraphSource { get; }
-
-    void InvalidateGraph(string? reason = null);
-
-    void ApplyCriticalEncounterCombat(int eventId, float combatRadius, ActivityAreaShape shape);
 }

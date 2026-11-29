@@ -9,9 +9,9 @@ using BOCCHI.Automator.StateMachine.Handlers;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Fates;
 using BOCCHI.Common.Data.MobFarmer;
+using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using BOCCHI.Common.Services;
 using BOCCHI.Fates.Services;
 using BOCCHI.MobFarmer.Data;
@@ -21,6 +21,7 @@ using Dalamud.Game.ClientState.Fates;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Plugin.Services;
+using Ocelot.Extensions;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Services.Data;
 using Ocelot.Services.Pathfinding;
@@ -204,6 +205,21 @@ public class GameBehaviourTests
         Vector3 goalAwayFromCamp = new(-700, 70, 400);
 
         Assert.False(RouteOptions.ShouldReturnFirst(from, goalAwayFromCamp, Camp, preferReturn: true));
+    }
+
+    [Fact]
+    public void CriticalEncounterRouteEndsInsideItsRing()
+    {
+        Vector3 from = new(-300, 70, -300);
+        Vector3 ce = new(100, 70, 100);
+
+        float ToRingCentre(float standRadius) =>
+            Assert.IsType<Pathfind>(Assert.Single(
+                    RouteOptions.Plan(from, ce, Camp, preferReturn: false, ceCombatRadius: 30f, ceStandRadius: standRadius))
+                .PathStepData).destination.Distance2D(ce);
+
+        Assert.InRange(ToRingCentre(0f), 30f * 0.25f - 0.01f, 30f * 0.4f + 0.01f);
+        Assert.InRange(ToRingCentre(8f), 8f * 0.25f - 0.01f, 8f * 0.4f + 0.01f);
     }
 
     [Fact]

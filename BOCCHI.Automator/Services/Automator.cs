@@ -8,7 +8,6 @@ using BOCCHI.Common.Data.Fates;
 using BOCCHI.Common.Data.Goals;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using BOCCHI.Common.Services;
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Treasure.Services;
@@ -280,46 +279,6 @@ public class Automator
             "Cache Me If You Can is up — farming pot chests for fate {FateId}",
             source.Id);
         TryStartPotChestFarm(new FateId((ushort)source.Id));
-    }
-
-    public void RebuildPathMap()
-    {
-        IZone zone = zones.GetZone();
-        if (!zone.IsOccultCrescentZone())
-        {
-            BocchiChat.Print(chat, uiConfig, translator.T(".automation.automator.path_map_rebuild_wrong_zone"));
-            return;
-        }
-
-        logger.Info("Rebuilding zone path map for territory {Territory}", zone.TerritoryType);
-        zone.InvalidateGraph("manual rebuild");
-
-        if (IsActive)
-        {
-            memory.Forget<NavigationInterruptedMemory>();
-            IllegalModeActivityWork.ForgetTravelLatches(memory, includePotChests: true);
-            SoftStopPathfinding();
-            memory.Forget<GoalPathStepMemory>();
-        }
-
-        _ = zone.GetGraph().ContinueWith(
-            task =>
-            {
-                if (task.IsFaulted)
-                {
-                    logger.Warning(task.Exception, "Path map rebuild failed");
-                }
-                else
-                {
-                    logger.Info(
-                        "Path map ready for territory {Territory} ({Source})",
-                        zone.TerritoryType,
-                        zone.GraphSource);
-                }
-            },
-            TaskScheduler.Default);
-
-        BocchiChat.Print(chat, uiConfig, translator.T(".automation.automator.path_map_rebuilding"));
     }
 
     public void Render()

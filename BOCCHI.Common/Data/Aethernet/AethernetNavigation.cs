@@ -1,6 +1,5 @@
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Data.Zones.Graph;
 using BOCCHI.Common.Services;
 using Ocelot.Extensions;
 using System.Numerics;
@@ -17,16 +16,6 @@ public static class AethernetNavigation
 
     public static Vector3 GetInteractPosition(this AethernetData data) => data.Destination != Vector3.Zero ? data.Destination : data.Position;
 
-    public static Vector3 GetInteractPosition(this Node node)
-    {
-        if (node.Metadata is TeleportNodeMetadata { Destination: var destination } && destination != Vector3.Zero)
-        {
-            return destination;
-        }
-
-        return node.Position;
-    }
-
     public static float GetBodyRadius(this AethernetData data) => MathF.Max(2f, data.DeadRadius);
 
     public static float GetIdleOuterRadius(this AethernetData data) => data.GetBodyRadius() + EdgeClearance;
@@ -35,16 +24,6 @@ public static class AethernetNavigation
 
     public static Vector3 GetCampStandOffPosition(this AethernetData data, Vector3? from = null)
         => GetRingPosition(data.Position, data.GetInteractPosition(), data.GetLifestreamApproachRadius(), from);
-
-    public static Vector3 GetCampStandOffPosition(this Node node, Vector3? from = null)
-        => GetRingPosition(node.Position, node.GetInteractPosition(), GetNodeBodyRadius(node), from);
-
-    private static float DefaultBodyRadius => MathF.Max(2f, AethernetData.DefaultDeadRadius);
-
-    private static float GetNodeBodyRadius(Node node) =>
-        node.Metadata is TeleportNodeMetadata { DeadRadius: var dead }
-            ? MathF.Max(2f, dead)
-            : DefaultBodyRadius;
 
     private static Vector3 GetRingPosition(Vector3 crystal, Vector3 interactOrHint, float radius, Vector3? from = null)
     {
@@ -73,9 +52,6 @@ public static class AethernetNavigation
     }
 
     public static IEnumerable<AethernetData> EnumerateAetherytes(this IZone zone) => zone.GetAetherytes();
-
-    public static IEnumerable<AethernetData> EnumerateUsableAetherytes(this IZone zone) =>
-        zone.GetAetherytes().Where(aetheryte => zone.IsUsableAethernetDestination(aetheryte.Id));
 
     public static bool IsUsableAethernetDestination(this IZone zone, uint placeNameId)
     {
@@ -143,25 +119,4 @@ public static class AethernetNavigation
         zone.EnumerateAetherytes()
             .OrderBy(aetheryte => from.Distance2D(aetheryte.Position))
             .FirstOrDefault();
-
-    public static Vector3 ResolveInteractDestination(Vector3 destination, IZone zone, Vector3? from = null)
-    {
-        foreach (AethernetData aetheryte in zone.EnumerateAetherytes())
-        {
-            float toCrystal = destination.Distance2D(aetheryte.Position);
-            float toDest = destination.Distance2D(aetheryte.GetInteractPosition());
-            if (toCrystal <= aetheryte.GetIdleOuterRadius() + 2f || toDest <= 1.5f)
-            {
-                return aetheryte.GetCampStandOffPosition(from);
-            }
-        }
-
-        return destination;
-    }
-
-    public static AethernetData? FindAetheryte(this IZone zone, uint placeNameId)
-    {
-        return zone.EnumerateAetherytes()
-            .FirstOrDefault(aetheryte => aetheryte.Id == placeNameId);
-    }
 }

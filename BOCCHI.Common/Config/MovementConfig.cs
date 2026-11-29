@@ -14,7 +14,4 @@ public class MovementConfig : IAutoConfig
 
     [Checkbox(Order = 5, Section = "travel")]
     public bool PreferReturnOverShardWalk { get; set; } = false;
-
-    [RebuildPathMap(Order = 6, Section = "travel")]
-    public bool RebuildPathMap { get; set; }
 }
