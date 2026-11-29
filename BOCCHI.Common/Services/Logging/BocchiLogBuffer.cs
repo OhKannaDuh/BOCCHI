@@ -36,12 +36,12 @@ public interface IBocchiLogBuffer
 
     void Clear();
 
-    string FormatAllForClipboard(string header);
+    string FormatAll(string header);
 }
 
-public interface IBocchiLogClipboard
+public interface IBocchiReport
 {
-    void CopyAll(bool announceInChat = false);
+    void Save();
 }
 
 public sealed class BocchiLogBuffer : IBocchiLogBuffer
@@ -142,7 +142,7 @@ public sealed class BocchiLogBuffer : IBocchiLogBuffer
         }
     }
 
-    public string FormatAllForClipboard(string header)
+    public string FormatAll(string header)
     {
         var sb = new StringBuilder();
         if (!string.IsNullOrWhiteSpace(header))

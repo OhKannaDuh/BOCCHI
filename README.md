@@ -51,9 +51,10 @@ Also: knowledge crystal buffs, gold / silver / XP per hour, a pot timer, Forked 
 | `/bocchi` | Open the window (also `/och`) |
 | `/bocchi config` | Open the settings; `config set <setting> <value>` changes one from chat |
 | `/bocchi illegal on\|off\|toggle` | Control Illegal Mode |
-| `/bocchi tp fate\|ce\|pot` | Teleport toward the nearest one |
+| `/bocchi tp fate\|ce\|pot` | Travel to the nearest one |
 | `/bocchi buff` | Start or stop a buff run |
-| `/bocchi logs` | Open the logs (`logs copy` copies them for a bug report) |
+| `/bocchi logs` | Open the logs |
+| `/bocchi report` | Save a report zip to attach when you report a problem |
 | `/bocchi changelog` | Show what's new |
 
 Languages: English, Japanese, Korean, Simplified Chinese.

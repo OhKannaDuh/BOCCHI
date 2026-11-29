@@ -213,7 +213,7 @@ public sealed class PotChestLocationSyncService
 
     protected override void LogUploaded(PendingSubmit pending)
     {
-        logger.Info(
+        logger.Debug(
             "uploaded fate={Fate} reroll={Reroll} pos=({X:F2},{Y:F2},{Z:F2})",
             pending.PotFateId,
             pending.IsReroll,

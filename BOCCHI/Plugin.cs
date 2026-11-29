@@ -109,7 +109,7 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
 
         services.AddSingleton<IBocchiLogBuffer, BocchiLogBuffer>();
         services.AddSingleton<IBocchiLogDiagnostics, BocchiLogDiagnostics>();
-        services.AddSingleton<IBocchiLogClipboard, BocchiLogClipboard>();
+        services.AddSingleton<IBocchiReport, BocchiReport>();
         services.AddSingleton<BocchiLogsPanel>();
         services.AddSingleton<LogsWindow>();
         services.AddSingleton<ILogsWindow>(sp => sp.GetRequiredService<LogsWindow>());
@@ -261,14 +261,7 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
         IDalamudPluginInterface plugin,
         IPluginLog logger)
     {
-        string? required = automator.CombatAutorotation switch
-        {
-            CombatAutorotation.WrathCombo => "WrathCombo",
-            CombatAutorotation.RotationSolverReborn => CombatPluginPresence.RotationSolver,
-            CombatAutorotation.BossMod => "BossMod",
-            CombatAutorotation.BossModReborn => "BossModReborn",
-            _ => null,
-        };
+        string? required = automator.CombatAutorotation.RequiredPlugin();
 
         if (required == null || plugin.InstalledPlugins.Any(p => p.InternalName == required))
         {

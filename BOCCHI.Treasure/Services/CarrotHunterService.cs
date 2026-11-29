@@ -910,10 +910,6 @@ public sealed class CarrotHunterService
         }
 
         BeginRouteToCurrentAuthored();
-        log.Debug(
-            "Carrot hunt: nearest-neighbor replan ({Count} remaining, start {StartId})",
-            tour.Count,
-            currentAuthored?.Id ?? 0);
     }
 
     private int? FindPreferredNextPadId()
@@ -1753,7 +1749,7 @@ public sealed class CarrotHunterService
                     }
 
                     log.Debug(
-                        "Carrot hunt: still stuck on authored {Id} (wrong floor) — re-routing via camp/aethernet",
+                        "Carrot hunt: still stuck on authored {Id} (wrong floor) — re-routing",
                         authoredId);
                     pathfinder.Stop();
                     vnav.Stop();

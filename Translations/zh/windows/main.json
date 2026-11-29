@@ -7,7 +7,7 @@
   },
   "logs": {
     "open_tooltip": "打开 BOCCHI 日志",
-    "copy_all_tooltip": "复制全部 BOCCHI 日志（版本、循环、近期行，供支持用）"
+    "save_report_tooltip": "保存报告（日志和设置的 zip，供 Discord 支持用）"
   },
   "sections": {
     "trackers": "统计",

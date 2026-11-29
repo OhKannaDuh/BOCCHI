@@ -7,16 +7,12 @@ namespace BOCCHI.Common.Services.Logging;
 public sealed class BocchiLogsPanel
 (
     IBocchiLogBuffer buffer,
-    IBocchiLogClipboard clipboard
+    IBocchiReport report
 )
 {
     private string searchFilter = string.Empty;
 
     private BocchiLogLevel minLevel = BocchiLogLevel.Debug;
-
-    private string? copiedFlash;
-
-    private DateTime copiedFlashUntil;
 
     public void Draw(ITranslator translator, string idSuffix = "")
     {
@@ -45,32 +41,20 @@ public sealed class BocchiLogsPanel
         }
 
         ImGui.SameLine();
-        if (ImGui.Button($"{translator.T(".copy_all")}##{idSuffix}"))
+        if (ImGui.Button($"{translator.T(".save_report")}##{idSuffix}"))
         {
-            clipboard.CopyAll(announceInChat: false);
-            copiedFlash = translator.T(".copied");
-            copiedFlashUntil = DateTime.UtcNow.AddSeconds(2);
+            report.Save();
         }
 
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip(translator.T(".copy_all_tooltip"));
+            ImGui.SetTooltip(translator.T(".save_report_tooltip"));
         }
 
         ImGui.SameLine();
         if (ImGui.Button($"{translator.T(".clear")}##{idSuffix}"))
         {
             buffer.Clear();
-        }
-
-        if (copiedFlash is not null && DateTime.UtcNow < copiedFlashUntil)
-        {
-            ImGui.SameLine();
-            ImGui.TextDisabled(copiedFlash);
-        }
-        else
-        {
-            copiedFlash = null;
         }
 
         ImGui.Spacing();

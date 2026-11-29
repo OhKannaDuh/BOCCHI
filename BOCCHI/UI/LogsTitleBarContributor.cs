@@ -11,7 +11,7 @@ namespace BOCCHI.UI;
 
 public class LogsTitleBarContributor(
     ILogsWindow logWindow,
-    IBocchiLogClipboard clipboard,
+    IBocchiReport report,
     ITranslator<MainWindow> translator
 ) : IMainWindowTitleBarContributor
 {
@@ -42,11 +42,11 @@ public class LogsTitleBarContributor(
                     return;
                 }
 
-                clipboard.CopyAll(announceInChat: true);
+                report.Save();
             },
-            Icon = FontAwesomeIcon.Clipboard,
+            Icon = FontAwesomeIcon.FileArchive,
             IconOffset = new Vector2(2, 2),
-            ShowTooltip = () => ImGui.SetTooltip(translator.T(".logs.copy_all_tooltip")),
+            ShowTooltip = () => ImGui.SetTooltip(translator.T(".logs.save_report_tooltip")),
         });
     }
 }

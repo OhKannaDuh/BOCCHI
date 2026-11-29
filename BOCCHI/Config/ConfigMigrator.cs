@@ -171,7 +171,7 @@ public class ConfigMigrator(IDalamudPluginInterface plugin, IPluginLog logger)
             foreach ((string path, int? version) in backups.Skip(1))
             {
                 File.Delete(path);
-                logger.Info("Removed old config backup v{0}: {1}", version, path);
+                logger.Info("Removed old config backup v{0}: {1}", version.GetValueOrDefault(), path);
             }
         }
         catch (Exception ex)

@@ -29,6 +29,9 @@ public static class CommandServiceExtensions
         services.AddSingleton<LogsCommand>();
         services.AddSingleton<IMainCommandDelegate, LogsCommandDelegate>();
 
+        services.AddSingleton<ReportCommand>();
+        services.AddSingleton<IMainCommandDelegate, ReportCommandDelegate>();
+
         services.AddSingleton<IOcelotCommand, OchAliasCommand>();
     }
 }

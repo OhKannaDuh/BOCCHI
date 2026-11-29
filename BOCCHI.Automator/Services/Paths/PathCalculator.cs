@@ -85,7 +85,6 @@ public class PathCalculator
     {
         if (objects.LocalPlayer is not { } player)
         {
-            logger.Debug("Path for {Goal}: no player", goal.GoalType);
             return PathCalculationResult.NoTravelNeeded();
         }
 
@@ -95,7 +94,6 @@ public class PathCalculator
         IZone zone = zones.GetZone();
         if (!zone.IsOccultCrescentZone())
         {
-            logger.Debug("Path for {Goal}: not in Occult Crescent", goal.GoalType);
             return PathCalculationResult.NoTravelNeeded();
         }
 

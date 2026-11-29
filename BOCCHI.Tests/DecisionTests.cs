@@ -104,17 +104,94 @@ public class DecisionTests
     }
 
     [Fact]
-    public void CopyAllStartsWithTheHeaderAndLeavesOutVerboseLines()
+    public void TheReportLogStartsWithTheHeaderAndLeavesOutVerboseLines()
     {
         BocchiLogBuffer buffer = new();
         buffer.Append(BocchiLogLevel.Verbose, "Step started");
         buffer.Append(BocchiLogLevel.Warning, "Path step failed");
 
-        string copied = buffer.FormatAllForClipboard("BOCCHI 1.2.3");
+        string copied = buffer.FormatAll("BOCCHI 1.2.3");
 
         Assert.StartsWith("BOCCHI 1.2.3", copied);
         Assert.Contains("Path step failed", copied);
         Assert.DoesNotContain("Step started", copied);
+    }
+
+    [Fact]
+    public void LogLinesKeepTheirNumberFormatsAndErrorsSayWhere()
+    {
+        BocchiLogBuffer buffer = new();
+        BOCCHI.Services.Logging.CapturingPluginLog log = new(StandIn.For<Dalamud.Plugin.Services.IPluginLog>(), buffer);
+
+        log.Debug("Stuck {Dist:F1}y from {Pos:F0}", 0.099975586f, new Vector3(-439.0463f, 115.82392f, 184.4665f));
+        try
+        {
+            throw new InvalidOperationException("boom");
+        }
+        catch (InvalidOperationException ex)
+        {
+            log.Error(ex, "Route calc crashed");
+        }
+
+        IReadOnlyList<BocchiLogEntry> entries = buffer.Snapshot();
+        Assert.Equal("Stuck 0.1y from <-439, 116, 184>", entries[0].Message);
+        Assert.Contains("InvalidOperationException: boom @ ", entries[1].Message);
+        Assert.Contains(nameof(LogLinesKeepTheirNumberFormatsAndErrorsSayWhere), entries[1].Message);
+    }
+
+    [Fact]
+    public void ReportKeepsOnlyRelevantDalamudLinesAndCapsTheCombatPlugin()
+    {
+        List<string> lines =
+        [
+            "2026-11-29 10:30:13.102 +01:00 [INF] [BOCCHI] Chose FATE 1",
+            "   at BOCCHI.Something()",
+            "2026-11-29 10:30:13.200 +01:00 [INF] [OtherPlugin] not ours",
+            "2026-11-29 10:30:13.300 +01:00 [DBG] [vnavmesh] BGPart: noise",
+            "2026-11-29 10:30:13.400 +01:00 [WRN] [MappingTheRealm] no route",
+            "2026-11-29 10:30:13.500 +01:00 [VRB] [WrathCombo] chatty",
+        ];
+        lines.AddRange(Enumerable.Range(0, BOCCHI.Services.Logging.DalamudLog.HelperEntries + 5)
+            .Select(i => $"2026-11-29 10:31:00.{i % 1000:000} +01:00 [INF] [WrathCombo] line {i}"));
+
+        List<string> kept = BOCCHI.Services.Logging.DalamudLog.Filter(lines, ["BOCCHI", "MappingTheRealm", "vnavmesh"], ["WrathCombo"]);
+
+        Assert.Equal("2026-11-29 10:30:13.102 +01:00 [INF] [BOCCHI] Chose FATE 1\n   at BOCCHI.Something()", kept[0]);
+        Assert.Contains(kept, x => x.Contains("no route"));
+        Assert.DoesNotContain(kept, x => x.Contains("not ours") || x.Contains("BGPart") || x.Contains("chatty"));
+        Assert.Equal(BOCCHI.Services.Logging.DalamudLog.HelperEntries, kept.Count(x => x.Contains("[WrathCombo]")));
+        Assert.Contains(kept, x => x.EndsWith($"line {BOCCHI.Services.Logging.DalamudLog.HelperEntries + 4}"));
+    }
+
+    [Fact]
+    public void ReportHidesNamesAndOtherCharactersTravelSettings()
+    {
+        string json = """
+            { "UseMount": true, "MountId": 71, "SomethingPrivate": "x",
+              "CharacterSettings": { "111": { "UseSprint": false }, "222": { "UseSprint": true } } }
+            """;
+
+        string travel = BOCCHI.Services.Logging.ReportText.TravelSettings(json, "111");
+
+        Assert.Contains("UseMount: true", travel);
+        Assert.Contains("UseSprint: false", travel);
+        Assert.DoesNotContain("222", travel);
+        Assert.DoesNotContain("SomethingPrivate", travel);
+        Assert.Equal("Player (hidden) at C:\\Users\\(hidden)", BOCCHI.Services.Logging.ReportText.Scrub("Player Kage Bunshin at C:\\Users\\matti", ["Kage Bunshin", "matti"]));
+    }
+
+    [Fact]
+    public void ReportListsOnlyChangedSettings()
+    {
+        BOCCHI.Config.Configuration configuration = new();
+        configuration.AutomatorConfig.PreferReturnOverShardWalk = true;
+        configuration.PotsConfig.PotSpawnLeadMinutes = 7;
+
+        List<string> changed = BOCCHI.Services.Logging.ReportText.ChangedSettings(configuration);
+
+        Assert.Contains("Automator.PreferReturnOverShardWalk=on", changed);
+        Assert.Contains("Pots.PotSpawnLeadMinutes=7", changed);
+        Assert.Equal(2, changed.Count);
     }
 
     [Fact]

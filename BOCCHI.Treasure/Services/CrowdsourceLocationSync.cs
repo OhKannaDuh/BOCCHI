@@ -87,10 +87,14 @@ public abstract class CrowdsourceLocationSync<TLocation>
         catalogInFlight = false;
         if (catalog.Success)
         {
+            bool changed = catalog.TerritoryId != catalogTerritory || catalog.Locations.Count != accepted.Count;
             accepted = catalog.Locations;
             catalogTerritory = catalog.TerritoryId;
             nextCatalogFetchUtc = DateTime.UtcNow + CrowdsourceSyncHttp.CatalogRefreshInterval;
-            LogCatalog(catalog.TerritoryId, accepted.Count);
+            if (changed)
+            {
+                LogCatalog(catalog.TerritoryId, accepted.Count);
+            }
         }
         else
         {

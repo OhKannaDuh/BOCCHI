@@ -7,7 +7,7 @@
   },
   "logs": {
     "open_tooltip": "BOCCHI 로그 열기",
-    "copy_all_tooltip": "BOCCHI 로그 모두 복사 (버전, 로테이션, 최근 줄 / 지원용)"
+    "save_report_tooltip": "보고서 저장 (로그와 설정 zip / Discord 지원용)"
   },
   "sections": {
     "trackers": "추적기",

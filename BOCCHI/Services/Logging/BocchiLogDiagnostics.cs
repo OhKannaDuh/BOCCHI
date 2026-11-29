@@ -10,6 +10,7 @@ using BOCCHI.MobFarmer.Services;
 using BOCCHI.Services.Changelog;
 using BOCCHI.Treasure.Services;
 using Dalamud.Plugin.Services;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Services.PluginStatus;
 
 namespace BOCCHI.Services.Logging;
@@ -30,7 +31,8 @@ public sealed class BocchiLogDiagnostics
     ITreasureHunter hunter,
     ICarrotHunter carrotHunter,
     IZoneProvider zones,
-    IPluginStatus pluginStatus
+    IPluginStatus pluginStatus,
+    IMappingTheRealmIpc mtr
 ) : IBocchiLogDiagnostics
 {
     private static readonly CombatAutorotationDisplay CombatDisplay = new();
@@ -47,7 +49,9 @@ public sealed class BocchiLogDiagnostics
     {
         var sb = new StringBuilder();
         sb.AppendLine($"BOCCHI {ChangelogText.CurrentPluginVersion}");
-        sb.AppendLine($"Rotation: {CombatDisplay.Display(automatorConfig.CombatAutorotation)}");
+        string? rotationPlugin = automatorConfig.CombatAutorotation.RequiredPlugin();
+        string rotationMissing = rotationPlugin != null && !pluginStatus.IsLoaded(rotationPlugin) ? " (not loaded)" : string.Empty;
+        sb.AppendLine($"Rotation: {CombatDisplay.Display(automatorConfig.CombatAutorotation)}{rotationMissing}");
 
         string wrath = Status("WrathCombo");
         string bossMod = Status("BossMod");
@@ -83,7 +87,7 @@ public sealed class BocchiLogDiagnostics
             + $"PotsTreasure={OnOff(potsTreasureFactory().Running)} "
             + $"MobFarmerPhase={(Farmer.Running ? Farmer.Phase.ToString() : "off")}");
         sb.AppendLine(
-            $"Other plugins: vnavmesh={Status("vnavmesh")} MappingTheRealm={Status("MappingTheRealm")} YesAlready={Status("YesAlready")}");
+            $"Other plugins: vnavmesh={Status("vnavmesh")} MappingTheRealm={MappingTheRealmStatus()} YesAlready={Status("YesAlready")}");
         sb.AppendLine(DescribePlayer());
 
         IZone zone = zones.GetZone();
@@ -109,6 +113,9 @@ public sealed class BocchiLogDiagnostics
 
     private string Status(string internalName) =>
         pluginStatus.IsLoaded(internalName) ? "loaded" : "missing";
+
+    private string MappingTheRealmStatus() =>
+        !pluginStatus.IsLoaded("MappingTheRealm") ? "missing" : mtr.IsAvailable ? "loaded" : "loaded(too old)";
 
     private static string OnOff(bool value) => value ? "on" : "off";
 }

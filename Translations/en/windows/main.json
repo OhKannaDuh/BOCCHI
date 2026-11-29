@@ -7,7 +7,7 @@
   },
   "logs": {
     "open_tooltip": "Open BOCCHI logs",
-    "copy_all_tooltip": "Copy all BOCCHI logs (version, rotation, and recent lines for Discord support)"
+    "save_report_tooltip": "Save a report (zip with your logs and settings) for Discord support"
   },
   "sections": {
     "trackers": "Trackers",

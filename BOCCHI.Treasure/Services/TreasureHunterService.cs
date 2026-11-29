@@ -948,7 +948,7 @@ public class TreasureHunterService
             nudge = pathableNudge;
         }
 
-        log.Debug("Treasure hunt stuck near {NodeId} — nudging sideways around geometry (#156)", step.NodeId);
+        log.Debug("Treasure hunt stuck near {NodeId} — nudging sideways around geometry", step.NodeId);
         pathfinder.Stop();
         vnav.Stop();
         ClearNavigateClosingLatch();

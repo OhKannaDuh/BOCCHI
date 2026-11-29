@@ -364,7 +364,6 @@ public class IllegalModeTreasureFillerService
         if (!hunter.Paused)
         {
             hunter.Pause();
-            logger.Debug("Illegal Mode: paused treasure hunt for {Reason}", reason);
         }
 
         automator.SetSuspendedForTreasure(false);

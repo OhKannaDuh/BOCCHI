@@ -4,6 +4,8 @@
 - BOCCHI now travels with MappingTheRealm, which picks the quickest way there, aethernet shards included. This covers Illegal Mode, Treasure Hunt, Carrot Hunt, Mob Farmer, knowledge crystals, raising party members and the "go to" buttons
 - MappingTheRealm (latest version) is now required and Lifestream is no longer needed
 
+- "Save report" (in the Logs window, the title bar or `/bocchi report`) saves a zip with your settings and the logs from BOCCHI, MappingTheRealm, vnavmesh and your combat plugin. Attach it when you report a problem; it replaces copying the logs
+
 ### Changes
 - Mounting and sprinting follow your MappingTheRealm settings, so BOCCHI's own mount and sprint settings are gone
 - Jumping when stuck is always on

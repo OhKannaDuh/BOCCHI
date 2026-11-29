@@ -182,7 +182,6 @@ public class PathfindingHandler
                     ChainResult result = currentPathTask.Result;
                     if (result.IsSuccess)
                     {
-                        logger.Debug("Finished current task step...");
                         failedRouteSteps = 0;
                         PathStepKind completedKind = path.GetNextPathStep()?.Kind ?? PathStepKind.Pathfind;
                         path.DequeuePathStep();
@@ -237,7 +236,6 @@ public class PathfindingHandler
         {
             if (step.PathStepData is Return)
             {
-                logger.Debug("Handing off return step to ReturningHandler...");
                 memory.TryAdd(new ReturningStateMemory(ReturnDelay.Roll(config)));
                 path.DequeuePathStep();
 
@@ -263,7 +261,6 @@ public class PathfindingHandler
                 }
             }
 
-            logger.Debug("Starting next task step...");
             memory.Forget<BaseTeleportDelayMemory>();
             currentPathTask = pathStepExecutor.Execute(step);
             return;
@@ -291,7 +288,7 @@ public class PathfindingHandler
             }
 
             memory.TryAdd(delay);
-            logger.Debug("Waiting {Seconds:F1}s at camp before teleport", delay.Delay.TotalSeconds);
+            logger.Debug("Waiting {Seconds:F1}s at camp before travelling", delay.Delay.TotalSeconds);
             return false;
         }
 

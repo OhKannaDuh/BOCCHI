@@ -169,7 +169,7 @@ public sealed class CofferLocationSyncService
 
     protected override void LogUploaded(PendingSubmit pending)
     {
-        logger.Info(
+        logger.Debug(
             "uploaded dataId={DataId} pos=({X:F2},{Y:F2},{Z:F2})",
             pending.DataId,
             pending.Position.X,

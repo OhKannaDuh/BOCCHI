@@ -27,4 +27,13 @@ public static class CombatAutorotationExtensions
 {
     public static bool UsesCombatAutomation(this CombatAutorotation value) =>
         value != CombatAutorotation.None;
+
+    public static string? RequiredPlugin(this CombatAutorotation value) => value switch
+    {
+        CombatAutorotation.WrathCombo => "WrathCombo",
+        CombatAutorotation.RotationSolverReborn => CombatPluginPresence.RotationSolver,
+        CombatAutorotation.BossMod => "BossMod",
+        CombatAutorotation.BossModReborn => "BossModReborn",
+        _ => null,
+    };
 }

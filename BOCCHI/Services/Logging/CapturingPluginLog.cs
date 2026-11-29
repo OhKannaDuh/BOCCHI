@@ -9,7 +9,7 @@ namespace BOCCHI.Services.Logging;
 
 public sealed class CapturingPluginLog : IPluginLog
 {
-    private static readonly Regex NamedHole = new(@"\{[^{}]+\}", RegexOptions.Compiled);
+    private static readonly Regex NamedHole = new(@"\{[^{}:,]+(?<rest>[,:][^{}]*)?\}", RegexOptions.Compiled);
 
     private readonly IPluginLog inner;
 
@@ -129,10 +129,20 @@ public sealed class CapturingPluginLog : IPluginLog
         string message = Render(messageTemplate, values);
         if (exception != null)
         {
-            message = $"{message} :: {exception.GetType().Name}: {exception.Message}";
+            message = $"{message} :: {exception.GetType().Name}: {exception.Message}{Where(exception)}";
         }
 
         buffer.Append(level, message);
+    }
+
+    private static string Where(Exception exception)
+    {
+        string[] frames = (exception.StackTrace ?? exception.InnerException?.StackTrace ?? string.Empty)
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Take(3)
+            .Select(frame => frame.StartsWith("at ", StringComparison.Ordinal) ? frame[3..] : frame)
+            .ToArray();
+        return frames.Length == 0 ? string.Empty : " @ " + string.Join(" < ", frames);
     }
 
     private static BocchiLogLevel MapLevel(LogEventLevel level) => level switch
@@ -156,7 +166,7 @@ public sealed class CapturingPluginLog : IPluginLog
         try
         {
             int index = 0;
-            string converted = NamedHole.Replace(template, _ => "{" + index++ + "}");
+            string converted = NamedHole.Replace(template, m => "{" + index++ + m.Groups["rest"].Value + "}");
             return string.Format(CultureInfo.InvariantCulture, converted, values);
         }
         catch

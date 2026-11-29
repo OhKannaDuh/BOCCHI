@@ -158,7 +158,7 @@ public sealed class CarrotLocationSyncService
 
     protected override void LogUploaded(PendingSubmit pending)
     {
-        logger.Info(
+        logger.Debug(
             "uploaded territory={Territory} pos=({X:F2},{Y:F2},{Z:F2})",
             pending.TerritoryId,
             pending.Position.X,

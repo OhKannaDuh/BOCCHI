@@ -510,13 +510,10 @@ public sealed class PotCycleSyncService
         fetchMissRetryUntilUtc = DateTime.MinValue;
 
         // Do not clear the pot timer on FATE churn; wiping it showed "next pot: unknown".
-        logger.Debug(
-            firstKey
-                ? "instance key from fate={FateId} epoch={Epoch} key={KeyPrefix}…"
-                : "fingerprint fate ended — new key from fate={FateId} epoch={Epoch} key={KeyPrefix}… (pot timer kept)",
-            fingerprintFateId,
-            fingerprintStartEpoch,
-            instanceKey[..8]);
+        if (firstKey)
+        {
+            logger.Debug("instance key from fate={FateId} epoch={Epoch} key={KeyPrefix}…", fingerprintFateId, fingerprintStartEpoch, instanceKey[..8]);
+        }
     }
 
     private uint? TryGetDatacenterId()
