@@ -5,10 +5,8 @@
     "targets": "敵",
     "spots": "狩り場",
     "pulls": "釣り",
-    "home": "戦闘後",
     "buffs": "プル前バフ",
-    "yields": "一時停止",
-    "debug": "デバッグ"
+    "yields": "一時停止"
   },
   "fields": {
     "should_handle_targeting": {

@@ -22,8 +22,5 @@
   },
   "logs": {
     "label": "로그"
-  },
-  "movement": {
-    "label": "이동"
   }
 }

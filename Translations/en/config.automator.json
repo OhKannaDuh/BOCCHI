@@ -5,10 +5,8 @@
     "activities": "Activities",
     "combat": "Combat",
     "travel": "Travel",
-    "jobs": "Phantom jobs",
     "triage": "Triage",
     "treasure": "Treasure",
-    "delays": "Delays",
     "repair": "Repair",
     "death": "When you die"
   },
@@ -23,6 +21,10 @@
     "should_farm_pot_chests": {
       "label": "Farm pot chests after pot FATEs",
       "tooltip": "After a pot FATE, drink the Magical Elixir and follow the compass to the chests for as long as the buff lasts. If the compass shows nothing, BOCCHI checks the known chest spots instead."
+    },
+    "should_farm_reroll_pot_chests": {
+      "label": "Also farm second-chance pot chests",
+      "tooltip": "After the pot chests, also check the second-chance chest spots while the buff still lasts."
     },
     "should_preposition_to_pots": {
       "label": "Wait near pots before they spawn",
@@ -127,6 +129,10 @@
     "stay_mounted_while_waiting_for_ce": {
       "label": "Stay mounted while waiting for CEs / Forked Tower",
       "tooltip": "Stay on your mount while waiting for a Critical Encounter or for Forked Tower to start."
+    },
+    "prefer_return_over_shard_walk": {
+      "label": "Use Return instead of walking to a shard",
+      "tooltip": "For long trips, uses Return to camp when it is ready, so you don't walk past enemies to reach a shard."
     },
     "stop_after_return": {
       "label": "Stop after Return",

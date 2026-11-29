@@ -25,7 +25,6 @@ public class PathCalculator
     IFateRepository fates,
     IFateContext fateContext,
     AutomatorConfig config,
-    MovementConfig movement,
     IFramework framework,
     CriticalEncounterGeometry geometry,
     IVNavmeshIpc vnav,
@@ -313,7 +312,7 @@ public class PathCalculator
 
     // Action state is only safe to read on the framework thread.
     private bool IsReturnPreferredNow() =>
-        (movement.PreferReturnOverShardWalk || config.StopAfterReturn) && framework.IsInFrameworkUpdateThread && OccultReturn.CanCast();
+        (config.PreferReturnOverShardWalk || config.StopAfterReturn) && framework.IsInFrameworkUpdateThread && OccultReturn.CanCast();
 
     private bool TryResolveCriticalEncounterPathfindTarget(
         Vector3 approach,

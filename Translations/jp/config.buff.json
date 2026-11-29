@@ -2,7 +2,6 @@
   "label": "バフ",
   "tooltip": "ナレッジクリスタルのバフを切らさないようにします。",
   "sections": {
-    "automation": "自動化",
     "which": "どのバフ"
   },
   "fields": {

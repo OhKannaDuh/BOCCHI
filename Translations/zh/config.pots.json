@@ -1,10 +1,6 @@
 {
   "label": "魔法罐计时",
   "tooltip": "何时出发去魔法罐，以及跳过哪些魔法罐。",
-  "sections": {
-    "timing": "计时",
-    "chests": "宝箱"
-  },
   "fields": {
     "min_pot_fate_minutes_remaining": {
       "label": "剩余不足（分钟）则跳过魔法罐",
@@ -21,10 +17,6 @@
     "ce_fallback_cutoff_minutes": {
       "label": "距魔法罐（分钟）内不接紧急遭遇战",
       "tooltip": "下一个魔法罐在这么多分钟以内时，不开始紧急遭遇战。0＝总是开始。"
-    },
-    "should_farm_reroll_pot_chests": {
-      "label": "同时收取第二次机会的魔法罐宝箱",
-      "tooltip": "开完魔法罐宝箱后，在效果仍持续时也检查第二次机会的宝箱位置。"
     }
   }
 }

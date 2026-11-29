@@ -5,10 +5,8 @@
     "activities": "アクティビティ",
     "combat": "戦闘",
     "travel": "移動",
-    "jobs": "サポートジョブ",
     "triage": "トリアージ",
     "treasure": "トレジャー",
-    "delays": "待機",
     "repair": "修理",
     "death": "戦闘不能になったとき"
   },
@@ -23,6 +21,10 @@
     "should_farm_pot_chests": {
       "label": "マジックポットFATE後に宝箱を回収",
       "tooltip": "ポット FATE のあと、マジカルエリクサーを飲み、効果が続く間コンパスに従って宝箱へ向かいます。コンパスに何も出ないときは、既知の宝箱の場所を確認します。"
+    },
+    "should_farm_reroll_pot_chests": {
+      "label": "2回目チャンスのポット宝箱も回収",
+      "tooltip": "ポットの宝箱のあと、効果が残っている間にセカンドチャンスの宝箱の場所も確認します。"
     },
     "should_preposition_to_pots": {
       "label": "出現前にマジックポット付近で待つ",
@@ -127,6 +129,10 @@
     "stay_mounted_while_waiting_for_ce": {
       "label": "CE / フォークタワー待機中はマウントしたまま",
       "tooltip": "CE やフォークタワーの開始を待つ間、マウントに乗ったままにします。"
+    },
+    "prefer_return_over_shard_walk": {
+      "label": "エーテライト・シャードまで歩かずデジョンを使う",
+      "tooltip": "長い移動では、デジョンが使えるならキャンプに戻ります。敵のそばを歩いてシャードへ行かずに済みます。"
     },
     "stop_after_return": {
       "label": "デジョンのあと停止",

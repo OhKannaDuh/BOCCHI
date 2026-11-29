@@ -109,4 +109,24 @@ public class ConfigMigrationTests
         Assert.False(ui["ShowRewardIcons"]!.Value<bool>());
         Assert.Null(ui["ShowCurrencyTrackerGraph"]);
     }
+
+    [Fact]
+    public void MovedIllegalModeSwitchesKeepWhatYouHad()
+    {
+        JObject old = JObject.Parse("""
+            { "Version": 25, "AutomatorConfig": { "ShouldDoFates": true },
+              "MovementConfig": { "PreferReturnOverShardWalk": true },
+              "PotsConfig": { "PotSpawnLeadMinutes": 4, "ShouldFarmRerollPotChests": false },
+              "CombatMovementConfig": {} }
+            """);
+
+        JObject migrated = new ConfigMigratorV25ToV26().Migrate(old);
+
+        Assert.True(migrated.SelectToken("AutomatorConfig.PreferReturnOverShardWalk")!.Value<bool>());
+        Assert.False(migrated.SelectToken("AutomatorConfig.ShouldFarmRerollPotChests")!.Value<bool>());
+        Assert.Equal(4, migrated.SelectToken("PotsConfig.PotSpawnLeadMinutes")!.Value<int>());
+        Assert.Null(migrated.SelectToken("PotsConfig.ShouldFarmRerollPotChests"));
+        Assert.Null(migrated["MovementConfig"]);
+        Assert.Null(migrated["CombatMovementConfig"]);
+    }
 }

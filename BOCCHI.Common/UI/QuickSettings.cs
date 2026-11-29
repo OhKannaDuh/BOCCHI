@@ -23,7 +23,6 @@ public static class QuickSettings
             [
                 (typeof(AutomatorConfig), nameof(AutomatorConfig.ShouldFarmPotChests)),
                 (typeof(AutomatorConfig), nameof(AutomatorConfig.ShouldPrepositionToPots)),
-                (typeof(PotsConfig), nameof(PotsConfig.ShouldFarmRerollPotChests)),
                 (typeof(PotsConfig), nameof(PotsConfig.PotSpawnLeadMinutes)),
                 (typeof(BuffConfig), nameof(BuffConfig.ShouldAutomateBuffs)),
             ],

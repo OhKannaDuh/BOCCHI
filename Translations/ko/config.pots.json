@@ -1,10 +1,6 @@
 {
   "label": "항아리 타이밍",
   "tooltip": "항아리로 떠날 시점과 건너뛸 항아리.",
-  "sections": {
-    "timing": "타이밍",
-    "chests": "상자"
-  },
   "fields": {
     "min_pot_fate_minutes_remaining": {
       "label": "남은 (분) 미만 항아리는 건너뛰기",
@@ -21,10 +17,6 @@
     "ce_fallback_cutoff_minutes": {
       "label": "항아리 (분) 이내에는 비상 조우 시작 안 함",
       "tooltip": "다음 항아리까지 이 분 이하로 남으면 비상 조우를 시작하지 않습니다. 0 = 항상 시작."
-    },
-    "should_farm_reroll_pot_chests": {
-      "label": "두 번째 기회 항아리 상자도 수집",
-      "tooltip": "항아리 상자를 연 뒤, 효과가 남아 있는 동안 두 번째 기회 상자 위치도 확인합니다."
     }
   }
 }

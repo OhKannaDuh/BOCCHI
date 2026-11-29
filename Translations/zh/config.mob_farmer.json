@@ -5,10 +5,8 @@
     "targets": "敌人",
     "spots": "刷怪点",
     "pulls": "拉怪",
-    "home": "战斗后",
     "buffs": "拉怪前增益",
-    "yields": "暂停去做",
-    "debug": "调试"
+    "yields": "暂停去做"
   },
   "fields": {
     "should_handle_targeting": {

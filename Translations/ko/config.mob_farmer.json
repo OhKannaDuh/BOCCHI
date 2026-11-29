@@ -5,10 +5,8 @@
     "targets": "적",
     "spots": "사냥 지점",
     "pulls": "끌어오기",
-    "home": "전투 후",
     "buffs": "풀 전 버프",
-    "yields": "일시 정지",
-    "debug": "디버그"
+    "yields": "일시 정지"
   },
   "fields": {
     "should_handle_targeting": {

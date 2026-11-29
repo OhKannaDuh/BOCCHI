@@ -1,10 +1,6 @@
 {
   "label": "两歧塔",
   "tooltip": "两歧塔辅助功能。目前只知道南部的陷阱位置。",
-  "sections": {
-    "helpers": "辅助",
-    "illegal_mode": "违规模式"
-  },
   "fields": {
     "draw_potential_trap_positions": {
       "label": "显示可能的陷阱位置",

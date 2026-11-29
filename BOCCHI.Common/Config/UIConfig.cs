@@ -49,7 +49,7 @@ public class UIConfig : IAutoConfig
     [Checkbox(Order = 1, Section = "general")]
     public bool OpenOnOccultCrescentEntry { get; set; } = false;
 
-    [Checkbox(Order = 2, Section = "general")]
+    [Checkbox(Order = 1, Section = "general")]
     public bool UseBocchiTheme
     {
         get => OcelotTheme.Enabled;
@@ -74,7 +74,7 @@ public class UIConfig : IAutoConfig
     [Checkbox(Order = 7, Section = "trackers")]
     public bool ShowActiveTreasureTracker { get; set; } = true;
 
-    [Checkbox(Order = 8, Section = "events")]
+    [Checkbox(Order = 2, Section = "general")]
     public bool ShowRewardIcons { get; set; } = true;
 
     [JsonIgnore]
@@ -89,7 +89,7 @@ public class UIConfig : IAutoConfig
     [Checkbox(Order = 2, Section = "general")]
     public bool ShowBuffSection { get; set; } = true;
 
-    [Checkbox(Order = 18, Section = "chat")]
+    [Checkbox(Order = 2, Section = "general")]
     public bool ShowBocchiChatPrefix { get; set; } = true;
 
     public bool AnyEventDropsEnabled => ShowDemiatmaDrops || ShowNoteDrops || ShowSoulShardDrops;

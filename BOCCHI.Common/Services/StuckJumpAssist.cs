@@ -1,4 +1,3 @@
-using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Zones;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
@@ -19,11 +18,12 @@ public sealed class StuckJumpAssist(
     IPlayer player,
     ICondition conditions,
     IZoneProvider zones,
-    MovementConfig config,
     ILogger<StuckJumpAssist> logger
 ) : IOnUpdate
 {
     private const int RetryThrottleMs = 2000;
+
+    private const int JumpWhenStuckSeconds = 3;
 
     private const float ProgressThreshold = 1f;
 
@@ -98,7 +98,7 @@ public sealed class StuckJumpAssist(
             return;
         }
 
-        if (DateTime.UtcNow - movedAtUtc < TimeSpan.FromSeconds(config.JumpWhenStuckSeconds)
+        if (DateTime.UtcNow - movedAtUtc < TimeSpan.FromSeconds(JumpWhenStuckSeconds)
             || !EzThrottler.Throttle("StuckJumpAssist::Jump", RetryThrottleMs))
         {
             return;

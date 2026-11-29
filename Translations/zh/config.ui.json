@@ -3,9 +3,7 @@
   "tooltip": "语言、显示哪些标签页和统计，以及聊天消息。",
   "sections": {
     "general": "常规",
-    "trackers": "统计",
-    "events": "奖励图标",
-    "chat": "聊天"
+    "trackers": "统计"
   },
   "fields": {
     "language": {

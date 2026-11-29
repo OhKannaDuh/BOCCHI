@@ -1,10 +1,6 @@
 {
   "label": "포크 타워",
   "tooltip": "포크 타워 도우미. 함정 위치는 남부만 알려져 있습니다.",
-  "sections": {
-    "helpers": "보조",
-    "illegal_mode": "자동 모드"
-  },
   "fields": {
     "draw_potential_trap_positions": {
       "label": "함정 예상 위치 표시",

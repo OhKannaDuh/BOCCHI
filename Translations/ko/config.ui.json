@@ -3,9 +3,7 @@
   "tooltip": "언어, 표시할 탭과 트래커, 채팅 메시지.",
   "sections": {
     "general": "일반",
-    "trackers": "추적기",
-    "events": "보상 아이콘",
-    "chat": "채팅"
+    "trackers": "추적기"
   },
   "fields": {
     "language": {

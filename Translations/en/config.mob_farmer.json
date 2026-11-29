@@ -5,10 +5,8 @@
     "targets": "Enemies",
     "spots": "Farm spots",
     "pulls": "Pulling",
-    "home": "After combat",
     "buffs": "Pull buffs",
-    "yields": "Pause for",
-    "debug": "Debug"
+    "yields": "Pause for"
   },
   "fields": {
     "should_handle_targeting": {

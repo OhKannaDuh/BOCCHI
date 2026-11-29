@@ -7,7 +7,7 @@ namespace BOCCHI.Common.Config;
 [ConfigGroup("automation", GroupOrder = 0, Order = 4)]
 public class BuffConfig : IAutoConfig
 {
-    [Checkbox(Order = 0, Section = "automation")]
+    [Checkbox(Order = 0)]
     public bool ShouldAutomateBuffs { get; set; } = false;
 
     [Checkbox(Order = 1, Indent = 1, Requires = nameof(ShouldAutomateBuffs), Section = "which")]

@@ -2,7 +2,6 @@
   "label": "Buffs",
   "tooltip": "Keep your knowledge crystal buffs up.",
   "sections": {
-    "automation": "Automation",
     "which": "Which buffs"
   },
   "fields": {

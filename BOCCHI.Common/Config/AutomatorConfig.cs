@@ -18,6 +18,9 @@ public class AutomatorConfig : IAutoConfig
     [Checkbox(Order = 2, Section = "activities")]
     public bool ShouldFarmPotChests { get; set; } = false;
 
+    [Checkbox(Order = 2, Section = "activities")]
+    public bool ShouldFarmRerollPotChests { get; set; } = true;
+
     [Checkbox(Order = 3, Section = "activities")]
     public bool ShouldPrepositionToPots { get; set; } = true;
 
@@ -39,6 +42,7 @@ public class AutomatorConfig : IAutoConfig
 
     public bool UsesWrathCombo => CombatAutorotation == CombatAutorotation.WrathCombo;
 
+    [BossModPresetOptions(Order = 7, Section = "combat")]
     public bool UpdateBossModPresetsAutomatically { get; set; } = false;
 
     public bool BossModMaxDistanceByRole { get; set; } = true;
@@ -63,9 +67,12 @@ public class AutomatorConfig : IAutoConfig
     public bool StayMountedWhileWaitingForCe { get; set; } = false;
 
     [Checkbox(Order = 9, Section = "travel")]
+    public bool PreferReturnOverShardWalk { get; set; } = false;
+
+    [Checkbox(Order = 9, Section = "travel")]
     public bool StopAfterReturn { get; set; } = false;
 
-    [Checkbox(Order = 10, Section = "jobs")]
+    [Checkbox(Order = 6, Section = "activities")]
     public bool PhantomJobsLevelingMode { get; set; } = false;
 
     [Checkbox(Order = 11, Section = "triage")]

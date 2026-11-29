@@ -8,15 +8,15 @@ namespace BOCCHI.Common.Config;
 [ConfigGroup("forked_tower", GroupOrder = 50)]
 public class ForkedTowerConfig : IAutoConfig
 {
-    [Checkbox(Order = 0, Section = "helpers")]
+    [Checkbox(Order = 0)]
     public bool DrawPotentialTrapPositions { get; set; } = true;
 
-    [Checkbox(Order = 1, Section = "helpers")]
+    [Checkbox(Order = 1)]
     public bool ShowRegistrationCountdown { get; set; } = true;
 
     [JsonIgnore]
     public float TrapDrawRange => 150f;
 
-    [Checkbox(Order = 3, Section = "illegal_mode")]
+    [Checkbox(Order = 3)]
     public bool AutoRegisterInIllegalMode { get; set; } = false;
 }

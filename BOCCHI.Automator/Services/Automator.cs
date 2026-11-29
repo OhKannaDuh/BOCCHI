@@ -41,7 +41,6 @@ public class Automator
     IPotCycleTracker potCycle,
     IObjectTable objects,
     IChatGui chat,
-    PotsConfig potsConfig,
     AutomatorConfig automatorConfig,
     ForkedTowerConfig forkedTowerConfig,
     IForkedTowerRegistration forkedTower,
@@ -522,7 +521,7 @@ public class Automator
         }
 
         List<Vector3> positions = primaryPads.Select(chest => chest.Position).ToList();
-        if (context.IsPotsAndTreasure || potsConfig.ShouldFarmRerollPotChests)
+        if (context.IsPotsAndTreasure || automatorConfig.ShouldFarmRerollPotChests)
         {
             positions.AddRange(potChests.GetRerollPads(zone).Select(chest => chest.Position));
         }

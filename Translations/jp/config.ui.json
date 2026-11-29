@@ -3,9 +3,7 @@
   "tooltip": "言語、表示するタブとトラッカー、チャットメッセージ。",
   "sections": {
     "general": "一般",
-    "trackers": "トラッカー",
-    "events": "報酬アイコン",
-    "chat": "チャット"
+    "trackers": "トラッカー"
   },
   "fields": {
     "language": {

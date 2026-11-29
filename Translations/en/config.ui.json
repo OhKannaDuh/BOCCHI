@@ -3,9 +3,7 @@
   "tooltip": "Language, which tabs and trackers to show, and chat messages.",
   "sections": {
     "general": "General",
-    "trackers": "Trackers",
-    "events": "Reward icons",
-    "chat": "Chat"
+    "trackers": "Trackers"
   },
   "fields": {
     "language": {

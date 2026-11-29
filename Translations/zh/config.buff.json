@@ -2,7 +2,6 @@
   "label": "增益",
   "tooltip": "保持知识水晶的增益不断。",
   "sections": {
-    "automation": "自动化",
     "which": "选择增益"
   },
   "fields": {

@@ -5,10 +5,8 @@
     "activities": "活动",
     "combat": "战斗",
     "travel": "移动",
-    "jobs": "辅助职业",
     "triage": "急救",
     "treasure": "寻宝",
-    "delays": "等待",
     "repair": "修理",
     "death": "倒地时"
   },
@@ -23,6 +21,10 @@
     "should_farm_pot_chests": {
       "label": "魔法罐危命任务后收取宝箱",
       "tooltip": "魔法罐危命结束后饮用魔药，在效果持续期间跟随罗盘前往宝箱。罗盘没有指示时，BOCCHI 会改为检查已知的宝箱位置。"
+    },
+    "should_farm_reroll_pot_chests": {
+      "label": "同时收取第二次机会的魔法罐宝箱",
+      "tooltip": "开完魔法罐宝箱后，在效果仍持续时也检查第二次机会的宝箱位置。"
     },
     "should_preposition_to_pots": {
       "label": "刷新前在魔法罐附近等待",
@@ -127,6 +129,10 @@
     "stay_mounted_while_waiting_for_ce": {
       "label": "等待紧急遭遇战 / 两歧塔时保持坐骑",
       "tooltip": "等待紧急遭遇战或两歧塔开始时保持骑乘。"
+    },
+    "prefer_return_over_shard_walk": {
+      "label": "使用返回代替步行到以太之晶",
+      "tooltip": "长途移动时，如果返回可用就返回营地，这样不必从敌人身边走到以太之晶。"
     },
     "stop_after_return": {
       "label": "返回后停止",

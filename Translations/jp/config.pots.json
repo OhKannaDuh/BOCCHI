@@ -1,10 +1,6 @@
 {
   "label": "マジックポットタイミング",
   "tooltip": "マジックポットへ向かうタイミングと、飛ばすポット。",
-  "sections": {
-    "timing": "タイミング",
-    "chests": "宝箱"
-  },
   "fields": {
     "min_pot_fate_minutes_remaining": {
       "label": "残り（分）未満のマジックポットはスキップ",
@@ -21,10 +17,6 @@
     "ce_fallback_cutoff_minutes": {
       "label": "マジックポットの（分）以内はCEを始めない",
       "tooltip": "次のポットまでこの分数以下のとき、CE を始めません。0＝常に始める。"
-    },
-    "should_farm_reroll_pot_chests": {
-      "label": "2回目チャンスのポット宝箱も回収",
-      "tooltip": "ポットの宝箱のあと、効果が残っている間にセカンドチャンスの宝箱の場所も確認します。"
     }
   }
 }

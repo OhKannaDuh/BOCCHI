@@ -2,7 +2,6 @@
   "label": "버프",
   "tooltip": "지식 크리스탈 버프를 계속 유지합니다.",
   "sections": {
-    "automation": "자동화",
     "which": "어떤 버프"
   },
   "fields": {

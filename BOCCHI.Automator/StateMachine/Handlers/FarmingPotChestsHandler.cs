@@ -44,7 +44,6 @@ public class FarmingPotChestsHandler
     IPluginLog pluginLog,
     AutoRotationController autoRotation,
     MappingTheRealmTrips trips,
-    PotsConfig potsConfig,
     AutomatorConfig automatorConfig,
     TreasureConfig treasureConfig,
     NinjaHideAssist ninjaHide,
@@ -1687,7 +1686,7 @@ public class FarmingPotChestsHandler
     }
 
     private bool ShouldIncludeRerolls =>
-        context.IsPotsAndTreasure || potsConfig.ShouldFarmRerollPotChests;
+        context.IsPotsAndTreasure || automatorConfig.ShouldFarmRerollPotChests;
 
     private void FallBackToBlind(PotChestFarmMemory farm)
     {

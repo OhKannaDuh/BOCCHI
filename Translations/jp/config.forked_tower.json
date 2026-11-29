@@ -1,10 +1,6 @@
 {
   "label": "フォークタワー",
   "tooltip": "フォークタワーの補助。罠の場所が分かっているのは南征編だけです。",
-  "sections": {
-    "helpers": "補助",
-    "illegal_mode": "不正モード"
-  },
   "fields": {
     "draw_potential_trap_positions": {
       "label": "トラップ候補を表示",
