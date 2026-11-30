@@ -67,7 +67,7 @@
     },
     "fight_enemies_you_cannot_outrun": {
       "label": "Fight enemies you cannot outrun",
-      "tooltip": "After being chased for 10 seconds, stop and fight with your combat plugin. Off: keep running and never fight. Also used by Carrot Hunt and Illegal Mode's treasure hunt."
+      "tooltip": "After being chased for 10 seconds, stop and fight with your combat plugin. Off: keep running and never fight. Also used by Carrot Hunt and by Illegal Mode, including on the way to FATEs and CEs."
     },
     "skip_unsafe_treasure_windows": {
       "label": "Skip dangerous weather / Ashkin",

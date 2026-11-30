@@ -67,7 +67,7 @@
     },
     "fight_enemies_you_cannot_outrun": {
       "label": "与甩不掉的敌人战斗",
-      "tooltip": "被追击10秒后停下，用战斗插件战斗。关闭：一直跑，不战斗。也适用于胡萝卜狩猎和违规模式的寻宝。"
+      "tooltip": "被追击10秒后停下，用战斗插件战斗。关闭：一直跑，不战斗。也适用于胡萝卜狩猎和违规模式，包括前往 FATE 和紧急遭遇战的途中。"
     },
     "skip_unsafe_treasure_windows": {
       "label": "跳过危险天气／妖灵",

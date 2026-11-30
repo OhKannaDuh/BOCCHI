@@ -244,7 +244,20 @@ public class GameBehaviourTests
             StandIn.For<IPathfinder>(),
             memory,
             null!,
+            new TreasureConfig(),
             new QuietLog<InCombatHandler>());
+
+    [Fact]
+    public void AnAttackerOnTheWayToAFateIsOutrunBeforeItIsFought()
+    {
+        OutrunTimer outrun = new();
+        DateTimeOffset start = DateTimeOffset.UtcNow;
+        Assert.False(outrun.Update(true, start));
+        Assert.True(outrun.Update(true, start + CombatRules.OutrunGrace));
+        Assert.True(CombatRules.FightWhileTravelling(canFight: true, notOutrun: true, fightEnemiesYouCannotOutrun: true));
+        Assert.False(CombatRules.FightWhileTravelling(canFight: true, notOutrun: true, fightEnemiesYouCannotOutrun: false));
+        Assert.False(CombatRules.FightWhileTravelling(canFight: false, notOutrun: true, fightEnemiesYouCannotOutrun: true));
+    }
 
     [Fact]
     public void MobFarmerSkipsSpotsSavedInTheOtherZone()

@@ -1519,8 +1519,8 @@ public sealed class CarrotHunterService
             return false;
         }
 
-        // Mounting breaks Hide, and nobody mounts in combat.
-        bool stayOnFoot = conditions[ConditionFlag.InCombat]
+        // Mounting breaks Hide, and nobody mounts in combat; a rider who is already mounted keeps riding to outrun the attacker.
+        bool stayOnFoot = (conditions[ConditionFlag.InCombat] && !conditions[ConditionFlag.Mounted])
                           || ninjaHideRequired
                           || (ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(StillThreatenedForRemount));
         travelLeg.TryTravel(destination, zones.GetZone().TerritoryType, stayOnFoot, baseId);

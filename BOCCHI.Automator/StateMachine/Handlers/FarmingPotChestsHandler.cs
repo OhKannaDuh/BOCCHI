@@ -93,6 +93,8 @@ public class FarmingPotChestsHandler
 
     private int retryCount;
 
+    private float retryRadius;
+
     private bool defendingInCombat;
 
     private readonly OutrunTimer outrun = new();
@@ -344,8 +346,7 @@ public class FarmingPotChestsHandler
             return true;
         }
 
-        float distance = player.Position.Distance2D(reveal.Position);
-        if (distance > OpenTreasureCofferChain.PreferredOpenDistance)
+        if (!CloseEnoughToOpen(reveal.Position))
         {
             if (!EnsurePathing(reveal.Position, allowRemount: false))
             {
@@ -621,6 +622,14 @@ public class FarmingPotChestsHandler
     // MTR may stop further out than asked when it widened the area after a failure; that is as close as it gets.
     private bool ArrivedNear(Vector3 target) => trip.Arrived && trip.Target.Distance2D(target) <= 2f;
 
+    // Asking MTR again for the same spot does nothing, so a trip that stopped within the opener's reach has to open from there.
+    private bool CloseEnoughToOpen(Vector3 coffer)
+    {
+        float distance = player.Position.Distance2D(coffer);
+        return distance <= OpenTreasureCofferChain.PreferredOpenDistance
+               || (distance <= OpenTreasureCofferChain.MaxOpenAttemptDistance && ArrivedNear(coffer));
+    }
+
     private void SkipCurrentCandidate(PotChestFarmMemory farm)
     {
         if (farm.Candidates.Count > 0)
@@ -651,8 +660,7 @@ public class FarmingPotChestsHandler
             }
 
             // 2D — reveal Y ≈ -500 made 3D distance ~500y and blocked open forever.
-            float distance = player.Position.Distance2D(reveal.Position);
-            if (distance > OpenTreasureCofferChain.PreferredOpenDistance)
+            if (!CloseEnoughToOpen(reveal.Position))
             {
                 if (!EnsurePathing(reveal.Position, allowRemount: false))
                 {
@@ -825,7 +833,7 @@ public class FarmingPotChestsHandler
 
         farm.WaitingForSpawnSince = DateTimeOffset.MinValue;
 
-        if (distance > OpenTreasureCofferChain.PreferredOpenDistance)
+        if (!CloseEnoughToOpen(pathable))
         {
             if (!EnsurePathing(pathTarget))
             {
@@ -882,7 +890,8 @@ public class FarmingPotChestsHandler
             return true;
         }
 
-        if (retryTarget is { } retrying && retrying.Distance2D(pathable) > 2f)
+        // A coffer revealed on the spot just searched kept that walk's widened radius and stopped too far out to open.
+        if (retryTarget is { } retrying && (retrying.Distance2D(pathable) > 2f || retryRadius != arriveRadius))
         {
             retryTarget = null;
             retryCount = 0;
@@ -892,9 +901,16 @@ public class FarmingPotChestsHandler
         if (trip.Failed)
         {
             retryTarget = pathable;
+            retryRadius = arriveRadius;
             retryCount++;
             logger.Debug("Pot treasure: MappingTheRealm could not reach {Pos:F0} — retrying ({Count})", pathable, retryCount);
             trip.Cancel();
+        }
+
+        // Switching to on foot inside 15 y restarted the trip and got you off the mount at every pot spot.
+        if (trip.IsRunning && trip.Target.Distance2D(pathable) <= 1.5f && !ninjaHideRequired && !ninjaHide.IsStealthed)
+        {
+            return true;
         }
 
         // Never mount for short hops or while Hide is needed: mounting cancels Hide.

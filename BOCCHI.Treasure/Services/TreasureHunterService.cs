@@ -949,8 +949,8 @@ public class TreasureHunterService
             return false;
         }
 
-        IGameObject? present = FindUnopenedTreasureNear(layout.Position, HuntDistances.MatchRadius)
-                               ?? FindTreasureForLayout(layout.Position, nearbyId);
+        // Matched like the current goal; the nearest coffer within 120 y could be the other spot's, so two coffers swapped every 3 s.
+        IGameObject? present = FindTreasureForLayout(layout.Position, nearbyId);
         if (present == null || OpenTreasureCofferChain.IsOpenedOrLooted(present))
         {
             return false;
@@ -1523,8 +1523,8 @@ public class TreasureHunterService
             return false;
         }
 
-        // Mounting breaks Hide, and nobody mounts in combat.
-        bool stayOnFoot = conditions[ConditionFlag.InCombat]
+        // Mounting breaks Hide, and nobody mounts in combat; a rider who is already mounted keeps riding to outrun the attacker.
+        bool stayOnFoot = (conditions[ConditionFlag.InCombat] && !conditions[ConditionFlag.Mounted])
                           || ninjaHideRequired
                           || (config.UseNinjaHideOnDangerousRoutes && StillThreatenedForRemount())
                           || (ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(StillThreatenedForRemount));

@@ -6,6 +6,9 @@ public static class CombatRules
 
     public static bool CanFight(int? playerLevel, int? highestAttackerLevel) =>
         playerLevel is not { } mine || highestAttackerLevel is not { } enemy || enemy <= mine;
+
+    public static bool FightWhileTravelling(bool canFight, bool notOutrun, bool fightEnemiesYouCannotOutrun) =>
+        canFight && notOutrun && fightEnemiesYouCannotOutrun;
 }
 
 public sealed class OutrunTimer(TimeSpan grace)
