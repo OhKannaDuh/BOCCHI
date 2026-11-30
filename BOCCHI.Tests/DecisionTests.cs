@@ -41,6 +41,35 @@ public class DecisionTests
     }
 
     [Fact]
+    public void ACofferDroppingInAndOutOfViewKeepsTheSameTrip()
+    {
+        IChain chain = StandIn.For<IChain>(c => c
+            .Answers("UseMiddleware", _ => c)
+            .Answers("UseStepMiddleware", _ => c)
+            .Answers("Then", _ => c));
+        IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ => new TaskCompletionSource<ChainResult>().Task));
+        HuntTravelLeg leg = new(
+            "Test",
+            StandIn.For<IChainFactory>(f => f.Answers("Create", _ => chain)),
+            manager,
+            StandIn.For<IMappingTheRealmIpc>(),
+            StandIn.For<IPathfinder>(),
+            StandIn.For<Ocelot.Ipc.VNavmesh.IVNavmeshIpc>(),
+            new QuietLog<HuntTravelLeg>());
+        Vector3 coffer = new(100f, 0f, 100f);
+        int Trips() => ((StandIn)(object)manager).Calls.Count(c => c == "Manage");
+
+        leg.TryTravel(coffer, 1252, false, 2014741);
+        leg.TryTravel(coffer, 1252, false);
+        leg.TryTravel(coffer, 1252, false, 2014741);
+        Assert.Equal(1, Trips());
+        Assert.True(leg.HeadsForObject);
+
+        leg.TryTravel(coffer + new Vector3(10f, 0f, 0f), 1252, false);
+        Assert.Equal(2, Trips());
+    }
+
+    [Fact]
     public void ASpotYouCanSeeOnlyWinsWhenItIsClearlyCloser()
     {
         Assert.True(LiveDivert.IsWorthIt(currentIsLive: false, liveDistance: 200f, currentDistance: 100f));

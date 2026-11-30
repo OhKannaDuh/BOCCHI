@@ -30,6 +30,8 @@ public sealed class HuntTravelLeg(
 
     public bool IsRunning => leg is { IsCompleted: false };
 
+    public bool HeadsForObject => IsRunning && baseId != null;
+
     public bool Arrived { get; private set; }
 
     public bool Failed { get; private set; }
@@ -37,8 +39,22 @@ public sealed class HuntTravelLeg(
     public bool TryTravel(Vector3 destination, uint territory, bool stayOnFoot, uint? objectId = null)
     {
         lastAskedMs = Environment.TickCount64;
-        if (target is not { } current || current.Distance2D(destination) > 2f || baseId != objectId || stayOnFoot != onFoot)
+        // A coffer or carrot at the edge of the loaded area drops in and out; swapping to a plain area route each time restarted the trip every 1.5 s.
+        bool objectChanged = objectId != null && baseId != objectId;
+        if (target is not { } current || current.Distance2D(destination) > 2f || objectChanged || stayOnFoot != onFoot)
         {
+            if (target is { } previous)
+            {
+                logger.Debug(
+                    "{Chain}: restarting the trip (moved {Moved:F0}y, object {Old}→{New}, on foot {WasOnFoot}→{OnFoot})",
+                    chainName,
+                    previous.Distance2D(destination),
+                    baseId?.ToString() ?? "-",
+                    objectId?.ToString() ?? "-",
+                    onFoot,
+                    stayOnFoot);
+            }
+
             Cancel();
             target = destination;
             baseId = objectId;
@@ -69,9 +85,9 @@ public sealed class HuntTravelLeg(
                 logger,
                 territory,
                 destination,
-                objectId != null ? ChainRecipes.OpenTreasureCofferChain.PreferredOpenDistance : HuntDistances.SpotArrivalRadius,
+                baseId != null ? ChainRecipes.OpenTreasureCofferChain.PreferredOpenDistance : HuntDistances.SpotArrivalRadius,
                 onFoot ? MovementOptions.OnFoot : null,
-                objectId));
+                baseId));
         }
 
         return !Failed;

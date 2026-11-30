@@ -468,7 +468,7 @@ public sealed class CarrotHunterService
             ClearEmptyPadCandidate();
             currentTargetPosition = carrot.GetPosition();
         }
-        else
+        else if (!travelLeg.HeadsForObject)
         {
             currentTargetPosition = authored.Position;
         }

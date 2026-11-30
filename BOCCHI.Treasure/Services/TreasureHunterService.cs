@@ -102,7 +102,7 @@ public class TreasureHunterService
     private bool waitingForSightCounts;
     private bool sessionStartSightArmed;
     private DateTime sightCastUtc = DateTime.MinValue;
-    private int locationsSinceLastSight;
+    private int checkedAtLastSight;
 
     private static readonly TimeSpan FreshSightReuseWindow = TimeSpan.FromSeconds(45);
     private HashSet<uint> excludedNodeIdsForNextRun = [];
@@ -395,7 +395,6 @@ public class TreasureHunterService
             {
                 LastCheckedNodeId = completed.NodeId;
                 checkedNodeIds.Add(completed.NodeId);
-                locationsSinceLastSight++;
                 FinishCurrentPad();
 
                 if (activeChain is { IsCompleted: true })
@@ -562,7 +561,7 @@ public class TreasureHunterService
         waitingForSightCounts = false;
         sessionStartSightArmed = false;
         sightCastUtc = DateTime.MinValue;
-        locationsSinceLastSight = 0;
+        checkedAtLastSight = 0;
         ClearNinjaHideRequirement();
         pendingPreferStartNode = null;
         pendingRepathNearPlayer = false;
@@ -1081,7 +1080,8 @@ public class TreasureHunterService
         bool dueForRefresh = !pendingStartSight
                              && steps.Count > 0
                              && StepIndex < steps.Count
-                             && locationsSinceLastSight >= config.TreasureSightEveryNLocations;
+                             // Counting only opened coffers meant empty and unreachable spots never brought the next cast.
+                             && checkedNodeIds.Count - checkedAtLastSight >= config.TreasureSightEveryNLocations;
 
         if (!dueForStart && !dueForRefresh)
         {
@@ -1103,7 +1103,7 @@ public class TreasureHunterService
         pendingStartSight = false;
         waitingForSightCounts = true;
         sightCastUtc = DateTime.UtcNow;
-        locationsSinceLastSight = 0;
+        checkedAtLastSight = checkedNodeIds.Count;
 
         log.Debug(
             "Treasure hunt: casting Treasure Sight ({Reason})",
@@ -2227,7 +2227,7 @@ public class TreasureHunterService
         waitingForSightCounts = false;
         sessionStartSightArmed = false;
         sightCastUtc = DateTime.MinValue;
-        locationsSinceLastSight = 0;
+        checkedAtLastSight = 0;
         ClearNinjaHideRequirement();
         pendingPreferStartNode = null;
         pendingRepathNearPlayer = false;
