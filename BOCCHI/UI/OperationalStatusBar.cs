@@ -91,13 +91,13 @@ public class OperationalStatusBar
                 MainWindowSection section,
                 BocchiUi.StatusChipKind kind = BocchiUi.StatusChipKind.Ok)
             {
+                string text = string.IsNullOrEmpty(detail) ? label : $"{label}: {detail}";
                 if (!first)
                 {
-                    ImGui.SameLine(0, 6);
+                    SameLineIfFits(ChipWidth(text), 6f);
                 }
 
                 first = false;
-                string text = string.IsNullOrEmpty(detail) ? label : $"{label}: {detail}";
                 if (BocchiUi.DrawStatusChip(text, kind))
                 {
                     ExpandSectionRequest = section;
@@ -166,7 +166,8 @@ public class OperationalStatusBar
                     Farmer.Suspended ? BocchiUi.StatusChipKind.Warn : BocchiUi.StatusChipKind.Ok);
             }
 
-            if (StandaloneTreasureHuntActive)
+            if (StandaloneTreasureHuntActive
+                && !(hunter.Paused && (hunter.ManagedByIllegalModeFiller || hunter.ManagedByMobFarmer)))
             {
                 Chip(
                     translator.T(".status.treasure_hunt"),
@@ -186,7 +187,7 @@ public class OperationalStatusBar
             {
                 if (!first)
                 {
-                    ImGui.SameLine(0, 6);
+                    SameLineIfFits(ChipWidth(translator.T(".status.shopping_paused")), 6f);
                 }
 
                 first = false;
@@ -198,13 +199,13 @@ public class OperationalStatusBar
         string? potChip = PotTimerUi.FormatCompact(potCycle, zones, translator);
         if (potChip != null)
         {
-            ImGui.SameLine(0f, 10f);
+            SameLineIfFits(ChipWidth(potChip), 10f);
             BocchiUi.DrawStatusChip(potChip, BocchiUi.StatusChipKind.Muted);
         }
 
         if (uiConfig.ShowBuffSection)
         {
-            ImGui.SameLine(0f, 10f);
+            SameLineIfFits(BuffActionWidth(), 10f);
             DrawBuffAction();
         }
 
@@ -233,6 +234,28 @@ public class OperationalStatusBar
                     $"{translator.T(".status.chests")}: {potFarm.RemainingChests}/{potFarm.TotalChests} ({fateName})");
             }
         }
+    }
+
+    // ImGui never wraps SameLine, so the last chips and the buff button clipped at the window edge.
+    private static void SameLineIfFits(float width, float spacing)
+    {
+        float right = ImGui.GetItemRectMax().X + spacing + width;
+        float limit = ImGui.GetWindowPos().X + ImGui.GetWindowContentRegionMax().X;
+        if (right <= limit)
+        {
+            ImGui.SameLine(0f, spacing);
+        }
+    }
+
+    private static float ChipWidth(string text) => ImGui.CalcTextSize(text).X + 20f;
+
+    private float BuffActionWidth()
+    {
+        string label = buffRunner.IsRunning
+            ? translator.T(".buffs.stop_button")
+            : translator.T(".buffs.apply_button");
+        float width = ImGui.GetFontSize() + 6f + ImGui.CalcTextSize(label).X + (ImGui.GetStyle().FramePadding.X * 2f);
+        return buffRunner.IsRunning ? width + 8f + ChipWidth(translator.T(".buffs.applying")) : width;
     }
 
     private void DrawBuffAction()

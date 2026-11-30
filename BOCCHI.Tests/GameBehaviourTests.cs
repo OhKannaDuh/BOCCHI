@@ -199,12 +199,12 @@ public class GameBehaviourTests
     }
 
     [Fact]
-    public void ReturnIsNotUsedWhenItWouldTakeYouFartherFromTheGoal()
+    public void ReturnIsUsedForLongTripsAwayFromCampButNotForMidRangeWalks()
     {
         Vector3 from = new(-100, 70, 0);
-        Vector3 goalAwayFromCamp = new(-700, 70, 400);
 
-        Assert.False(PathCalculator.ShouldReturnFirst(from, goalAwayFromCamp, Camp, preferReturn: true));
+        Assert.True(PathCalculator.ShouldReturnFirst(from, new(-700, 70, 400), Camp, preferReturn: true));
+        Assert.False(PathCalculator.ShouldReturnFirst(from, from + new Vector3(150, 0, 0), Camp, preferReturn: true));
     }
 
     [Fact]

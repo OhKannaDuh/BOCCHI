@@ -4,7 +4,7 @@ namespace BOCCHI.Treasure.Hunt;
 
 public static class HuntDistances
 {
-    public const float RouteHandoff = 30f;
+    public const float SpotArrivalRadius = 25f;
 
     public const float MatchRadius = 120f;
 
@@ -39,10 +39,6 @@ public static class HuntDistances
     public const float BunnyInteractRadius = UseRadius;
 
     public const float DismountRadius = 15f;
-
-    public const float StuckNearRadius = 3.5f;
-
-    public static readonly TimeSpan StuckNearTimeout = TimeSpan.FromSeconds(6);
 
     public const float NearbyLiveDivertRange = MatchRadius;
 

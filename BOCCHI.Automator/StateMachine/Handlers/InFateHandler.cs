@@ -1,3 +1,4 @@
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.Automator.Data;
 using BOCCHI.Automator.Services;
 using BOCCHI.Common.Config;
@@ -25,6 +26,7 @@ public class InFateHandler
     IObjectTable objects,
     ICondition conditions,
     IPathfinder pathfinder,
+    MappingTheRealmTrips trips,
     AutoRotationController autoRotation,
     IPlayer playerState,
     AutomatorConfig config,
@@ -32,6 +34,8 @@ public class InFateHandler
     ILogger<InFateHandler> logger
 ) : ScoreStateHandler<AutomatorState, StatePriority>(AutomatorState.InFate)
 {
+    private readonly MappingTheRealmTrip engage = trips.Create("Fate::Engage");
+
     public override StatePriority GetScore()
     {
         if (!memory.TryRemember<GoalMemory>(out GoalMemory goal) || goal.Goal.GoalType is not FateGoal fateGoal)
@@ -74,6 +78,7 @@ public class InFateHandler
         memory.TryAdd(new SuspendTravelForActivityMemory());
         memory.Forget<GoalPathStepMemory>();
         pathfinder.Stop();
+        engage.Cancel();
         autoRotation.EnableForFate();
         memory.Forget<CommittedFateMemory>();
         FateId? entered = context.GetFateId();
@@ -124,6 +129,8 @@ public class InFateHandler
             if (!pathfinder.IsIdle())
             {
                 pathfinder.Stop();
+                engage.Cancel();
+        engage.Cancel();
             }
 
             return;
@@ -143,7 +150,7 @@ public class InFateHandler
                 playerState,
                 fateTargets,
                 conditions,
-                pathfinder,
+                engage,
                 "InFate",
                 approach.IsPending,
                 stopPathfinderInCombat: true))

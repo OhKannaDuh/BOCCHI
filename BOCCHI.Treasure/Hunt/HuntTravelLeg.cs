@@ -22,8 +22,6 @@ public sealed class HuntTravelLeg(
 
     private Vector3? target;
 
-    private bool gaveUp;
-
     private bool onFoot;
 
     private long lastAskedMs;
@@ -34,57 +32,35 @@ public sealed class HuntTravelLeg(
 
     public bool Arrived { get; private set; }
 
-    public bool TryTravel(Vector3 from, Vector3 destination, uint territory, bool stayOnFoot, uint? objectId = null)
+    public bool Failed { get; private set; }
+
+    public bool TryTravel(Vector3 destination, uint territory, bool stayOnFoot, uint? objectId = null)
     {
         lastAskedMs = Environment.TickCount64;
-        if (target is not { } current || current.Distance2D(destination) > 2f || baseId != objectId)
+        if (target is not { } current || current.Distance2D(destination) > 2f || baseId != objectId || stayOnFoot != onFoot)
         {
             Cancel();
             target = destination;
             baseId = objectId;
-            gaveUp = false;
-            Arrived = false;
-        }
-
-        if (stayOnFoot != onFoot)
-        {
-            Cancel();
             onFoot = stayOnFoot;
-        }
-
-        if (objectId == null && from.Distance2D(destination) <= HuntDistances.RouteHandoff)
-        {
-            Cancel();
-            return false;
         }
 
         if (leg is { IsCompleted: true } done)
         {
             leg = null;
-            if (!done.IsCompletedSuccessfully || done.Result?.IsSuccess != true)
-            {
-                gaveUp = true;
-                logger.Warning("MappingTheRealm could not reach {Pos:F0}, walking there instead", destination);
-            }
-            else if (objectId != null)
+            if (done.IsCompletedSuccessfully && done.Result?.IsSuccess == true)
             {
                 Arrived = true;
             }
+            else
+            {
+                Failed = true;
+                logger.Warning("MappingTheRealm could not reach {Pos:F0}", destination);
+            }
         }
 
-        if (gaveUp)
+        if (!Failed && !Arrived && leg == null)
         {
-            return false;
-        }
-
-        if (Arrived)
-        {
-            return true;
-        }
-
-        if (leg == null)
-        {
-            vnav.Stop();
             leg = chainManager.Manage(MappingTheRealmRoute.Build(
                 chains.Create(chainName),
                 mtr,
@@ -93,12 +69,12 @@ public sealed class HuntTravelLeg(
                 logger,
                 territory,
                 destination,
-                objectId != null ? ChainRecipes.OpenTreasureCofferChain.PreferredOpenDistance : HuntDistances.RouteHandoff - 5f,
+                objectId != null ? ChainRecipes.OpenTreasureCofferChain.PreferredOpenDistance : HuntDistances.SpotArrivalRadius,
                 onFoot ? MovementOptions.OnFoot : null,
                 objectId));
         }
 
-        return true;
+        return !Failed;
     }
 
     // A finished pad, a Return or a Treasure Sight cast stops asking for the leg without cancelling it.
@@ -118,5 +94,8 @@ public sealed class HuntTravelLeg(
         }
 
         leg = null;
+        target = null;
+        Arrived = false;
+        Failed = false;
     }
 }

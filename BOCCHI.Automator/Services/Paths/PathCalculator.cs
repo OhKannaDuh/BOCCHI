@@ -375,15 +375,12 @@ public class PathCalculator
         steps[lastPathfind] = PathStep.Pathfind(destination, range);
     }
 
-    public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp, bool preferReturn)
-    {
-        float toGoal = from.Distance2D(goal);
-        return preferReturn
-               && camp is { } at
-               && toGoal > NavigationConstants.MaxDirectWalkDistance
-               && from.Distance2D(at) > NavigationConstants.CampRadius
-               && at.Distance2D(goal) < toGoal;
-    }
+    // From camp MTR warps through the camp aetheryte, so Return pays off on any trip long enough for MTR to use shards.
+    public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp, bool preferReturn) =>
+        preferReturn
+        && camp is { } at
+        && from.Distance2D(goal) >= MappingTheRealmRoute.ShardFreeDistance
+        && from.Distance2D(at) > NavigationConstants.CampRadius;
 
     public static List<PathStep> Plan(
         Vector3 from,

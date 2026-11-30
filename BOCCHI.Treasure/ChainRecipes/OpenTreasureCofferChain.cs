@@ -10,7 +10,6 @@ using Ocelot.Chain.Extensions;
 using Ocelot.Chain.Middleware.Chain;
 using Ocelot.Chain.Middleware.Step;
 using Ocelot.Extensions;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.PlayerState;
 using BOCCHI.Treasure.Services;
 using System.Numerics;
@@ -31,11 +30,9 @@ public class OpenTreasureCofferChain
     IChainFactory chains,
     IObjectTable objects,
     IPlayer player,
-    ICondition conditions,
-    IVNavmeshIpc vnav
+    ICondition conditions
 ) : ChainRecipe<TreasureOpenTarget>(chains)
 {
-    public const float PathArrivalRange = 1.0f;
 
     public const float PreferredOpenDistance = 2.0f;
 
@@ -72,130 +69,51 @@ public class OpenTreasureCofferChain
         }
 
         IGameObject? nearby = FindMatchingTreasureNear(target, searchRadius: 6f);
-        if (nearby != null)
+        if (nearby == null)
         {
-            pathState.SawChest = true;
+            return pathState.SawChest || pathState.InteractAttempted;
+        }
 
-            unsafe
+        pathState.SawChest = true;
+
+        unsafe
+        {
+            GameObject* gameObject = (GameObject*)(void*)nearby.Address;
+            var tr = (FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure*)gameObject;
+
+            if (IsOpenedOrLooted(nearby, tr))
             {
-                GameObject* gameObject = (GameObject*)(void*)nearby.Address;
-                var tr = (FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure*)gameObject;
-
-                if (IsOpenedOrLooted(nearby, tr))
-                {
-                    StopNav();
-                    return true;
-                }
-
-                // Pot reveals often report Y ≈ -500 — use 2D so we still walk up and open.
-                float dist2d = player.Position.Distance2D(nearby.Position);
-                if (dist2d > PreferredOpenDistance)
-                {
-                    EnsurePathing(nearby.Position, pathState);
-                    if (dist2d > MaxOpenAttemptDistance)
-                    {
-                        return false;
-                    }
-                }
-                else
-                {
-                    StopNav();
-                }
-
-                // Pot reveals open on a cast; re-issuing Interact every 200ms restarts it.
-                if (player.IsCasting()
-                    || conditions[ConditionFlag.Casting]
-                    || conditions[ConditionFlag.Casting87])
-                {
-                    return false;
-                }
-
-                if (!gameObject->GetIsTargetable())
-                {
-                    return false;
-                }
-
-                if (!EzThrottler.Throttle("ChestThrottle", 500))
-                {
-                    return false;
-                }
-
-                pathState.InteractAttempted = true;
-                TargetSystem.Instance()->InteractWithObject(gameObject, false);
-                return IsOpenedOrLooted(nearby, tr);
+                return true;
             }
+
+            // Pot reveals often report Y ≈ -500, so only the 2D distance means anything.
+            if (player.Position.Distance2D(nearby.Position) > MaxOpenAttemptDistance)
+            {
+                return false;
+            }
+
+            // Pot reveals open on a cast; re-issuing Interact every 200ms restarts it.
+            if (player.IsCasting()
+                || conditions[ConditionFlag.Casting]
+                || conditions[ConditionFlag.Casting87])
+            {
+                return false;
+            }
+
+            if (!gameObject->GetIsTargetable())
+            {
+                return false;
+            }
+
+            if (!EzThrottler.Throttle("ChestThrottle", 500))
+            {
+                return false;
+            }
+
+            pathState.InteractAttempted = true;
+            TargetSystem.Instance()->InteractWithObject(gameObject, false);
+            return IsOpenedOrLooted(nearby, tr);
         }
-
-        if (pathState.SawChest || pathState.InteractAttempted)
-        {
-            StopNav();
-            return true;
-        }
-
-        EnsurePathing(target.Position, pathState);
-        return false;
-    }
-
-    private void StopNav()
-    {
-        if (vnav.IsRunning() || vnav.IsPathfinding())
-        {
-            vnav.Stop();
-        }
-    }
-
-    private void EnsurePathing(Vector3 destination, PathState pathState)
-    {
-        Vector3 moveTarget = PathableWhenFar(destination);
-
-        // Stop only inside Pandora's 2y interact gate; stopping earlier spammed Interact until the timeout.
-        if (player.Position.Distance2D(destination) <= PreferredOpenDistance)
-        {
-            StopNav();
-            return;
-        }
-
-        const float RepathDrift = 1.5f;
-        bool drifted = pathState.LastTarget is not { } last
-                       || last.Distance2D(moveTarget) > RepathDrift;
-
-        bool cooling = !drifted
-                       && pathState.LastIssuedUtc != DateTime.MinValue
-                       && DateTime.UtcNow - pathState.LastIssuedUtc < TimeSpan.FromSeconds(2.5);
-
-        if (cooling)
-        {
-            return;
-        }
-
-        // vnav parks at the mesh edge for coffers in a navmesh hole; only a straight line gets in range.
-        if (!drifted
-            && !vnav.IsRunning()
-            && !vnav.IsPathfinding()
-            && player.Position.Distance2D(destination) <= OffMeshFinishRange)
-        {
-            pathState.LastIssuedUtc = DateTime.UtcNow;
-            vnav.FollowPath([player.Position, TreasurePathing.PathablePosition(destination, player.Position.Y)], false);
-            return;
-        }
-
-        if ((!vnav.IsRunning() && !vnav.IsPathfinding()) || drifted)
-        {
-            pathState.LastTarget = moveTarget;
-            pathState.LastIssuedUtc = DateTime.UtcNow;
-            vnav.PathfindAndMoveCloseTo(moveTarget, false, PreferredOpenDistance);
-        }
-    }
-
-    private Vector3 PathableWhenFar(Vector3 position)
-    {
-        if (player.Position.Distance2D(position) <= MaxOpenAttemptDistance + 4f)
-        {
-            return TreasurePathing.PathablePosition(position, player.Position.Y);
-        }
-
-        _ = TreasurePathing.TrySnapToNavmesh(position, player.Position.Y, vnav, out Vector3 pathable);
-        return pathable;
     }
 
     public static unsafe bool IsOpenedOrLooted(IGameObject chest)
@@ -294,10 +212,6 @@ public class OpenTreasureCofferChain
 
     private sealed class PathState
     {
-        public Vector3? LastTarget;
-
-        public DateTime LastIssuedUtc;
-
         public bool SawChest;
 
         public bool InteractAttempted;

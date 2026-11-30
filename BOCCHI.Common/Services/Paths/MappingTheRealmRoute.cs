@@ -23,7 +23,7 @@ public static class MappingTheRealmRoute
 
     private static readonly TimeSpan BusyWait = TimeSpan.FromSeconds(2);
 
-    private const float ShardFreeDistance = 250f;
+    public const float ShardFreeDistance = 250f;
 
     // MTR plans every shard both ways (~7 s) before a short trip it then walks anyway.
     public static MovementOptions? ForDistance(MovementOptions? options, float distance) =>

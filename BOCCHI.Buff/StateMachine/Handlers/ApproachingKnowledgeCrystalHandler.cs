@@ -28,6 +28,8 @@ public class ApproachingKnowledgeCrystalHandler
 {
     private readonly MappingTheRealmTrip trip = trips.Create("Buff::Crystal");
 
+    private int failedTrips;
+
     private const float CrystalInteractionRange = 5f;
 
     private const float CrystalApproachRange = CrystalInteractionRange - 1.25f;
@@ -60,6 +62,9 @@ public class ApproachingKnowledgeCrystalHandler
         // The approach point sits inside the crystal's collision, so MTR needs some room to find ground; still well inside cast range.
         float area = atBuffZone ? 1f : CrystalInteractionRange - CrystalApproachRange - 0.25f;
 
+        // MTR found no ground that close (South Horn pad, #229); asking for the same spot again only fails again.
+        area += Math.Min(failedTrips * 1.5f, 4.5f);
+
         float distToDest = player.Position.Distance2D(destination);
         bool manual = memory.TryRemember<ManualBuffRunMemory>(out ManualBuffRunMemory _);
 
@@ -68,6 +73,7 @@ public class ApproachingKnowledgeCrystalHandler
         {
             trip.Cancel();
             pathfinder.Stop();
+            failedTrips = 0;
 
             if (conditions[ConditionFlag.BetweenAreas]
                 || conditions[ConditionFlag.BetweenAreas51]
@@ -91,14 +97,12 @@ public class ApproachingKnowledgeCrystalHandler
 
         if (trip.Failed)
         {
-            if (pathfinder.GetState() == PathfindingState.Idle)
-            {
-                // Crystal pads sit on aetheryte mesh — floor snap jumps to the wrong side.
-                pathfinder.PathfindAndMoveTo(new(destination) { DistanceThreshold = ArrivalRadius, ShouldSnapToFloor = false });
-            }
+            failedTrips++;
+            trip.Cancel();
         }
+
         // The approach point moves with you, so a running trip must not be replaced every tick.
-        else if (distToDest > ArrivalRadius + ArrivalSlack && !trip.IsRunning)
+        if (distToDest > ArrivalRadius + ArrivalSlack && !trip.IsRunning)
         {
             trip.Go(destination, area);
         }

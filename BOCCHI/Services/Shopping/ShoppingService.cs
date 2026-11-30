@@ -1,3 +1,4 @@
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.OccultCrescent;
@@ -35,6 +36,7 @@ public sealed class ShoppingService(
     IPathfinder pathfinder,
     IVNavmeshIpc vnav,
     IPlayer player,
+    MappingTheRealmTrips trips,
     ILogger<ShoppingService> logger
 ) : IShoppingService, IOnUpdate
 {
@@ -42,7 +44,7 @@ public sealed class ShoppingService(
 
     private static readonly TimeSpan InsufficientFundsCooldown = TimeSpan.FromMinutes(20);
 
-    private readonly CampReturnSession campReturn = new("Shopping::Return");
+    private readonly CampReturnSession campReturn = new("Shopping::Return", trips.Create("Shopping::Return::Walk"));
 
     private IMobFarmer Farmer => farmerFactory();
 

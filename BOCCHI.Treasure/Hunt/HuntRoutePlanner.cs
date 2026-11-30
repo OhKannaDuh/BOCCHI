@@ -19,8 +19,6 @@ public interface IHuntRoutePlanner
 
     uint? TryGetSegmentFirstNode(string segmentId);
 
-    List<HuntPathfinderStep> BuildEntryLeg(uint toNodeId, bool alreadyInCamp = false);
-
     Task<List<HuntPathfinderStep>> FindPath(
         Vector3 start,
         List<uint> nodes,
@@ -472,60 +470,8 @@ public abstract class HuntRoutePlanner
         return tour;
     }
 
-    private List<HuntPathfinderStep> BuildStepsForTour(List<uint> tour)
-    {
-        List<HuntPathfinderStep> steps = [HuntPathfinderStep.WalkToDestination(tour[0])];
-        for (int i = 0; i < tour.Count - 1; i++)
-        {
-            uint from = tour[i];
-            uint to = tour[i + 1];
-            AuthoredTreasureTransition? transition = FindTransitionBetween(from, to);
-            steps.AddRange(ResolveLeg(from, to, transition));
-        }
-
-        return steps;
-    }
-
-    private AuthoredTreasureTransition? FindTransitionBetween(uint from, uint to)
-    {
-        int? fromSegment = TryGetSegmentIndex(from);
-        int? toSegment = TryGetSegmentIndex(to);
-
-        if (fromSegment != null && fromSegment == toSegment)
-        {
-            return new AuthoredTreasureTransition { Type = "walk" };
-        }
-
-        if (fromSegment is not int index)
-        {
-            return new AuthoredTreasureTransition { Type = "auto" };
-        }
-
-        return authoredSegments[index].TransitionAfter
-               ?? new AuthoredTreasureTransition { Type = "auto" };
-    }
-
-    private List<HuntPathfinderStep> ResolveLeg(uint fromId, uint toId, AuthoredTreasureTransition? transition)
-    {
-        string type = transition?.Type?.Trim().ToLowerInvariant() ?? "walk";
-        switch (type)
-        {
-            case "return":
-                return BuildEntryLeg(toId);
-            case "teleport":
-                return [HuntPathfinderStep.ReturnToBaseCamp(), HuntPathfinderStep.WalkToDestination(toId)];
-            case "none":
-            case "walk":
-                return [HuntPathfinderStep.WalkToDestination(toId)];
-            default:
-                return GetBestSteps(fromId, toId).Steps;
-        }
-    }
-
-    public List<HuntPathfinderStep> BuildEntryLeg(uint toId, bool alreadyInCamp = false) =>
-        alreadyInCamp
-            ? [HuntPathfinderStep.WalkToDestination(toId)]
-            : [HuntPathfinderStep.ReturnToBaseCamp(), HuntPathfinderStep.WalkToDestination(toId)];
+    private static List<HuntPathfinderStep> BuildStepsForTour(List<uint> tour) =>
+        tour.Select(HuntPathfinderStep.WalkToDestination).ToList();
 
     private bool IsUsableHuntDestination(HuntAethernet aethernet) =>
         aethernet == BaseCampAethernet

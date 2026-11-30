@@ -1,3 +1,4 @@
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.Automator.Services;
 using BOCCHI.Buff.Services;
 using BOCCHI.Common.Config;
@@ -42,6 +43,7 @@ public sealed class MobFarmerYieldService
     IPathfinder pathfinder,
     IVNavmeshIpc vnav,
     IPlayer player,
+    MappingTheRealmTrips trips,
     ILogger<MobFarmerYieldService> logger,
     MobFarmerConfig farmerConfig,
     PotsConfig potsConfig,
@@ -72,7 +74,7 @@ public sealed class MobFarmerYieldService
 
     private DateTimeOffset buffYieldStartedAt;
 
-    private readonly CampReturnSession campReturn = new("MobFarmer::BuffReturn");
+    private readonly CampReturnSession campReturn = new("MobFarmer::BuffReturn", trips.Create("MobFarmer::BuffReturn::Walk"));
 
     private bool sawRunning;
 

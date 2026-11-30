@@ -1,3 +1,4 @@
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.Automator.Data;
 using BOCCHI.Automator.Services;
 using BOCCHI.Common.Config;
@@ -25,12 +26,15 @@ public class InCriticalEncounterHandler
     IObjectTable objects,
     ICondition conditions,
     IPathfinder pathfinder,
+    MappingTheRealmTrips trips,
     AutoRotationController autoRotation,
     IPlayer playerState,
     AutomatorConfig config,
     ILogger<InCriticalEncounterHandler> logger
 ) : ScoreStateHandler<AutomatorState, StatePriority>(AutomatorState.InCriticalEncounter)
 {
+    private readonly MappingTheRealmTrip engage = trips.Create("CriticalEncounter::Engage");
+
     public override StatePriority GetScore()
     {
         if (!memory.TryRemember<GoalMemory>(out GoalMemory goal)
@@ -97,6 +101,7 @@ public class InCriticalEncounterHandler
         memory.TryAdd(new SuspendTravelForActivityMemory());
         memory.Forget<GoalPathStepMemory>();
         pathfinder.Stop();
+        engage.Cancel();
         autoRotation.EnableForCriticalEncounter();
         ushort? ceId = context.GetCriticalEncounterId()?.Value;
         if (ceId == null
@@ -146,6 +151,8 @@ public class InCriticalEncounterHandler
             if (!pathfinder.IsIdle())
             {
                 pathfinder.Stop();
+                engage.Cancel();
+        engage.Cancel();
             }
 
             return;
@@ -162,7 +169,7 @@ public class InCriticalEncounterHandler
             playerState,
             targets,
             conditions,
-            pathfinder,
+            engage,
             "InCriticalEncounter",
             shouldApproachTarget: false);
     }

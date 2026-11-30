@@ -1,9 +1,11 @@
 using BOCCHI.Common.Config;
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.MobFarmer.Data;
 using BOCCHI.MobFarmer.Services;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using Ocelot.Extensions;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 using Ocelot.States.Flow;
@@ -16,9 +18,11 @@ public class StackingHandler
     MobFarmerConfig config,
     IMobFarmer farmer,
     IMobScanner scanner,
-    IPathfinder pathfinder
+    MappingTheRealmTrips trips
 ) : FlowStateHandler<FarmerPhase>(FarmerPhase.Stacking)
 {
+    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::Stack");
+
     private bool hasRunStack;
 
     public override void Enter()
@@ -29,7 +33,7 @@ public class StackingHandler
 
     public override FarmerPhase? Handle()
     {
-        PathfindingState pathState = pathfinder.GetState();
+        PathfindingState pathState = (trip.IsRunning ? PathfindingState.Moving : PathfindingState.Idle);
 
         if (hasRunStack)
         {
@@ -37,7 +41,7 @@ public class StackingHandler
             {
                 if (TimeInState >= TimeSpan.FromSeconds(config.StackingTimeoutSeconds))
                 {
-                    pathfinder.Stop();
+                    trip.Cancel();
                     return FarmerPhase.Fighting;
                 }
 
@@ -60,11 +64,14 @@ public class StackingHandler
             return FarmerPhase.Fighting;
         }
 
-        hasRunStack = pathfinder.PathfindAndMoveTo(new(destination)
+        // Go ignores an unchanged target, even after that route failed.
+        if (!trip.IsRunning)
         {
-            AllowFlying = false,
-            ShouldSnapToFloor = true,
-        });
+            trip.Cancel();
+        }
+
+        trip.Go(destination, 1f, MovementOptions.OnFoot);
+        hasRunStack = true;
 
         return hasRunStack || TimeInState < TimeSpan.FromSeconds(config.StackingTimeoutSeconds) ? null : FarmerPhase.Fighting;
     }

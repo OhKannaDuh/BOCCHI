@@ -1,3 +1,4 @@
+using BOCCHI.Common.Services.Paths;
 using System.Numerics;
 using BOCCHI.Common.Services;
 using Dalamud.Game.ClientState.Conditions;
@@ -24,10 +25,12 @@ public class NpcRepairStep
     IObjectTable objects,
     IDataManager data,
     IPlayer player,
-    IVNavmeshIpc vnav,
+    MappingTheRealmTrips trips,
     IRepairService repairService
 ) : ChainRecipe(chains)
 {
+    private readonly MappingTheRealmTrip walk = trips.Create("NpcRepair::Walk");
+
     public override string Name => "NpcRepair";
 
     protected override IChain Compose(IChain chain)
@@ -54,7 +57,7 @@ public class NpcRepairStep
 
         if (repairOpen)
         {
-            vnav.Stop();
+            walk.Cancel();
 
             AddonSelectYesno* yesno = gui.GetAddonByName<AddonSelectYesno>("SelectYesno");
             if (yesno != null
@@ -106,7 +109,7 @@ public class NpcRepairStep
         nint selectAddr = gui.GetAddonByName("SelectIconString", 1).Address;
         if (selectAddr != nint.Zero)
         {
-            vnav.Stop();
+            walk.Cancel();
             if (!RepairNpc.TryFindNearby(objects, data, player.Position, out _, out int menuIndex)
                 || menuIndex < 0)
             {
@@ -143,16 +146,17 @@ public class NpcRepairStep
         float dist = npc.Position.Distance2D(player.Position);
         if (dist > RepairNpc.InteractRadius)
         {
-            if (vnav.IsNavmeshReady() && EzThrottler.Throttle("NpcRepair::Path", 1000))
+            // Go ignores an unchanged target, even after that route failed.
+            if (!walk.IsRunning && EzThrottler.Throttle("NpcRepair::Path", 1000))
             {
-                Vector3 dest = npc.Position.GetApproachPosition(player.Position, 2.5f);
-                vnav.PathfindAndMoveCloseTo(dest, false, 1.5f);
+                walk.Cancel();
+                walk.Go(npc.Position, RepairNpc.InteractRadius - 1f);
             }
 
             return StepResult.Failure("Approaching mender");
         }
 
-        vnav.Stop();
+        walk.Cancel();
         if (!EzThrottler.Throttle("NpcRepair::Interact", 1000))
         {
             return StepResult.Failure("Wait interact");

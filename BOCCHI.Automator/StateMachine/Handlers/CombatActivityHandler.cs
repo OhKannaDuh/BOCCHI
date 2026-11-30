@@ -1,5 +1,6 @@
 using System.Numerics;
 using BOCCHI.Common.Data.Zones;
+using BOCCHI.Common.Services.Paths;
 using BOCCHI.Common.Targeting;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
@@ -7,8 +8,8 @@ using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
 using Ocelot.Actions;
 using Ocelot.Extensions;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Pathfinding.Extensions;
-using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 
 namespace BOCCHI.Automator.StateMachine.Handlers;
@@ -21,12 +22,14 @@ internal static class CombatActivityHandler
 
     private const float DismountRange = 20f;
 
+    private const float ReaimDistance = 3f;
+
     public static bool HandleTargets(
         IGameObject player,
         IPlayer playerState,
         IEnumerable<IBattleNpc> targets,
         ICondition conditions,
-        IPathfinder pathfinder,
+        MappingTheRealmTrip trip,
         string throttlePrefix,
         bool shouldApproachTarget,
         bool stopPathfinderInCombat = false
@@ -46,30 +49,28 @@ internal static class CombatActivityHandler
         if (nearTarget && DismountAssist.IsMounted(conditions))
         {
             DismountAssist.TryDismount(conditions);
-            pathfinder.Stop();
+            trip.Cancel();
             return false;
         }
 
         if (stopPathfinderInCombat && conditions[ConditionFlag.InCombat])
         {
-            pathfinder.Stop();
+            trip.Cancel();
             return true;
         }
 
         if (IsInEngagementRange(distance, isMelee))
         {
-            pathfinder.Stop();
+            trip.Cancel();
             return true;
         }
 
-        if (!shouldApproachTarget
-            || !EzThrottler.Throttle($"{throttlePrefix}::Approach", 500)
-            || !pathfinder.IsIdle())
+        if (!shouldApproachTarget || !EzThrottler.Throttle($"{throttlePrefix}::Approach", 500))
         {
             return false;
         }
 
-        PathToEngagement(player, target, isMelee, pathfinder);
+        PathToEngagement(player, target, isMelee, trip);
         return false;
     }
 
@@ -84,26 +85,21 @@ internal static class CombatActivityHandler
         IGameObject player,
         IBattleNpc target,
         bool isMelee,
-        IPathfinder pathfinder
+        MappingTheRealmTrip trip
     )
     {
-        if (isMelee)
+        Vector3 aim = isMelee
+            ? target.Position
+            : target.Position.GetApproachPosition(player.Position, target.HitboxRadius + RangedStandoffRange);
+        float radius = isMelee ? Math.Max(0.5f, target.HitboxRadius + HitboxEdgeTolerance) : 1f;
+
+        // Restarting MappingTheRealm on every small step of the target stalls the approach.
+        if (trip.IsRunning && trip.Target.Distance2D(aim) < ReaimDistance)
         {
-            pathfinder.PathfindAndMoveTo(new PathfinderConfig(target.Position)
-            {
-                DistanceThreshold = Math.Max(0.5f, target.HitboxRadius + HitboxEdgeTolerance),
-                ShouldSnapToFloor = true,
-            });
             return;
         }
 
-        Vector3 standOff = target.Position.GetApproachPosition(
-            player.Position,
-            target.HitboxRadius + RangedStandoffRange);
-        pathfinder.PathfindAndMoveTo(new PathfinderConfig(standOff)
-        {
-            DistanceThreshold = 1f,
-            ShouldSnapToFloor = true,
-        });
+        trip.Cancel();
+        trip.Go(aim, radius, MovementOptions.OnFoot);
     }
 }

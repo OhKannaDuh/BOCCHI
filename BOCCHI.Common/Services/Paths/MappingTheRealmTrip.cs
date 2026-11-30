@@ -27,7 +27,11 @@ public sealed class MappingTheRealmTrip(
 
     public bool IsRunning => route is { IsCompleted: false };
 
+    public Vector3 Target => target;
+
     public bool Failed => route is { IsCompleted: true } done && (!done.IsCompletedSuccessfully || done.Result?.IsSuccess != true);
+
+    public bool Arrived => route is { IsCompletedSuccessfully: true } done && done.Result?.IsSuccess == true;
 
     public void Go(Vector3 destination, float radius = 0f, MovementOptions? movement = null)
     {
