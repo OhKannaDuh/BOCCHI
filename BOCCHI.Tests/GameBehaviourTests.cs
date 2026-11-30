@@ -319,6 +319,8 @@ public class GameBehaviourTests
 
         public void Prepare() => Calls.Add("prepare");
 
+        public bool RetryPrepare() => false;
+
         public void EnableFighting() => Calls.Add("enable");
 
         public void Disable() => Calls.Add("disable");

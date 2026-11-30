@@ -30,6 +30,8 @@ public class AutoRotationController(
     private CombatActivity? lastEnabledActivity;
 
     private string? lastSyncSkipReason;
+
+    private DateTime nextPrepareRetryUtc;
     private bool CombatSuppressedByActivity =>
         memory.TryRemember<PotChestFarmMemory>(out PotChestFarmMemory _)
         || memory.TryRemember<PendingPotChestFarmMemory>(out PendingPotChestFarmMemory _);
@@ -116,6 +118,27 @@ public class AutoRotationController(
 
         SyncActivityCombat();
         session.Tick(CurrentPhantomJobId());
+    }
+
+    // Plugin collections load BOCCHI before the combat plugin; without a retry the whole run had no rotation.
+    public void RetryPrepare()
+    {
+        if (session.ActiveRecipe.IsActive
+            || !config.CombatAutorotation.UsesCombatAutomation()
+            || DateTime.UtcNow < nextPrepareRetryUtc)
+        {
+            return;
+        }
+
+        nextPrepareRetryUtc = DateTime.UtcNow.AddSeconds(2);
+        if (!CombatAutorotationSetup.ValidatePlugins(config.CombatAutorotation, pluginStatus, rsr, _ => { }))
+        {
+            return;
+        }
+
+        logger.Info("Combat plugin for {Rotation} is loaded now — starting the rotation", config.CombatAutorotation);
+        session.Prepare(CombatAutorotationSetup.ToRecipe(config));
+        lastEnabledActivity = null;
     }
 
     private void EnableActivity(CombatActivity activity)

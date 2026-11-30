@@ -338,6 +338,7 @@ public class Automator
             SetSuspendedForTreasure(false);
         }
 
+        autoRotation.RetryPrepare();
         autoRotation.Tick();
 
         if (memory.TryRemember<NavigationInterruptedMemory>(out NavigationInterruptedMemory _))

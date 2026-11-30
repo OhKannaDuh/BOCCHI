@@ -5,6 +5,7 @@ using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services.Logging;
 using BOCCHI.Common.Services.Paths;
+using BOCCHI.Treasure.Hunt;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Chain;
 using Ocelot.Chain.Middleware.Step;
@@ -29,6 +30,30 @@ public class DecisionTests
         Assert.Equal(false, MappingTheRealmRoute.ForDistance(null, 30f)?.UseAethernet);
         Assert.Null(MappingTheRealmRoute.ForDistance(null, 400f));
         Assert.Same(MovementOptions.OnFoot, MappingTheRealmRoute.ForDistance(MovementOptions.OnFoot, 400f));
+    }
+
+    [Fact]
+    public void TheSpotTheHuntSwitchedToStaysFirstWhateverTheRebuildFilters()
+    {
+        Assert.Equal([1790u], LiveDivert.RouteStart([1820u, 1790u], 1790u, id => id == 1804u));
+        Assert.Equal([9u, 5u, 7u], LiveDivert.RouteStart([5u, 7u, 9u], 9u));
+        Assert.Equal([7u], LiveDivert.RouteStart([5u, 7u], null, id => id == 7u));
+    }
+
+    [Fact]
+    public void ASpotYouCanSeeOnlyWinsWhenItIsClearlyCloser()
+    {
+        Assert.True(LiveDivert.IsWorthIt(currentIsLive: false, liveDistance: 200f, currentDistance: 100f));
+        Assert.False(LiveDivert.IsWorthIt(currentIsLive: true, liveDistance: 96f, currentDistance: 100f));
+        Assert.True(LiveDivert.IsWorthIt(currentIsLive: true, liveDistance: 90f, currentDistance: 100f));
+    }
+
+    [Fact]
+    public void ARegionTourCanStartAtAnyRegionAndKeepsItsOrder()
+    {
+        Assert.Equal([2, 3, 0, 1], LiveDivert.StartingAt([0, 1, 2, 3], 2));
+        Assert.Equal([0, 1, 2, 3], LiveDivert.StartingAt([0, 1, 2, 3], 0));
+        Assert.Equal([0, 1, 2, 3], LiveDivert.StartingAt([0, 1, 2, 3], 7));
     }
 
     [Fact]

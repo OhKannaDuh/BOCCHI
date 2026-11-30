@@ -48,6 +48,8 @@ public class TriagingHandler
 
     private DateTimeOffset sessionStartedUtc = DateTimeOffset.MinValue;
 
+    private readonly HashSet<ulong> unreachable = [];
+
     private SupportJobId raiseJob = SupportJobId.PhantomChemist;
 
     private Action raiseAction = new(ActionType.Action, PhantomActions.Revive);
@@ -89,6 +91,7 @@ public class TriagingHandler
     {
         base.Enter();
         sessionStartedUtc = DateTimeOffset.UtcNow;
+        unreachable.Clear();
         trip.Cancel();
         pathfinder.Stop();
         memory.TryAdd<TriagingMemory>();
@@ -157,7 +160,7 @@ public class TriagingHandler
             return;
         }
 
-        IPlayerCharacter? corpse = RaiseableCorpses.FindNearest(objects);
+        IPlayerCharacter? corpse = RaiseableCorpses.FindNearest(objects, unreachable);
         if (corpse == null)
         {
             logger.Info("Triage Mode: done — restoring job then Return");
@@ -182,6 +185,15 @@ public class TriagingHandler
 
         if (distance > RaiseableCorpses.CastRangeYalms)
         {
+            // Asking for the same body again after a failed trip does nothing, so triage stood still until its timeout.
+            if (trip.Failed && trip.Target.Distance2D(corpse.Position) <= 2f)
+            {
+                logger.Info("Triage Mode: cannot reach a fallen player — trying the next one");
+                unreachable.Add(corpse.GameObjectId);
+                trip.Cancel();
+                return;
+            }
+
             trip.Go(corpse.Position, RaiseableCorpses.CastRangeYalms - 2f, MovementOptions.OnFoot);
 
             return;

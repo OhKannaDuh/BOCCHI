@@ -924,7 +924,11 @@ public sealed class CarrotHunterService
         List<AethernetData> aetherytes,
         AethernetData main)
     {
-        foreach (NorthHornCarrotRegion region in NorthHornCarrotRegions.TourOrder)
+        // A fixed region order dropped a carrot spotted in a later region, so the hunt switched to it again every 8 s.
+        IEnumerable<NorthHornCarrotRegion> order = remaining.FirstOrDefault(c => c.Id == preferStartId) is { } preferred
+            ? LiveDivert.StartingAt(NorthHornCarrotRegions.TourOrder, NorthHornCarrotRegions.Classify(preferred.Position))
+            : NorthHornCarrotRegions.TourOrder;
+        foreach (NorthHornCarrotRegion region in order)
         {
             List<CarrotData> inRegion = remaining
                 .Where(c => NorthHornCarrotRegions.Classify(c.Position) == region)
@@ -1235,8 +1239,7 @@ public sealed class CarrotHunterService
             return true;
         }
 
-        if (currentLiveCarrotId != null
-            && bestDist + HuntDistances.NearbyLiveDivertClearAdvantage >= currentDist)
+        if (!LiveDivert.IsWorthIt(currentLiveCarrotId != null, bestDist, currentDist))
         {
             return false;
         }

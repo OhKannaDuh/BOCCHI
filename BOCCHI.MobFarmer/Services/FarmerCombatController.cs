@@ -20,6 +20,8 @@ public sealed class FarmerCombatController(
     ISupportJobFactory supportJobs
 ) : IFarmerCombatController
 {
+    private DateTime nextPrepareRetryUtc;
+
     public void Prepare()
     {
         session.OverwriteBossModPresets = automatorConfig.UpdateBossModPresetsAutomatically;
@@ -37,6 +39,27 @@ public sealed class FarmerCombatController(
 
         session.Prepare(CombatAutorotationSetup.ToRecipe(automatorConfig));
         session.Disable();
+    }
+
+    // Plugin collections load BOCCHI before the combat plugin; without a retry the whole run had no rotation.
+    public bool RetryPrepare()
+    {
+        if (IsActive
+            || !automatorConfig.CombatAutorotation.UsesCombatAutomation()
+            || DateTime.UtcNow < nextPrepareRetryUtc)
+        {
+            return false;
+        }
+
+        nextPrepareRetryUtc = DateTime.UtcNow.AddSeconds(2);
+        if (!CombatAutorotationSetup.ValidatePlugins(automatorConfig.CombatAutorotation, pluginStatus, rsr, _ => { }))
+        {
+            return false;
+        }
+
+        session.Prepare(CombatAutorotationSetup.ToRecipe(automatorConfig));
+        session.Disable();
+        return true;
     }
 
     public void EnableFighting()

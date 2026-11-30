@@ -278,22 +278,8 @@ public class TreasureHunterService
             }
 
             steps.Clear();
-            List<uint> nearbyPrefix = FindAllLiveNearbyPreferNodes(validNodes);
-            if (pendingPreferStartNode is uint latch && validNodes.Contains(latch))
-            {
-                nearbyPrefix.Remove(latch);
-                nearbyPrefix.Insert(0, latch);
-            }
-
+            uint? divertTarget = pendingPreferStartNode is uint latch && validNodes.Contains(latch) ? latch : null;
             pendingPreferStartNode = null;
-            foreach (uint preferId in nearbyPrefix)
-            {
-                if (!validNodes.Contains(preferId))
-                {
-                    checkedNodeIds.Remove(preferId);
-                    validNodes.Add(preferId);
-                }
-            }
 
             RefreshAuthoredSegmentCache(pathPlanner);
 
@@ -307,13 +293,14 @@ public class TreasureHunterService
             string? currentSegment = repathNearPlayer
                 ? null
                 : TryGetCurrentSegment(validNodes, entryNodeId);
+            Func<uint, bool>? keep = null;
             if (currentSegment != null)
             {
-                nearbyPrefix = nearbyPrefix
-                    .Where(id => authoredNodeSegments.GetValueOrDefault(id) == currentSegment)
-                    .ToList();
-                nearbyPrefix = FilterNearbyPrefixToAuthoredFrontier(nearbyPrefix, validNodes, currentSegment);
+                uint? frontier = TryGetAuthoredFrontier(validNodes, currentSegment);
+                keep = id => authoredNodeSegments.GetValueOrDefault(id) == currentSegment && (frontier == null || id == frontier);
             }
+
+            List<uint> nearbyPrefix = LiveDivert.RouteStart(FindAllLiveNearbyPreferNodes(validNodes), divertTarget, keep);
 
             steps.AddRange(
                 pathPlanner
@@ -972,8 +959,7 @@ public class TreasureHunterService
 
         float nearbyDist = player.Position.Distance2D(present.Position);
 
-        if (IsWalkGoalLiveNearby(current.NodeId)
-            && nearbyDist + HuntDistances.NearbyLiveDivertClearAdvantage >= currentDist)
+        if (!LiveDivert.IsWorthIt(IsWalkGoalLiveNearby(current.NodeId), nearbyDist, currentDist))
         {
             return false;
         }
@@ -2132,23 +2118,6 @@ public class TreasureHunterService
         return best;
     }
 
-    private List<uint> FilterNearbyPrefixToAuthoredFrontier(
-        List<uint> nearbyPrefix,
-        IReadOnlyList<uint> validNodes,
-        string segmentId)
-    {
-        if (nearbyPrefix.Count == 0 || authoredNodeOrder.Count == 0)
-        {
-            return nearbyPrefix;
-        }
-
-        if (TryGetAuthoredFrontier(validNodes, segmentId) is not uint frontier)
-        {
-            return nearbyPrefix;
-        }
-
-        return nearbyPrefix.Where(id => id == frontier).ToList();
-    }
 
     private bool ShouldReturnAfterHunt()
     {

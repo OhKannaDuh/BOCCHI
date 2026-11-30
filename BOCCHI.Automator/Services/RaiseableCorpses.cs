@@ -14,7 +14,7 @@ internal static class RaiseableCorpses
 
     public static bool Any(IObjectTable objects) => FindNearest(objects) != null;
 
-    public static IPlayerCharacter? FindNearest(IObjectTable objects)
+    public static IPlayerCharacter? FindNearest(IObjectTable objects, IReadOnlySet<ulong>? skip = null)
     {
         if (objects.LocalPlayer is not { } self)
         {
@@ -30,7 +30,8 @@ internal static class RaiseableCorpses
                 || player.EntityId == self.EntityId
                 || !player.IsDead
                 || !player.IsTargetable
-                || player.StatusList.Has(PlayerStatuses.Raise))
+                || player.StatusList.Has(PlayerStatuses.Raise)
+                || skip?.Contains(player.GameObjectId) == true)
             {
                 continue;
             }

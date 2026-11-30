@@ -72,7 +72,6 @@ public class StackingHandler
 
         trip.Go(destination, 1f, MovementOptions.OnFoot);
         hasRunStack = true;
-
-        return hasRunStack || TimeInState < TimeSpan.FromSeconds(config.StackingTimeoutSeconds) ? null : FarmerPhase.Fighting;
+        return null;
     }
 }

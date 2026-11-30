@@ -220,6 +220,11 @@ public class MobFarmerService
             logger.Info("Mob Farmer: back up, heading to {Spot}", spots.Name ?? "the spot");
         }
 
+        if (combat.RetryPrepare())
+        {
+            logger.Info("Mob Farmer: combat plugin is loaded now — starting the rotation");
+        }
+
         // Outside the fight the rotation only runs to tag a mob, or it spends cooldowns before the pack is stacked.
         if (Phase == FarmerPhase.Fighting)
         {
