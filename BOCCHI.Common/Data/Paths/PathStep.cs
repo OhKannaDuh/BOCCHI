@@ -15,7 +15,10 @@ public interface IPathStep
 }
 
 public abstract record PathStepType;
-public sealed record Pathfind(Vector3 destination, float range) : PathStepType;
+public sealed record Pathfind(Vector3 destination, float range) : PathStepType
+{
+    public float? RetryRange { get; init; }
+}
 public sealed record Return : PathStepType;
 
 public enum PathStepKind

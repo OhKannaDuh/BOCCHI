@@ -4,6 +4,7 @@ using BOCCHI.Common.Data.CriticalEncounters;
 using BOCCHI.Common.Data.Goals;
 using BOCCHI.Automator.Data;
 using BOCCHI.Automator.Services;
+using BOCCHI.Automator.Services.Goals;
 using BOCCHI.Automator.Services.Paths;
 using BOCCHI.Automator.StateMachine.Handlers;
 using BOCCHI.Common.Config;
@@ -235,7 +236,7 @@ public class GameBehaviourTests
         Assert.Equal(0f, scorer.Score(LiveFate(2073)).Value);
     }
 
-    private static InCombatHandler CombatHandler(AutomatorMemory memory, Func<bool> inCombat, CriticalEncounterId? insideCe = null) =>
+    private static InCombatHandler CombatHandler(AutomatorMemory memory, Func<bool> inCombat, CriticalEncounterId? insideCe = null, CriticalEncounter? startableCe = null) =>
         new(
             StandIn.For<IObjectTable>(o => o.Answers("LocalPlayer", StandIn.For<IPlayerCharacter>())),
             StandIn.For<ICondition>(c => c.Answers("get_Item", args => args[0] is ConditionFlag.InCombat && inCombat())),
@@ -245,7 +246,18 @@ public class GameBehaviourTests
             memory,
             null!,
             new TreasureConfig(),
+            StandIn.For<IStartableCriticalEncounterFinder>(f => f.Answers("FindStartable", startableCe)),
             new QuietLog<InCombatHandler>());
+
+    [Fact]
+    public void LeavingAFateMidFightForACeIsNotHeldBackByTheFight()
+    {
+        AutomatorMemory memory = new();
+        CriticalEncounter ce = (CriticalEncounter)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(CriticalEncounter));
+
+        Assert.Equal(StatePriority.Never, CombatHandler(memory, () => true, startableCe: ce).GetScore());
+        Assert.Equal(StatePriority.High, CombatHandler(memory, () => true).GetScore());
+    }
 
     [Fact]
     public void AnAttackerOnTheWayToAFateIsOutrunBeforeItIsFought()

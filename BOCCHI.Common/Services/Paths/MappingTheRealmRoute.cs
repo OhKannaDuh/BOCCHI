@@ -31,6 +31,9 @@ public static class MappingTheRealmRoute
             ? (options ?? new MovementOptions()) with { UseAetherytes = false, UseAethernet = false, UseWarps = false }
             : options;
 
+    public static float AreaRadius(int attempt, float radius, float? retryRadius) =>
+        attempt > 1 && retryRadius is { } wide ? wide : radius;
+
     public static IChain Build(
         IChain chain,
         IMappingTheRealmIpc mtr,
@@ -41,9 +44,11 @@ public static class MappingTheRealmRoute
         Vector3 destination,
         float radius,
         MovementOptions? options = null,
-        uint? baseId = null)
+        uint? baseId = null,
+        float? retryRadius = null)
     {
         Task? route = null;
+        int attempt = 0;
         DateTime giveUpAt = DateTime.MaxValue;
         DateTime startBy = DateTime.MaxValue;
         DateTime busyBy = DateTime.MaxValue;
@@ -82,8 +87,9 @@ public static class MappingTheRealmRoute
                     // The area check includes height, so an authored point floating above the ground found no area.
                     Vector3 target = pathfinder.SnapToMesh(destination, FloorSnapExtents);
                     MovementOptions? request = ForDistance(options, ECommonsPlayer.Position.Distance2D(target));
-                    route = radius > 0f
-                        ? mtr.PathToArea(territory, target, radius, true, token, request)
+                    float area = AreaRadius(++attempt, radius, retryRadius);
+                    route = area > 0f
+                        ? mtr.PathToArea(territory, target, area, true, token, request)
                         : mtr.PathTo(territory, target, token, request);
                 }
                 giveUpAt = DateTime.UtcNow + RouteTimeout;

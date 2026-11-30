@@ -32,7 +32,7 @@ public class PathStepExecutor
     {
         IChain chain = step.PathStepData switch
         {
-            Pathfind(var destination, var range) => BuildPathfindChain(destination, range),
+            Pathfind travel => BuildPathfindChain(travel.destination, travel.range, travel.RetryRange),
 
             Return _ => ReturnToBaseCamp.Append(
                 chains.Create($"{PathStepSoftStop.Prefix}Return"),
@@ -48,7 +48,7 @@ public class PathStepExecutor
         return manager.Manage(chain);
     }
 
-    private IChain BuildPathfindChain(System.Numerics.Vector3 destination, float range) =>
+    private IChain BuildPathfindChain(System.Numerics.Vector3 destination, float range, float? retryRange) =>
         MappingTheRealmRoute.Build(
             chains.Create(FormattableString.Invariant($"{PathStepSoftStop.Prefix}Pathfind({destination.X:f0}, {destination.Y:f0}, {destination.Z:f0}; range {range:f1})")),
             mtr,
@@ -57,5 +57,6 @@ public class PathStepExecutor
             logger,
             zones.GetZone().TerritoryType,
             destination,
-            range);
+            range,
+            retryRadius: retryRange);
 }

@@ -1,5 +1,6 @@
 ﻿using BOCCHI.Automator.Data;
 using BOCCHI.Automator.Services;
+using BOCCHI.Automator.Services.Goals;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Goals;
 using BOCCHI.Common.Data.StateMemory;
@@ -24,6 +25,7 @@ public class InCombatHandler
     IAutomatorMemory memory,
     AutoRotationController autoRotation,
     TreasureConfig treasureConfig,
+    IStartableCriticalEncounterFinder startableCriticalEncounters,
     ILogger<InCombatHandler> logger
 ) : ScoreStateHandler<AutomatorState, StatePriority>(AutomatorState.InCombat)
 {
@@ -49,6 +51,12 @@ public class InCombatHandler
 
         // InFate / InCriticalEncounter only take over for the goal; yielding to any other event left nothing fighting.
         if (IsInGoalActivity())
+        {
+            return StatePriority.Never;
+        }
+
+        // Leave mid-FATE for CE drops the FATE goal; fighting on here outranked choosing the CE, so the FATE was never left.
+        if (!memory.TryRemember<GoalMemory>(out GoalMemory _) && startableCriticalEncounters.FindStartable() != null)
         {
             return StatePriority.Never;
         }

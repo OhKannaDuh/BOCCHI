@@ -78,6 +78,14 @@ public class DecisionTests
     }
 
     [Fact]
+    public void AFateWhoseCentreHasNoGroundIsRetriedWithAWiderLanding()
+    {
+        Assert.Equal(5f, MappingTheRealmRoute.AreaRadius(1, 5f, 15f));
+        Assert.Equal(15f, MappingTheRealmRoute.AreaRadius(2, 5f, 15f));
+        Assert.Equal(5f, MappingTheRealmRoute.AreaRadius(2, 5f, null));
+    }
+
+    [Fact]
     public void ARegionTourCanStartAtAnyRegionAndKeepsItsOrder()
     {
         Assert.Equal([2, 3, 0, 1], LiveDivert.StartingAt([0, 1, 2, 3], 2));

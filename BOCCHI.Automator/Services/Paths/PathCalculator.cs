@@ -274,6 +274,18 @@ public class PathCalculator
             }
         }
 
+        // MTR knows no ground near some FATE centres (A Delicate Balance), so every 5 y landing failed and the FATE was skipped.
+        if (goal.GoalType is FateGoal && potPrepositionStandOff == null
+            && resolvedSteps.FindLastIndex(step => step.PathStepData is Pathfind) is var last and >= 0
+            && resolvedSteps[last].PathStepData is Pathfind travel)
+        {
+            resolvedSteps[last] = new PathStep
+            {
+                PathStepData = travel with { RetryRange = NavigationConstants.FateRetryArrivalRadius },
+                Kind = PathStepKind.Pathfind,
+            };
+        }
+
         if (config.StopAfterReturn)
         {
             resolvedSteps = resolvedSteps
