@@ -1085,13 +1085,9 @@ export default {
     const cofferResult = await runStep("Observation processor", () => processPendingObservations(env, "coffers"));
     const carrotResult = await runStep("Carrot processor", () => processPendingObservations(env, "carrots"));
     const potChestResult = await runStep("Pot-chest processor", () => processPendingObservations(env, "pot-chests"));
-    const rejectedUnload = await runStep("Unload-altitude candidate reject", () => rejectUnloadAltitudeCandidates(env));
     if ((cofferResult?.newlyAccepted ?? 0) > 0
       || (carrotResult?.newlyAccepted ?? 0) > 0
-      || (potChestResult?.newlyAccepted ?? 0) > 0
-      || (rejectedUnload?.coffers ?? 0) > 0
-      || (rejectedUnload?.carrots ?? 0) > 0
-      || (rejectedUnload?.potChests ?? 0) > 0) {
+      || (potChestResult?.newlyAccepted ?? 0) > 0) {
       await runStep("Catalog cache clear", invalidateAcceptedCatalogCaches);
     }
 
@@ -1109,47 +1105,6 @@ async function runStep<T>(name: string, run: () => Promise<T>): Promise<T | null
     console.error(`${name} failed`, error);
     return null;
   }
-}
-
-/** Drop accepted pads whose centroid is unload / inside-floor junk (hamlet basement is ~−162). */
-async function rejectUnloadAltitudeCandidates(
-  env: Env,
-): Promise<{ coffers: number; carrots: number; potChests: number }> {
-  const coffers = await env.DB.prepare(`
-    UPDATE observation_candidates
-    SET status = 'rejected',
-      review_note = 'Unload / inside-floor altitude (centroid_y < -250).',
-      reviewed_at_utc = CURRENT_TIMESTAMP,
-      updated_at_utc = CURRENT_TIMESTAMP
-    WHERE status = 'accepted'
-      AND centroid_y < ?
-  `).bind(MIN_VALID_WORLD_Y).run();
-
-  const carrots = await env.DB.prepare(`
-    UPDATE carrot_candidates
-    SET status = 'rejected',
-      review_note = 'Unload / inside-floor altitude (centroid_y < -250).',
-      reviewed_at_utc = CURRENT_TIMESTAMP,
-      updated_at_utc = CURRENT_TIMESTAMP
-    WHERE status = 'accepted'
-      AND centroid_y < ?
-  `).bind(MIN_VALID_WORLD_Y).run();
-
-  const potChests = await env.DB.prepare(`
-    UPDATE pot_chest_candidates
-    SET status = 'rejected',
-      review_note = 'Unload / inside-floor altitude (centroid_y < -250).',
-      reviewed_at_utc = CURRENT_TIMESTAMP,
-      updated_at_utc = CURRENT_TIMESTAMP
-    WHERE status = 'accepted'
-      AND centroid_y < ?
-  `).bind(MIN_VALID_WORLD_Y).run();
-
-  return {
-    coffers: coffers.meta.changes ?? 0,
-    carrots: carrots.meta.changes ?? 0,
-    potChests: potChests.meta.changes ?? 0,
-  };
 }
 
 /** Paid D1: delete stale pot_cycles in large rounds until caught up. */

@@ -1,6 +1,7 @@
 import { isInsideZoneBox } from "./worldBounds.ts";
 
-const MAX_OBSERVATIONS_PER_RUN = 500;
+// Each report costs several D1 queries; 500 per run can pass Cloudflare's per-run query limit after a backlog.
+const MAX_OBSERVATIONS_PER_RUN = 150;
 const CLUSTER_RADIUS = 1.5;
 const CLUSTER_RADIUS_SQUARED = CLUSTER_RADIUS * CLUSTER_RADIUS;
 const REVIEW_REPORTER_THRESHOLD = 3;
