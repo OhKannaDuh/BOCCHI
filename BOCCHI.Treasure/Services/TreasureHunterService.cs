@@ -1738,6 +1738,7 @@ public class TreasureHunterService
 
             if (present == null)
             {
+                LogCofferWait(step.NodeId, $"no live coffer found at the pad yet ({dist2d:F1}y away)");
                 TryNavigateToward(
                     destination,
                     OpenTreasureCofferChain.PreferredOpenDistance,
@@ -1774,12 +1775,19 @@ public class TreasureHunterService
                 destination,
                 OpenTreasureCofferChain.PreferredOpenDistance,
                 OpenTreasureCofferChain.PathArrivalRange,
-                skipIfOffMesh: false))
+                skipIfOffMesh: false,
+                baseId: present.BaseId))
         {
             return false;
         }
 
         if (TryRecoverFromStuckWalk(step, StepDistance))
+        {
+            return false;
+        }
+
+        // Stopping vnav or opening now breaks the route MTR is still walking to the coffer.
+        if (travelLeg.IsRunning)
         {
             return false;
         }
@@ -1793,9 +1801,10 @@ public class TreasureHunterService
         float openSlack = padStuckWatch.NudgeIssued
             ? StuckOpenSlack
             : OpenTreasureCofferChain.OpenAttemptSlack;
-        if (dist2d > OpenTreasureCofferChain.PreferredOpenDistance + openSlack
+        if ((dist2d > OpenTreasureCofferChain.PreferredOpenDistance + openSlack && !travelLeg.Arrived)
             || !IsSameFloor(destination))
         {
+            LogCofferWait(step.NodeId, $"{dist2d:F1}y from the coffer (opens within {OpenTreasureCofferChain.PreferredOpenDistance + openSlack:F1}y), height gap {MathF.Abs(player.Position.Y - destination.Y):F1}y, vnav running {vnav.IsRunning()}");
             return false;
         }
 
@@ -1881,7 +1890,8 @@ public class TreasureHunterService
         Vector3 destination,
         float startPathBeyond,
         float arrivalRadius,
-        bool skipIfOffMesh = true)
+        bool skipIfOffMesh = true,
+        uint? baseId = null)
     {
         if (!ApplyNinjaHideGate())
         {
@@ -1902,7 +1912,7 @@ public class TreasureHunterService
         {
             travelLeg.Cancel();
         }
-        else if (travelLeg.TryTravel(player.Position, destination, zones.GetZone().TerritoryType, stayOnFoot))
+        else if (travelLeg.TryTravel(player.Position, destination, zones.GetZone().TerritoryType, stayOnFoot, baseId))
         {
             return true;
         }
@@ -2040,9 +2050,23 @@ public class TreasureHunterService
             return true;
         }
 
+        if (GetCurrentStep() is { } waiting)
+        {
+            LogCofferWait(waiting.NodeId, $"waiting for Ninja Hide (Hide recharging {ninjaHide.IsHideRecharging})");
+        }
+
         vnav.Stop();
         pathfinder.Stop();
         return false;
+    }
+
+    private void LogCofferWait(uint nodeId, string reason)
+    {
+        if (!vnav.IsRunning() && !vnav.IsPathfinding() && !travelLeg.IsRunning
+            && EzThrottler.Throttle("TreasureHunt::CofferWait", 3000))
+        {
+            log.Debug("Treasure hunt: holding at coffer {NodeId}: {Reason}", nodeId, reason);
+        }
     }
 
     private void UpdateNinjaHideRequired()

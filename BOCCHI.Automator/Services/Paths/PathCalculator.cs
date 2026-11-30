@@ -31,6 +31,9 @@ public class PathCalculator
     ILogger<PathCalculator> logger
 ) : IPathCalculator
 {
+    // Fixed for the session so replans keep the CE spot, but each player stands somewhere else.
+    private static readonly int SessionSeed = Random.Shared.Next();
+
     public Task<PathCalculationResult> CalculateToPosition(Vector3 destination, float arrivalRange) =>
         Task.FromResult(CalculateToPositionCore(destination, arrivalRange));
 
@@ -232,7 +235,7 @@ public class PathCalculator
                     NavigationConstants.CriticalEncounterPaddedRadius(ceCombatRadius, ceShape),
                     ceShape);
                 Vector3 approach = NavigationApproach.GetCriticalEncounterApproachPosition(
-                    waitAt, red, ceShape, ceStandRadius, stableSeed: ceId);
+                    waitAt, red, ceShape, ceStandRadius, stableSeed: HashCode.Combine(ceId, SessionSeed));
                 if (TryResolveCriticalEncounterPathfindTarget(
                         approach,
                         waitAt,

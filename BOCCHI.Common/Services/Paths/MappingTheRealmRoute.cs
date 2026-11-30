@@ -1,5 +1,6 @@
 using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
+using Ocelot.Extensions;
 using Ocelot.Chain.Middleware.Chain;
 using Ocelot.Chain.Middleware.Step;
 using Ocelot.Chain.Steps;
@@ -8,6 +9,7 @@ using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 using System.Numerics;
+using ECommonsPlayer = ECommons.GameHelpers.Player;
 
 namespace BOCCHI.Common.Services.Paths;
 
@@ -19,6 +21,16 @@ public static class MappingTheRealmRoute
 
     private static readonly TimeSpan StartWait = TimeSpan.FromSeconds(10);
 
+    private static readonly TimeSpan BusyWait = TimeSpan.FromSeconds(2);
+
+    private const float ShardFreeDistance = 250f;
+
+    // MTR plans every shard both ways (~7 s) before a short trip it then walks anyway.
+    public static MovementOptions? ForDistance(MovementOptions? options, float distance) =>
+        distance < ShardFreeDistance
+            ? (options ?? new MovementOptions()) with { UseAetherytes = false, UseAethernet = false, UseWarps = false }
+            : options;
+
     public static IChain Build(
         IChain chain,
         IMappingTheRealmIpc mtr,
@@ -28,11 +40,13 @@ public static class MappingTheRealmRoute
         uint territory,
         Vector3 destination,
         float radius,
-        MovementOptions? options = null)
+        MovementOptions? options = null,
+        uint? baseId = null)
     {
         Task? route = null;
         DateTime giveUpAt = DateTime.MaxValue;
         DateTime startBy = DateTime.MaxValue;
+        DateTime busyBy = DateTime.MaxValue;
         return chain
             .UseMiddleware<LogChainMiddleware>()
             .UseMiddleware(new RetryChainMiddleware(logger)
@@ -43,11 +57,14 @@ public static class MappingTheRealmRoute
             .UseStepMiddleware<RunOnMainThreadMiddleware>()
             .Then(_ =>
             {
+                // Our own previous route can still count as pathing; waiting it out stalls every new leg.
+                mtr.Stop();
                 startBy = DateTime.UtcNow + StartWait;
+                busyBy = DateTime.UtcNow + BusyWait;
                 return StepResult.Success();
             }, "Plan MappingTheRealm route")
             // MTR runs one route at a time on vnav's mesh; a route asked for while either is busy fails.
-            .Then(new WaitUntilStep(_ => new ValueTask<bool>((vnav.IsNavmeshReady() && !mtr.IsPathing()) || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for MappingTheRealm to be free"))
+            .Then(new WaitUntilStep(_ => new ValueTask<bool>((vnav.IsNavmeshReady() && (!mtr.IsPathing() || DateTime.UtcNow > busyBy)) || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for MappingTheRealm to be free"))
             .Then((_, token) =>
             {
                 if (!mtr.IsAvailable)
@@ -55,11 +72,20 @@ public static class MappingTheRealmRoute
                     return new ValueTask<StepResult>(StepResult.Failure("MappingTheRealm is not loaded"));
                 }
 
-                // The area check includes height, so an authored point floating above the ground found no area.
-                Vector3 target = pathfinder.SnapToMesh(destination, FloorSnapExtents);
-                route = radius > 0f
-                    ? mtr.PathToArea(territory, target, radius, true, token, options)
-                    : mtr.PathTo(territory, target, token, options);
+                if (baseId is { } objectId)
+                {
+                    route = mtr.PathToInteractable(territory, destination, objectId, radius, token,
+                        ForDistance(options, ECommonsPlayer.Position.Distance2D(destination)));
+                }
+                else
+                {
+                    // The area check includes height, so an authored point floating above the ground found no area.
+                    Vector3 target = pathfinder.SnapToMesh(destination, FloorSnapExtents);
+                    MovementOptions? request = ForDistance(options, ECommonsPlayer.Position.Distance2D(target));
+                    route = radius > 0f
+                        ? mtr.PathToArea(territory, target, radius, true, token, request)
+                        : mtr.PathTo(territory, target, token, request);
+                }
                 giveUpAt = DateTime.UtcNow + RouteTimeout;
                 return new ValueTask<StepResult>(StepResult.Success());
             }, "Start MappingTheRealm route")

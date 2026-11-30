@@ -4,6 +4,8 @@ using BOCCHI.Common.Data.Mobs;
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services.Logging;
+using BOCCHI.Common.Services.Paths;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Chain;
 using Ocelot.Chain.Middleware.Step;
 using Newtonsoft.Json;
@@ -15,6 +17,20 @@ namespace BOCCHI.Tests;
 
 public class DecisionTests
 {
+    [Fact]
+    public void ShortTripsSkipShardsAndKeepTheCallersOptions()
+    {
+        MovementOptions? shortTrip = MappingTheRealmRoute.ForDistance(MovementOptions.OnFoot, 120f);
+        Assert.Equal(false, shortTrip?.UseAethernet);
+        Assert.Equal(false, shortTrip?.UseAetherytes);
+        Assert.Equal(false, shortTrip?.UseWarps);
+        Assert.Equal(false, shortTrip?.UseMount);
+
+        Assert.Equal(false, MappingTheRealmRoute.ForDistance(null, 30f)?.UseAethernet);
+        Assert.Null(MappingTheRealmRoute.ForDistance(null, 400f));
+        Assert.Same(MovementOptions.OnFoot, MappingTheRealmRoute.ForDistance(MovementOptions.OnFoot, 400f));
+    }
+
     [Fact]
     public void OldSavedMobsAreSwappedForTheirNewIds()
     {

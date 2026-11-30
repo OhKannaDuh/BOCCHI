@@ -28,16 +28,22 @@ public sealed class HuntTravelLeg(
 
     private long lastAskedMs;
 
+    private uint? baseId;
+
     public bool IsRunning => leg is { IsCompleted: false };
 
-    public bool TryTravel(Vector3 from, Vector3 destination, uint territory, bool stayOnFoot)
+    public bool Arrived { get; private set; }
+
+    public bool TryTravel(Vector3 from, Vector3 destination, uint territory, bool stayOnFoot, uint? objectId = null)
     {
         lastAskedMs = Environment.TickCount64;
-        if (target is not { } current || current.Distance2D(destination) > 2f)
+        if (target is not { } current || current.Distance2D(destination) > 2f || baseId != objectId)
         {
             Cancel();
             target = destination;
+            baseId = objectId;
             gaveUp = false;
+            Arrived = false;
         }
 
         if (stayOnFoot != onFoot)
@@ -46,7 +52,7 @@ public sealed class HuntTravelLeg(
             onFoot = stayOnFoot;
         }
 
-        if (from.Distance2D(destination) <= HuntDistances.RouteHandoff)
+        if (objectId == null && from.Distance2D(destination) <= HuntDistances.RouteHandoff)
         {
             Cancel();
             return false;
@@ -60,11 +66,20 @@ public sealed class HuntTravelLeg(
                 gaveUp = true;
                 logger.Warning("MappingTheRealm could not reach {Pos:F0}, walking there instead", destination);
             }
+            else if (objectId != null)
+            {
+                Arrived = true;
+            }
         }
 
         if (gaveUp)
         {
             return false;
+        }
+
+        if (Arrived)
+        {
+            return true;
         }
 
         if (leg == null)
@@ -78,8 +93,9 @@ public sealed class HuntTravelLeg(
                 logger,
                 territory,
                 destination,
-                HuntDistances.RouteHandoff - 5f,
-                onFoot ? MovementOptions.OnFoot : null));
+                objectId != null ? ChainRecipes.OpenTreasureCofferChain.PreferredOpenDistance : HuntDistances.RouteHandoff - 5f,
+                onFoot ? MovementOptions.OnFoot : null,
+                objectId));
         }
 
         return true;

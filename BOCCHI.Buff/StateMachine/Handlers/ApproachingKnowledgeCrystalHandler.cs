@@ -50,10 +50,21 @@ public class ApproachingKnowledgeCrystalHandler
             return BuffState.NoCrystalsFound;
         }
 
-        bool manual = memory.TryRemember<ManualBuffRunMemory>(out ManualBuffRunMemory _);
-        bool inRange = zone.IsInBuffCastRange(player.Position);
+        BuffZone? buffZone = zone.GetBuffZone();
+        KnowledgeCrystalData closest = crystals[0];
+        bool atBuffZone = buffZone is { } bz && Vector3.DistanceSquared(closest.Position, bz.Center) <= 900f;
+        Vector3 destination = atBuffZone
+            ? buffZone!.Value.GetApproachPoint(player.Position)
+            : closest.Position.GetApproachPosition(player.Position, CrystalApproachRange);
 
-        if (inRange)
+        // The approach point sits inside the crystal's collision, so MTR needs some room to find ground; still well inside cast range.
+        float area = atBuffZone ? 1f : CrystalInteractionRange - CrystalApproachRange - 0.25f;
+
+        float distToDest = player.Position.Distance2D(destination);
+        bool manual = memory.TryRemember<ManualBuffRunMemory>(out ManualBuffRunMemory _);
+
+        // Stopping on the first step into cast range left you on its very edge; let the trip finish its spot.
+        if (zone.IsInBuffCastRange(player.Position) && (!trip.IsRunning || distToDest <= area + ArrivalSlack))
         {
             trip.Cancel();
             pathfinder.Stop();
@@ -78,19 +89,18 @@ public class ApproachingKnowledgeCrystalHandler
             return null;
         }
 
-        BuffZone? buffZone = zone.GetBuffZone();
-        KnowledgeCrystalData closest = crystals[0];
-        Vector3 destination = buffZone is { } bz
-            && Vector3.DistanceSquared(closest.Position, bz.Center) <= 900f
-                ? bz.GetApproachPoint(player.Position)
-                : closest.Position.GetApproachPosition(player.Position, CrystalApproachRange);
-
-        float distToDest = player.Position.Distance2D(destination);
-
-        // The approach point moves with you, so a running trip must not be replaced every tick.
-        if (distToDest > ArrivalRadius + ArrivalSlack && !trip.IsRunning)
+        if (trip.Failed)
         {
-            trip.Go(destination, ArrivalRadius);
+            if (pathfinder.GetState() == PathfindingState.Idle)
+            {
+                // Crystal pads sit on aetheryte mesh — floor snap jumps to the wrong side.
+                pathfinder.PathfindAndMoveTo(new(destination) { DistanceThreshold = ArrivalRadius, ShouldSnapToFloor = false });
+            }
+        }
+        // The approach point moves with you, so a running trip must not be replaced every tick.
+        else if (distToDest > ArrivalRadius + ArrivalSlack && !trip.IsRunning)
+        {
+            trip.Go(destination, area);
         }
 
         return null;
