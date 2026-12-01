@@ -272,6 +272,17 @@ public class GameBehaviourTests
     }
 
     [Fact]
+    public void TimeInsideAnotherFateDoesNotCountTowardsTheOutrunGrace()
+    {
+        OutrunTimer outrun = new();
+        DateTimeOffset start = DateTimeOffset.UtcNow;
+        Assert.False(outrun.Update(true, start));
+        Assert.False(outrun.Update(false, start + TimeSpan.FromSeconds(9)));
+        Assert.False(outrun.Update(true, start + CombatRules.OutrunGrace));
+        Assert.True(outrun.Update(true, start + CombatRules.OutrunGrace * 2));
+    }
+
+    [Fact]
     public void MobFarmerSkipsSpotsSavedInTheOtherZone()
     {
         FarmSpot south = new() { Name = "south", Priority = 5, Territory = 1252 };

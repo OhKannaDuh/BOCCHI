@@ -47,6 +47,7 @@ public class FarmingPotChestsHandler
     NinjaHideAssist ninjaHide,
     NinjaHideTravelGate hide,
     IAutomatorContext context,
+    IFateContext fateContext,
     PandoraAutoOpenHold pandoraAutoOpen,
     IVNavmeshIpc vnav,
     PotChestLocationSyncService potChests,
@@ -150,9 +151,12 @@ public class FarmingPotChestsHandler
         }
 
         bool inCombat = conditions[ConditionFlag.InCombat];
-        bool chased = outrun.Update(inCombat, DateTimeOffset.UtcNow);
+        // Another FATE's mobs keep coming; fighting them inside it got the pot NPC killed on the way to the coffer.
+        bool insideOtherFate = fateContext.GetFateId() is { } fate && fate != farm.FateId;
+        bool chased = outrun.Update(inCombat && !insideOtherFate, DateTimeOffset.UtcNow);
         // With combat set to None nothing would fight; standing still only gets you killed.
         bool fightAggro = inCombat
+                          && !insideOtherFate
                           && automatorConfig.CombatAutorotation.UsesCombatAutomation()
                           && (KnowledgeThreat.CanFightAggro(objects) || chased);
         if (activeChain is { IsCompleted: false })
