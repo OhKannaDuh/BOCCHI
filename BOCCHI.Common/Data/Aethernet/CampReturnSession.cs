@@ -6,10 +6,20 @@ using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Pathfinding;
 using System.Numerics;
+using ECommonsPlayer = ECommons.GameHelpers.Player;
 
 namespace BOCCHI.Common.Data.Aethernet;
 
-public sealed class CampReturnSession(string chainPrefix, MappingTheRealmTrip walk)
+public sealed class CampReturnSession(
+    string chainPrefix,
+    MappingTheRealmTrip walk,
+    IChainFactory chains,
+    IChainManager chainManager,
+    IZoneProvider zones,
+    ICondition conditions,
+    IGameGui gui,
+    IPathfinder pathfinder,
+    IVNavmeshIpc vnav)
 {
     public enum TickResult
     {
@@ -22,7 +32,7 @@ public sealed class CampReturnSession(string chainPrefix, MappingTheRealmTrip wa
 
     public bool HasChain => chain is not null;
 
-    public void Cancel(IChainManager chainManager, IPathfinder pathfinder, IVNavmeshIpc vnav)
+    public void Cancel()
     {
         walk.Cancel();
         if (chain is null)
@@ -43,19 +53,12 @@ public sealed class CampReturnSession(string chainPrefix, MappingTheRealmTrip wa
     }
 
     public TickResult Tick(
-        IZone zone,
-        Vector3 playerPosition,
         bool blockedFromReturn,
-        IZoneProvider zones,
-        ICondition conditions,
-        IGameGui gui,
-        IPathfinder pathfinder,
-        IVNavmeshIpc vnav,
-        IChainManager chainManager,
-        IChainFactory chains,
         bool waitForPathfindIdleOnArrive = false,
         Action? onCombatWalk = null)
     {
+        IZone zone = zones.GetZone();
+        Vector3 playerPosition = ECommonsPlayer.Position;
         if (zone.IsInBasecamp() && chain is null)
         {
             return waitForPathfindIdleOnArrive && vnav.IsPathfinding()

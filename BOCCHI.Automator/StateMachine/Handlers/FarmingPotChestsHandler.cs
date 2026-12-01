@@ -45,6 +45,7 @@ public class FarmingPotChestsHandler
     AutomatorConfig automatorConfig,
     TreasureConfig treasureConfig,
     NinjaHideAssist ninjaHide,
+    NinjaHideTravelGate hide,
     IAutomatorContext context,
     PandoraAutoOpenHold pandoraAutoOpen,
     IVNavmeshIpc vnav,
@@ -89,19 +90,9 @@ public class FarmingPotChestsHandler
 
     private readonly MappingTheRealmTrip trip = trips.Create("PotChestFarm::Walk");
 
-    private Vector3? retryTarget;
-
-    private int retryCount;
-
-    private float retryRadius;
-
     private bool defendingInCombat;
 
     private readonly OutrunTimer outrun = new();
-
-    private readonly NinjaHideRouteGate ninjaHideRouteGate = new();
-
-    private bool ninjaHideRequired;
 
     public override StatePriority GetScore()
     {
@@ -124,7 +115,7 @@ public class FarmingPotChestsHandler
         activeChain = null;
         outrun.Reset();
         pandoraAutoOpen.Hold();
-        ClearNinjaHideRequirement();
+        hide.Clear();
 
         bool hasFarm = memory.TryRemember<PotChestFarmMemory>(out PotChestFarmMemory farm);
         logger.Debug(
@@ -145,7 +136,7 @@ public class FarmingPotChestsHandler
         tickChests.Clear();
         tickReveals.Clear();
         defendingInCombat = false;
-        ClearNinjaHideRequirement();
+        hide.Clear();
         ninjaHide.RestorePreviousGearsetIfNeeded();
         hints.Disarm();
         pandoraAutoOpen.Release();
@@ -178,7 +169,7 @@ public class FarmingPotChestsHandler
                 if (farm.Phase == PotChestFarmPhase.OpeningReveal
                     || farm.Phase == PotChestFarmPhase.BlindSweep)
                 {
-                    MaintainNinjaHideDuringInteract();
+                    hide.MaintainDuringInteract(PotHideDistances());
                 }
 
                 bool interrupt = false;
@@ -348,7 +339,7 @@ public class FarmingPotChestsHandler
 
         if (!CloseEnoughToOpen(reveal.Position))
         {
-            if (!EnsurePathing(reveal.Position, allowRemount: false))
+            if (!EnsurePathing(reveal.Position, allowRemount: false, baseId: reveal.BaseId))
             {
                 logger.Warning(
                     "Pot treasure: no navmesh at revealed coffer {Pos:F0} — giving up on it",
@@ -492,7 +483,7 @@ public class FarmingPotChestsHandler
 
             farm.Phase = PotChestFarmPhase.OpeningReveal;
             farm.PhaseStartedUtc = DateTimeOffset.UtcNow;
-            if (!EnsurePathing(liveDivert.Position, allowRemount: false, skipIfOffMesh: false))
+            if (!EnsurePathing(liveDivert.Position, allowRemount: false, skipIfOffMesh: false, baseId: liveDivert.BaseId))
             {
                 TryOpenChest(liveDivert, farm);
             }
@@ -662,7 +653,7 @@ public class FarmingPotChestsHandler
             // 2D — reveal Y ≈ -500 made 3D distance ~500y and blocked open forever.
             if (!CloseEnoughToOpen(reveal.Position))
             {
-                if (!EnsurePathing(reveal.Position, allowRemount: false))
+                if (!EnsurePathing(reveal.Position, allowRemount: false, baseId: reveal.BaseId))
                 {
                     logger.Warning(
                         "Pot treasure: no navmesh at revealed coffer {Pos:F0} - resuming search",
@@ -835,7 +826,7 @@ public class FarmingPotChestsHandler
 
         if (!CloseEnoughToOpen(pathable))
         {
-            if (!EnsurePathing(pathTarget))
+            if (!EnsurePathing(pathTarget, baseId: liveChest.BaseId))
             {
                 SkipCurrentBlindChest(farm, pathTarget, "no navmesh at live blind chest");
             }
@@ -867,7 +858,8 @@ public class FarmingPotChestsHandler
         Vector3 destination,
         bool allowRemount = true,
         bool skipIfOffMesh = true,
-        float arriveRadius = OpenTreasureCofferChain.PreferredOpenDistance)
+        float arriveRadius = OpenTreasureCofferChain.PreferredOpenDistance,
+        uint? baseId = null)
     {
         if (!ApplyNinjaHideGate(destination))
         {
@@ -890,25 +882,15 @@ public class FarmingPotChestsHandler
             return true;
         }
 
-        // A coffer revealed on the spot just searched kept that walk's widened radius and stopped too far out to open.
-        if (retryTarget is { } retrying && (retrying.Distance2D(pathable) > 2f || retryRadius != arriveRadius))
-        {
-            retryTarget = null;
-            retryCount = 0;
-        }
-
         // Each pot has just this one spot, so a failed route is retried, not skipped; asking for the same ground again only fails again.
         if (trip.Failed)
         {
-            retryTarget = pathable;
-            retryRadius = arriveRadius;
-            retryCount++;
-            logger.Debug("Pot treasure: MappingTheRealm could not reach {Pos:F0} — retrying ({Count})", pathable, retryCount);
+            logger.Debug("Pot treasure: MappingTheRealm could not reach {Pos:F0} — retrying", pathable);
             trip.Cancel();
         }
 
         // Switching to on foot inside 15 y restarted the trip and got you off the mount at every pot spot.
-        if (trip.IsRunning && trip.Target.Distance2D(pathable) <= 1.5f && !ninjaHideRequired && !ninjaHide.IsStealthed)
+        if (trip.IsRunning && trip.Target.Distance2D(pathable) <= 1.5f && !hide.Required && !ninjaHide.IsStealthed)
         {
             return true;
         }
@@ -916,9 +898,10 @@ public class FarmingPotChestsHandler
         // Never mount for short hops or while Hide is needed: mounting cancels Hide.
         bool mayMount = allowRemount
                         && distance > 15f
-                        && !ninjaHideRequired
-                        && !(ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(StillThreatenedForRemount));
-        trip.Go(pathable, Math.Min(arriveRadius + (retryCount * 3f), 15f), mayMount ? null : MovementOptions.OnFoot);
+                        && !hide.Required
+                        && !(ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(hide.StillThreatened));
+        // MTR finds no ground beside some pot coffers, so area trips stopped ~6 y out; an object trip walks up to the coffer.
+        trip.Go(pathable, arriveRadius, mayMount ? null : MovementOptions.OnFoot, baseId, returnFirst: mayMount);
         return true;
     }
 
@@ -972,17 +955,6 @@ public class FarmingPotChestsHandler
         }
 
         return best;
-    }
-
-    private Vector3 PathableTreasurePosition(Vector3 position)
-    {
-        _ = TreasurePathing.TryResolvePathable(
-            position,
-            player.Position.Y,
-            vnav,
-            skipIfOffMesh: false,
-            out Vector3 pathable);
-        return pathable;
     }
 
     private bool TryAcquireReveal(PotChestFarmMemory farm, out IGameObject? reveal)
@@ -1056,88 +1028,26 @@ public class FarmingPotChestsHandler
         pathfinder.Stop();
     }
 
-    private bool StillThreatenedForRemount() =>
-        ninjaHideRouteGate.ShouldKeepStealthForThreats(
-            objects,
-            player.Position,
-            treasureConfig.KnowledgeHideOffset,
-            treasureConfig.KnowledgeThreatExitDistance);
-
     private bool ApplyNinjaHideGate(Vector3? approachingDestination = null)
     {
-        if (!treasureConfig.UseNinjaHideOnDangerousRoutes)
-        {
-            ClearNinjaHideRequirement();
-            return true;
-        }
-
-        UpdateNinjaHideRequired(approachingDestination);
-
-        if (!ninjaHideRequired)
-        {
-            ninjaHide.RestorePreviousGearsetWhenQuiet();
-            return true;
-        }
-
-        if (conditions[ConditionFlag.InCombat])
+        (float enter, float exit) = PotHideDistances();
+        if (hide.Apply(enter, exit, approachingDestination is { } dest && ShouldHideForDestination(dest)))
         {
             return true;
         }
 
-        if (ninjaHide.EnsureReady(treasureConfig.NinjaGearsetNumber))
-        {
-            if (treasureConfig.UseOccultSprintWhileHidden)
-            {
-                ninjaHide.TryOccultSprintWhileHidden();
-            }
-
-            return true;
-        }
-
-        // Standing still for the whole recast near the threat looked like a stall; keep walking and Hide when it is back.
-        if (ninjaHide.IsHideRecharging)
-        {
-            return true;
-        }
-
-        if (!ninjaHide.CanBecomeNinja(treasureConfig.NinjaGearsetNumber))
-        {
-            if (EzThrottler.Throttle("PotChestFarm::NinjaHideNoGearset", 10000))
-            {
-                logger.Warning(
-                    "Ninja Hide is on but the gearset is not a Ninja set and you are not on Ninja — skipping Hide for this threat");
-            }
-
-            ClearNinjaHideRequirement();
-            return true;
-        }
-
-        StopWalking();
-        vnav.Stop();
+        trip.Cancel();
         return false;
+    }
+
+    private (float Enter, float Exit) PotHideDistances()
+    {
+        float enter = PotHideThreatEnterDistance();
+        return (enter, Math.Max(treasureConfig.KnowledgeThreatExitDistance, enter));
     }
 
     private float PotHideThreatEnterDistance() =>
         Math.Max(treasureConfig.KnowledgeThreatEnterDistance, PotChestHideThreatEnterFloor);
-
-    private void UpdateNinjaHideRequired(Vector3? approachingDestination = null)
-    {
-        float enter = PotHideThreatEnterDistance();
-        float exit = Math.Max(treasureConfig.KnowledgeThreatExitDistance, enter);
-        ninjaHideRequired = ninjaHideRouteGate.UpdateRequired(
-            objects,
-            player.Position,
-            ninjaHideRequired,
-            ninjaHide.IsMounted,
-            treasureConfig.KnowledgeHideOffset,
-            enter,
-            exit);
-
-        if (!ninjaHideRequired && approachingDestination is { } dest)
-        {
-            ninjaHideRequired = ShouldHideForDestination(dest);
-        }
-    }
 
     private bool ShouldHideForDestination(Vector3 destination)
     {
@@ -1160,33 +1070,6 @@ public class FarmingPotChestsHandler
                      + KnowledgeThreat.MountedThreatEnterBonus
                      + PotChestHideApproachLead;
         return KnowledgeThreat.TryFindThreat(objects, destination, hideAt, lead, out _, out _);
-    }
-
-    private void ClearNinjaHideRequirement()
-    {
-        ninjaHideRequired = false;
-        ninjaHideRouteGate.Reset();
-    }
-
-    private void MaintainNinjaHideDuringInteract()
-    {
-        if (!treasureConfig.UseNinjaHideOnDangerousRoutes || !ninjaHideRequired)
-        {
-            return;
-        }
-
-        if (conditions[ConditionFlag.InCombat])
-        {
-            return;
-        }
-
-        UpdateNinjaHideRequired();
-        if (!ninjaHideRequired)
-        {
-            return;
-        }
-
-        _ = ninjaHide.EnsureReady(treasureConfig.NinjaGearsetNumber);
     }
 
     private bool TryNarrowByHint(PotChestFarmMemory farm, PotTreasureHintEvent evt)

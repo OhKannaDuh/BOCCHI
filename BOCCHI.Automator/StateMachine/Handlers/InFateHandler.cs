@@ -130,7 +130,6 @@ public class InFateHandler
             {
                 pathfinder.Stop();
                 engage.Cancel();
-        engage.Cancel();
             }
 
             return;

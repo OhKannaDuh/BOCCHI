@@ -360,6 +360,16 @@ public static class PotFallbackWindow
         return new(true, $"{activityName} allowed: next pot in {Format(timeUntilSpawn)}.");
     }
 
+    public static bool PotWorkDue(
+        IZone zone,
+        IEnumerable<Fate> liveFates,
+        PotCycleSnapshot cycle,
+        DateTimeOffset now,
+        int spawnLeadMinutes) =>
+        liveFates.Any(f => zone.IsPotFate(f.Id.Value))
+        || cycle.CurrentActivePotFateId != 0
+        || ShouldPreposition(cycle, now, spawnLeadMinutes, potFarmingEnabled: true);
+
     public static bool ShouldPreposition(
         PotCycleSnapshot cycle,
         DateTimeOffset now,

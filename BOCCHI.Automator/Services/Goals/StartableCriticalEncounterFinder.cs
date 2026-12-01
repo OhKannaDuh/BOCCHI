@@ -34,11 +34,7 @@ public class StartableCriticalEncounterFinder
 
         DateTimeOffset now = DateTimeOffset.UtcNow;
         PotCycleSnapshot cycle = potCycle.Snapshot;
-        bool potFarming = fatesConfig.IsPotFallbackGatingEnabled(
-            (uint)cycle.PredictedNextPotFateId,
-            automatorConfig.PreferPotFates,
-            automatorConfig.ShouldFarmPotChests,
-            automatorConfig.ShouldPrepositionToPots);
+        bool potFarming = fatesConfig.IsPotFallbackGatingEnabled(cycle, automatorConfig);
 
         RouteUnreachableGoalMemory? unreachable = IllegalModeActivityWork.TakeActiveUnreachable(memory);
         FateId? excludeFate = unreachable?.Goal.GoalType is FateGoal(var skipped) ? skipped : null;

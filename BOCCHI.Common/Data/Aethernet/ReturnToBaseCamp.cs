@@ -44,11 +44,6 @@ public static class ReturnToBaseCamp
                         return StepResult.Failure("Cannot Return while in combat.");
                     }
 
-                    if (DismountAssist.TryDismount(conditions))
-                    {
-                        return StepResult.Success();
-                    }
-
                     if (OccultReturn.CanCast())
                     {
                         OccultReturn.Cast();
@@ -70,11 +65,6 @@ public static class ReturnToBaseCamp
                     }
 
                     TryConfirmReturnDialog(gui, conditions);
-
-                    if (DismountAssist.TryDismount(conditions))
-                    {
-                        return ValueTask.FromResult(false);
-                    }
 
                     if (OccultReturn.CanCast())
                     {

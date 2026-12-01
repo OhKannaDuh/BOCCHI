@@ -67,9 +67,6 @@ public class AutomatorConfig : IAutoConfig
     public bool StayMountedWhileWaitingForCe { get; set; } = false;
 
     [Checkbox(Order = 9, Section = "travel")]
-    public bool PreferReturnOverShardWalk { get; set; } = false;
-
-    [Checkbox(Order = 9, Section = "travel")]
     public bool StopAfterReturn { get; set; } = false;
 
     [Checkbox(Order = 6, Section = "activities")]

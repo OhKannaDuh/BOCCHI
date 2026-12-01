@@ -242,11 +242,6 @@ public class ReturningHandler
             return;
         }
 
-        if (DismountAssist.TryDismount(conditions))
-        {
-            return;
-        }
-
         if (ECommonsPlayer.IsJumping)
         {
             return;

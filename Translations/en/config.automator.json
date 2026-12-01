@@ -130,10 +130,6 @@
       "label": "Stay mounted while waiting for CEs / Forked Tower",
       "tooltip": "Stay on your mount while waiting for a Critical Encounter or for Forked Tower to start."
     },
-    "prefer_return_over_shard_walk": {
-      "label": "Use Return instead of walking to a shard",
-      "tooltip": "For long trips, uses Return to camp when it is ready, so you don't walk past enemies to reach a shard."
-    },
     "stop_after_return": {
       "label": "Stop after Return",
       "tooltip": "Semi-automatic: BOCCHI only uses Return to get you closer to the next FATE or CE, then stops so you walk and fight yourself. If Return doesn't help, it stops right away. Start Illegal Mode again for the next one.\nLeave it unticked for full automation, including the fighting."

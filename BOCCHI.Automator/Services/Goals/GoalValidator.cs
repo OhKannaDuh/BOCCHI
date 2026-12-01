@@ -273,11 +273,7 @@ public class GoalValidator
         }
 
         PotCycleSnapshot cycle = potCycle.Snapshot;
-        bool potFarming = fatesConfig.IsPotFallbackGatingEnabled(
-            (uint)cycle.PredictedNextPotFateId,
-            automatorConfig.PreferPotFates,
-            automatorConfig.ShouldFarmPotChests,
-            automatorConfig.ShouldPrepositionToPots);
+        bool potFarming = fatesConfig.IsPotFallbackGatingEnabled(cycle, automatorConfig);
         TimeSpan cutoff = TimeSpan.FromMinutes(Math.Max(0, potsConfig.FateFallbackCutoffMinutes));
         PotFallbackStartDecision decision = PotFallbackWindow.Evaluate(
             cycle,
@@ -429,11 +425,7 @@ public class GoalValidator
             return false;
         }
 
-        if (!potsOnly && !fatesConfig.IsPotFallbackGatingEnabled(
-                (uint)cycle.PredictedNextPotFateId,
-                automatorConfig.PreferPotFates,
-                automatorConfig.ShouldFarmPotChests,
-                automatorConfig.ShouldPrepositionToPots))
+        if (!potsOnly && !fatesConfig.IsPotFallbackGatingEnabled(cycle, automatorConfig))
         {
             return false;
         }

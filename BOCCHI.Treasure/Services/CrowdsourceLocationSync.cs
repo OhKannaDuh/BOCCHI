@@ -1,6 +1,8 @@
+using BOCCHI.Common.Data.Zones;
 using System.Net.Http;
 using System.Numerics;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace BOCCHI.Treasure.Services;
 
@@ -35,6 +37,47 @@ public abstract class CrowdsourceLocationSync<TLocation>
     protected abstract void LogUploaded(PendingSubmit pending);
     protected abstract void LogCatalog(ushort territory, int count);
     protected abstract void LogWarning(string message, string value);
+
+    protected void UpdateSync(bool enabled, IZone zone)
+    {
+        ApplyCompletedWork();
+
+        if (!enabled)
+        {
+            if (accepted.Count > 0)
+            {
+                accepted = [];
+                catalogTerritory = 0;
+            }
+
+            return;
+        }
+
+        if (!zone.IsOccultCrescentZone())
+        {
+            return;
+        }
+
+        OnSyncTick(zone.TerritoryType);
+        StartNextUpload();
+        StartCatalogRefresh(zone.TerritoryType);
+    }
+
+    protected virtual void OnSyncTick(ushort territory)
+    {
+    }
+
+    protected sealed class PositionDto
+    {
+        [JsonPropertyName("x")]
+        public float X { get; set; }
+
+        [JsonPropertyName("y")]
+        public float Y { get; set; }
+
+        [JsonPropertyName("z")]
+        public float Z { get; set; }
+    }
 
     protected void ApplyCompletedWork()
     {

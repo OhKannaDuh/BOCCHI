@@ -55,21 +55,20 @@ public class TreasureHunterService
     IDataManager data,
     IDalamudPluginInterface plugin,
     IPluginLog log,
-    IGameGui gui,
     ITreasureTracker tracker,
     ISupportJobFactory supportJobs,
     IClientState client,
     IAutomationModeGuard modeGuard,
     IMp3SoundPlayer sounds,
     NinjaHideAssist ninjaHide,
+    NinjaHideTravelGate hide,
     IChatGui chat,
     UIConfig uiConfig,
     ITranslator<MainWindow> translator,
     IConfigSaver configSaver,
     PandoraAutoOpenHold pandoraAutoOpen,
     CofferLocationSyncService cofferLocations,
-    MappingTheRealmTrips trips,
-    ILogger<TreasureHunterService> logger
+    MappingTheRealmTrips trips
 ) : ITreasureHunter, IOnUpdate, IOnStop
 {
 
@@ -79,7 +78,7 @@ public class TreasureHunterService
 
     private readonly EmptyPadConfirm emptyPadConfirm = new();
 
-    private readonly CampReturnSession campReturn = new("TreasureHunt::Return", trips.Create("TreasureHunt::Return::Walk"));
+    private readonly CampReturnSession campReturn = trips.CreateCampReturn("TreasureHunt::Return");
 
     private readonly List<TreasureLayoutDatum> layoutTreasure = [];
 
@@ -118,10 +117,6 @@ public class TreasureHunterService
 
     private readonly Dictionary<uint, int> authoredNodeOrder = [];
 
-    private bool ninjaHideRequired;
-
-    private readonly NinjaHideRouteGate ninjaHideRouteGate = new();
-
     private uint? walkLiveBindNodeId;
 
     private Vector3? walkLiveBindPosition;
@@ -136,10 +131,7 @@ public class TreasureHunterService
 
     private int hopFailures;
 
-    private HuntTravelLeg? travelLegInstance;
-
-    private HuntTravelLeg travelLeg =>
-        travelLegInstance ??= new("TreasureHunt::Travel", chains, chainManager, mtr, pathfinder, vnav, logger);
+    private readonly MappingTheRealmTrip travelLeg = trips.Create("TreasureHunt::Travel");
 
     public void Update()
     {
@@ -225,7 +217,7 @@ public class TreasureHunterService
 
         if (activeChain is { IsCompleted: false })
         {
-            MaintainNinjaHideDuringInteract();
+            hide.MaintainDuringInteract();
             if (EzThrottler.Throttle("TreasureHunt::IdleOpenChain", 60000))
             {
                 log.Debug("Treasure hunt idle: open chain running step={Step}", DescribeCurrentStep());
@@ -562,7 +554,7 @@ public class TreasureHunterService
         sessionStartSightArmed = false;
         sightCastUtc = DateTime.MinValue;
         checkedAtLastSight = 0;
-        ClearNinjaHideRequirement();
+        hide.Clear();
         pendingPreferStartNode = null;
         pendingRepathNearPlayer = false;
         pendingEntryNodeId = null;
@@ -647,7 +639,7 @@ public class TreasureHunterService
 
         Paused = true;
         SoftStopMovement();
-        ClearNinjaHideRequirement();
+        hide.Clear();
         ninjaHide.EndStealthForInteract(keepNinjaWhileThreatened: false);
         stopwatch.Stop();
         log.Debug(
@@ -1399,21 +1391,22 @@ public class TreasureHunterService
             return false;
         }
 
-        if (travelLeg.Failed)
+        bool reached = travelLeg.Reached(player.Position, present.Position, OpenTreasureCofferChain.PreferredOpenDistance);
+        if (travelLeg.Failed && !reached)
         {
             SkipPad(step.NodeId, "MappingTheRealm could not reach the coffer", stuck: true);
             return false;
         }
 
-        if (!travelLeg.Arrived)
+        if (!reached)
         {
             return false;
         }
 
-        bool keepNinja = StillThreatenedForRemount();
+        bool keepNinja = hide.StillThreatened();
         if (!keepNinja)
         {
-            ClearNinjaHideRequirement();
+            hide.Clear();
         }
 
         ninjaHide.EndStealthForInteract(keepNinja);
@@ -1482,17 +1475,7 @@ public class TreasureHunterService
         }
 
         IZone zone = zones.GetZone();
-        CampReturnSession.TickResult result = campReturn.Tick(
-            zone,
-            player.Position,
-            blockedFromReturn: conditions[ConditionFlag.InCombat],
-            zones,
-            conditions,
-            gui,
-            pathfinder,
-            vnav,
-            chainManager,
-            chains,
+        CampReturnSession.TickResult result = campReturn.Tick(blockedFromReturn: conditions[ConditionFlag.InCombat],
             waitForPathfindIdleOnArrive: true,
             onCombatWalk: () =>
             {
@@ -1523,12 +1506,8 @@ public class TreasureHunterService
             return false;
         }
 
-        // Mounting breaks Hide, and nobody mounts in combat; a rider who is already mounted keeps riding to outrun the attacker.
-        bool stayOnFoot = (conditions[ConditionFlag.InCombat] && !conditions[ConditionFlag.Mounted])
-                          || ninjaHideRequired
-                          || (config.UseNinjaHideOnDangerousRoutes && StillThreatenedForRemount())
-                          || (ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(StillThreatenedForRemount));
-        travelLeg.TryTravel(destination, zones.GetZone().TerritoryType, stayOnFoot, baseId);
+        bool stayOnFoot = hide.StayOnFoot();
+        travelLeg.Go(destination, HuntDistances.ArrivalRadius(baseId), stayOnFoot ? MovementOptions.OnFoot : null, baseId);
 
         // A fight breaks the route; retry it instead of skipping the coffer.
         if (travelLeg.Failed && conditions[ConditionFlag.InCombat])
@@ -1545,64 +1524,6 @@ public class TreasureHunterService
 
     private bool ApplyNinjaHideGate()
     {
-        if (!config.UseNinjaHideOnDangerousRoutes)
-        {
-            ClearNinjaHideRequirement();
-            return true;
-        }
-
-        UpdateNinjaHideRequired();
-
-        if (!ninjaHideRequired)
-        {
-            ninjaHide.RestorePreviousGearsetWhenQuiet();
-            return true;
-        }
-
-        if (conditions[ConditionFlag.InCombat])
-        {
-            return true;
-        }
-
-        if (ninjaHide.EnsureReady(config.NinjaGearsetNumber))
-        {
-            if (config.UseOccultSprintWhileHidden)
-            {
-                ninjaHide.TryOccultSprintWhileHidden();
-            }
-
-            return true;
-        }
-
-        if (!ninjaHide.CanBecomeNinja(config.NinjaGearsetNumber))
-        {
-            log.Warning(
-                "Ninja Hide is on but the gearset is not a Ninja set and you are not on Ninja — skipping Hide for this threat");
-            ClearNinjaHideRequirement();
-            return true;
-        }
-
-        if (GetCurrentStep() is { } waiting)
-        {
-            LogCofferWait(waiting.NodeId, $"waiting for Ninja Hide (Hide recharging {ninjaHide.IsHideRecharging})");
-        }
-
-        vnav.Stop();
-        pathfinder.Stop();
-        return false;
-    }
-
-    private void LogCofferWait(uint nodeId, string reason)
-    {
-        if (!vnav.IsRunning() && !vnav.IsPathfinding() && !travelLeg.IsRunning
-            && EzThrottler.Throttle("TreasureHunt::CofferWait", 3000))
-        {
-            log.Debug("Treasure hunt: holding at coffer {NodeId}: {Reason}", nodeId, reason);
-        }
-    }
-
-    private void UpdateNinjaHideRequired()
-    {
         float enter = config.KnowledgeThreatEnterDistance;
         float exit = config.KnowledgeThreatExitDistance;
 
@@ -1613,42 +1534,30 @@ public class TreasureHunterService
             exit = Math.Max(exit, enter + 10f);
         }
 
-        ninjaHideRequired = ninjaHideRouteGate.UpdateRequired(
-            objects,
-            player.Position,
-            ninjaHideRequired,
-            ninjaHide.IsMounted,
-            config.KnowledgeHideOffset,
-            enter,
-            exit);
-    }
-
-    private bool StillThreatenedForRemount() =>
-        ninjaHideRouteGate.ShouldKeepStealthForThreats(
-            objects,
-            player.Position,
-            config.KnowledgeHideOffset,
-            config.KnowledgeThreatExitDistance);
-
-    private void MaintainNinjaHideDuringInteract()
-    {
-        if (!config.UseNinjaHideOnDangerousRoutes || !ninjaHideRequired)
+        if (hide.Apply(enter, exit))
         {
-            return;
+            return true;
         }
 
-        if (conditions[ConditionFlag.InCombat])
-        {
-            return;
-        }
-
-        _ = ninjaHide.EnsureReady(config.NinjaGearsetNumber);
+        LogWaitingForHide();
+        return false;
     }
 
-    private void ClearNinjaHideRequirement()
+    private void LogWaitingForHide()
     {
-        ninjaHideRequired = false;
-        ninjaHideRouteGate.Reset();
+        if (GetCurrentStep() is { } waiting)
+        {
+            LogCofferWait(waiting.NodeId, "waiting for Ninja Hide");
+        }
+    }
+
+    private void LogCofferWait(uint nodeId, string reason)
+    {
+        if (!vnav.IsRunning() && !vnav.IsPathfinding() && !travelLeg.IsRunning
+            && EzThrottler.Throttle("TreasureHunt::CofferWait", 3000))
+        {
+            log.Debug("Treasure hunt: holding at coffer {NodeId}: {Reason}", nodeId, reason);
+        }
     }
 
     private bool IsStillApproachingOutsideTrust(float dist2d) =>
@@ -2118,7 +2027,6 @@ public class TreasureHunterService
         return best;
     }
 
-
     private bool ShouldReturnAfterHunt()
     {
         if (!config.ReturnToBaseCampAfterHunt)
@@ -2228,7 +2136,7 @@ public class TreasureHunterService
         sessionStartSightArmed = false;
         sightCastUtc = DateTime.MinValue;
         checkedAtLastSight = 0;
-        ClearNinjaHideRequirement();
+        hide.Clear();
         pendingPreferStartNode = null;
         pendingRepathNearPlayer = false;
         pendingEntryNodeId = null;

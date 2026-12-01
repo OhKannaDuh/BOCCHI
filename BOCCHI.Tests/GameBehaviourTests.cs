@@ -52,7 +52,7 @@ public class GameBehaviourTests
             null!,
             StandIn.For<IFateRepository>(),
             OccultCrescent(z => z.Answers("IsPotFate", true).Answers("GetPotFateData", new List<ActivityData> { new(2073, System.Numerics.Vector3.Zero) })),
-            new MappingTheRealmTrips(null!, null!, null!, null!, null!, null!, null!),
+            new MappingTheRealmTrips(null!, null!, null!, null!, null!, null!, null!, null!, null!),
             null!);
         Assert.Equal(StatePriority.VeryHigh, waiting.GetScore());
         memory.TryAdd<WaitingForPotFateMemory>();

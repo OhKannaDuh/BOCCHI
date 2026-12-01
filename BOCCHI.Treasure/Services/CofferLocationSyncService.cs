@@ -96,30 +96,7 @@ public sealed class CofferLocationSyncService
         queuedKeys.Add(key);
     }
 
-    public void Update()
-    {
-        ApplyCompletedWork();
-
-        if (!config.EnableSharedMaps)
-        {
-            if (accepted.Count > 0)
-            {
-                accepted = [];
-                catalogTerritory = 0;
-            }
-
-            return;
-        }
-
-        IZone zone = zones.GetZone();
-        if (!zone.IsOccultCrescentZone())
-        {
-            return;
-        }
-
-        StartNextUpload();
-        StartCatalogRefresh(zone.TerritoryType, force: false);
-    }
+    public void Update() => UpdateSync(config.EnableSharedMaps, zones.GetZone());
 
     protected override string UploadUrl => ObservationsUrl;
     protected override string CatalogUrl => CandidatesUrl;
@@ -203,15 +180,4 @@ public sealed class CofferLocationSyncService
         public PositionDto? Position { get; set; }
     }
 
-    private sealed class PositionDto
-    {
-        [JsonPropertyName("x")]
-        public float X { get; set; }
-
-        [JsonPropertyName("y")]
-        public float Y { get; set; }
-
-        [JsonPropertyName("z")]
-        public float Z { get; set; }
-    }
 }

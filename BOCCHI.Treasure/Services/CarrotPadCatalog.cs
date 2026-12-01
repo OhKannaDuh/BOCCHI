@@ -25,7 +25,12 @@ public static class CarrotPadCatalog
             return baked.ToList();
         }
 
-        List<CarrotData> merged = CorrectBaked(baked, remote);
+        List<CarrotData> merged = CrowdsourcedPadCorrection.CorrectBaked(
+            baked,
+            remote.Select(r => r.Position).ToList(),
+            MergeRadiusSq,
+            b => b.Position,
+            (b, position) => b with { Position = position });
         HashSet<int> usedIds = merged.Select(b => b.Id).ToHashSet();
 
         foreach (AcceptedCarrotLocation location in remote)
@@ -48,68 +53,6 @@ public static class CarrotPadCatalog
         return merged;
     }
 
-    private static List<CarrotData> CorrectBaked(
-        IReadOnlyList<CarrotData> baked,
-        IReadOnlyList<AcceptedCarrotLocation> remote)
-    {
-        List<CarrotData> result = new(baked.Count);
-        for (int bi = 0; bi < baked.Count; bi++)
-        {
-            CarrotData bake = baked[bi];
-            int bestRemote = -1;
-            float bestSq = float.MaxValue;
-            for (int ri = 0; ri < remote.Count; ri++)
-            {
-                Vector3 remotePos = remote[ri].Position;
-                if (TreasurePathing.IsUnloadAltitude(remotePos))
-                {
-                    continue;
-                }
-
-                float distSq = Vector3.DistanceSquared(bake.Position, remotePos);
-                if (distSq >= bestSq)
-                {
-                    continue;
-                }
-
-                bestSq = distSq;
-                bestRemote = ri;
-            }
-
-            if (bestRemote < 0
-                || bestSq <= MergeRadiusSq
-                || bestSq > CrowdsourcedPadCorrection.MaxCorrectionSq)
-            {
-                result.Add(bake);
-                continue;
-            }
-
-            Vector3 chosen = remote[bestRemote].Position;
-            float nearestBakeSq = float.MaxValue;
-            int nearestBake = -1;
-            for (int bj = 0; bj < baked.Count; bj++)
-            {
-                float distSq = Vector3.DistanceSquared(baked[bj].Position, chosen);
-                if (distSq >= nearestBakeSq)
-                {
-                    continue;
-                }
-
-                nearestBakeSq = distSq;
-                nearestBake = bj;
-            }
-
-            if (nearestBake != bi)
-            {
-                result.Add(bake);
-                continue;
-            }
-
-            result.Add(bake with { Position = chosen });
-        }
-
-        return result;
-    }
 }
 
 public readonly record struct AcceptedCarrotLocation(int CandidateId, ushort TerritoryId, Vector3 Position);

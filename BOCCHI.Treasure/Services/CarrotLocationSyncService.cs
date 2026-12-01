@@ -72,32 +72,9 @@ public sealed class CarrotLocationSyncService
         return CarrotPadCatalog.Merge(baked, accepted);
     }
 
-    public void Update()
-    {
-        ApplyCompletedWork();
+    public void Update() => UpdateSync(config.EnableSharedMaps, zones.GetZone());
 
-        if (!config.EnableSharedMaps)
-        {
-            if (accepted.Count > 0)
-            {
-                accepted = [];
-                catalogTerritory = 0;
-            }
-
-            return;
-        }
-
-        IZone zone = zones.GetZone();
-        if (!zone.IsOccultCrescentZone())
-        {
-            return;
-        }
-
-        ushort territory = zone.TerritoryType;
-        EnqueueSightedCarrots(territory);
-        StartNextUpload();
-        StartCatalogRefresh(territory);
-    }
+    protected override void OnSyncTick(ushort territory) => EnqueueSightedCarrots(territory);
 
     private void EnqueueSightedCarrots(ushort territory)
     {
@@ -189,15 +166,4 @@ public sealed class CarrotLocationSyncService
         public PositionDto? Position { get; set; }
     }
 
-    private sealed class PositionDto
-    {
-        [JsonPropertyName("x")]
-        public float X { get; set; }
-
-        [JsonPropertyName("y")]
-        public float Y { get; set; }
-
-        [JsonPropertyName("z")]
-        public float Z { get; set; }
-    }
 }

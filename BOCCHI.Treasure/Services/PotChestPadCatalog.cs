@@ -9,8 +9,6 @@ public static class PotChestPadCatalog
 
     public const float MergeRadiusSq = MergeRadius * MergeRadius;
 
-    public const float MaxCorrectionSq = CrowdsourcedPadCorrection.MaxCorrectionSq;
-
     public static List<PotChestData> Merge(
         IReadOnlyList<PotChestData> baked,
         IReadOnlyList<AcceptedPotChestLocation> remote)
@@ -28,7 +26,12 @@ public static class PotChestPadCatalog
                 .ToList();
         }
 
-        List<PotChestData> merged = CorrectBaked(baked, remote);
+        List<PotChestData> merged = CrowdsourcedPadCorrection.CorrectBaked(
+            baked,
+            remote.Select(r => r.Position).ToList(),
+            MergeRadiusSq,
+            b => b.Position,
+            (b, position) => b with { Position = position });
         foreach (AcceptedPotChestLocation location in remote)
         {
             if (TreasurePathing.IsUnloadAltitude(location.Position)
@@ -43,66 +46,6 @@ public static class PotChestPadCatalog
         return merged;
     }
 
-    private static List<PotChestData> CorrectBaked(
-        IReadOnlyList<PotChestData> baked,
-        IReadOnlyList<AcceptedPotChestLocation> remote)
-    {
-        List<PotChestData> result = new(baked.Count);
-        for (int bi = 0; bi < baked.Count; bi++)
-        {
-            PotChestData bake = baked[bi];
-            int bestRemote = -1;
-            float bestSq = float.MaxValue;
-            for (int ri = 0; ri < remote.Count; ri++)
-            {
-                Vector3 remotePos = remote[ri].Position;
-                if (TreasurePathing.IsUnloadAltitude(remotePos))
-                {
-                    continue;
-                }
-
-                float distSq = Vector3.DistanceSquared(bake.Position, remotePos);
-                if (distSq >= bestSq)
-                {
-                    continue;
-                }
-
-                bestSq = distSq;
-                bestRemote = ri;
-            }
-
-            if (bestRemote < 0 || bestSq <= MergeRadiusSq || bestSq > MaxCorrectionSq)
-            {
-                result.Add(bake);
-                continue;
-            }
-
-            Vector3 chosen = remote[bestRemote].Position;
-            float nearestBakeSq = float.MaxValue;
-            int nearestBake = -1;
-            for (int bj = 0; bj < baked.Count; bj++)
-            {
-                float distSq = Vector3.DistanceSquared(baked[bj].Position, chosen);
-                if (distSq >= nearestBakeSq)
-                {
-                    continue;
-                }
-
-                nearestBakeSq = distSq;
-                nearestBake = bj;
-            }
-
-            if (nearestBake != bi)
-            {
-                result.Add(bake);
-                continue;
-            }
-
-            result.Add(bake with { Position = chosen });
-        }
-
-        return result;
-    }
 }
 
 public readonly record struct AcceptedPotChestLocation(

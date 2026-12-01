@@ -37,7 +37,7 @@ public class IdleHandler(
     ITreasureHunter hunter
 ) : ScoreStateHandler<AutomatorState, StatePriority>(AutomatorState.Idle)
 {
-    private readonly MappingTheRealmTrip trip = trips.Create("Idle::WaitSpot");
+    private readonly MappingTheRealmTrip trip = trips.Create("Idle::WaitSpot", widenTo: 0f);
 
     public override StatePriority GetScore() => StatePriority.Lowest;
 

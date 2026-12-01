@@ -7,8 +7,6 @@ namespace BOCCHI.Common.Data.Zones;
 
 public static class NavigationConstants
 {
-    public const float MaxDirectWalkDistance = 80f;
-
     public const float ReturnCost = 40f;
 
     public const float AethernetHopCost = 50f;

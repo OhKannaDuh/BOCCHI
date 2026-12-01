@@ -1,3 +1,4 @@
+using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Config.Fields;
 using Newtonsoft.Json;
 using Ocelot.Config;
@@ -30,6 +31,13 @@ public class FatesConfig : IAutoConfig
 
         return isPotFate && preferPotFates;
     }
+
+    public bool IsPotFallbackGatingEnabled(PotCycleSnapshot cycle, AutomatorConfig automator) =>
+        IsPotFallbackGatingEnabled(
+            (uint)cycle.PredictedNextPotFateId,
+            automator.PreferPotFates,
+            automator.ShouldFarmPotChests,
+            automator.ShouldPrepositionToPots);
 
     public bool IsPotFallbackGatingEnabled(
         uint predictedNextPotFateId,

@@ -29,10 +29,7 @@ public sealed class ShoppingService(
     ICriticalEncounterContext criticalEncounters,
     IAutomatorMemory memory,
     Func<IMobFarmer> farmerFactory,
-    IChainManager chainManager,
-    IChainFactory chains,
     ICondition conditions,
-    IGameGui gui,
     IPathfinder pathfinder,
     IVNavmeshIpc vnav,
     IPlayer player,
@@ -44,7 +41,7 @@ public sealed class ShoppingService(
 
     private static readonly TimeSpan InsufficientFundsCooldown = TimeSpan.FromMinutes(20);
 
-    private readonly CampReturnSession campReturn = new("Shopping::Return", trips.Create("Shopping::Return::Walk"));
+    private readonly CampReturnSession campReturn = trips.CreateCampReturn("Shopping::Return");
 
     private IMobFarmer Farmer => farmerFactory();
 
@@ -196,7 +193,7 @@ public sealed class ShoppingService(
 
         if (campReturn.HasChain || (forcedSession && priorityClaimed && operationId is null))
         {
-            TickReturn(zone);
+            TickReturn();
             return;
         }
 
@@ -244,10 +241,10 @@ public sealed class ShoppingService(
             return;
         }
 
-        TickReturn(zone);
+        TickReturn();
     }
 
-    private void TickReturn(IZone zone)
+    private void TickReturn()
     {
         if (ShouldDeferForActivity())
         {
@@ -257,17 +254,7 @@ public sealed class ShoppingService(
         }
 
         ClaimPriority();
-        CampReturnSession.TickResult result = campReturn.Tick(
-            zone,
-            player.Position,
-            blockedFromReturn: conditions[ConditionFlag.InCombat] || conditions[ConditionFlag.Unconscious],
-            zones,
-            conditions,
-            gui,
-            pathfinder,
-            vnav,
-            chainManager,
-            chains);
+        CampReturnSession.TickResult result = campReturn.Tick(blockedFromReturn: conditions[ConditionFlag.InCombat] || conditions[ConditionFlag.Unconscious]);
 
         switch (result)
         {
@@ -438,7 +425,7 @@ public sealed class ShoppingService(
         operationId = null;
         priorityClaimed = false;
         forcedSession = false;
-        campReturn.Cancel(chainManager, pathfinder, vnav);
+        campReturn.Cancel();
         pathfinder.Stop();
         vnav.Stop();
 

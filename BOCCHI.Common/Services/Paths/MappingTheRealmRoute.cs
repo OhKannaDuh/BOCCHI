@@ -1,3 +1,4 @@
+using BOCCHI.Common.Data.Zones;
 using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
 using Ocelot.Extensions;
@@ -31,8 +32,19 @@ public static class MappingTheRealmRoute
             ? (options ?? new MovementOptions()) with { UseAetherytes = false, UseAethernet = false, UseWarps = false }
             : options;
 
-    public static float AreaRadius(int attempt, float radius, float? retryRadius) =>
-        attempt > 1 && retryRadius is { } wide ? wide : radius;
+    private const float WidenStep = 3f;
+
+    // From camp MTR warps through the camp aetheryte, so Return pays off on any trip long enough for MTR to use shards.
+    public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp) =>
+        camp is { } at
+        && from.Distance2D(goal) >= ShardFreeDistance
+        && from.Distance2D(at) > NavigationConstants.CampRadius;
+
+    public static float AreaRadius(int attempt, float radius, float? widenTo) =>
+        widenTo is { } cap && cap > radius ? MathF.Min(radius + (WidenStep * (attempt - 1)), cap) : radius;
+
+    public static int Attempts(float radius, float? widenTo) =>
+        widenTo is { } cap && cap > radius ? 1 + (int)MathF.Ceiling((cap - radius) / WidenStep) : 2;
 
     public static IChain Build(
         IChain chain,
@@ -45,7 +57,7 @@ public static class MappingTheRealmRoute
         float radius,
         MovementOptions? options = null,
         uint? baseId = null,
-        float? retryRadius = null)
+        float? widenTo = null)
     {
         Task? route = null;
         int attempt = 0;
@@ -57,7 +69,7 @@ public static class MappingTheRealmRoute
             .UseMiddleware(new RetryChainMiddleware(logger)
             {
                 DelayMs = 500,
-                MaxAttempts = 2,
+                MaxAttempts = baseId != null ? 2 : Attempts(radius, widenTo),
             })
             .UseStepMiddleware<RunOnMainThreadMiddleware>()
             .Then(_ =>
@@ -87,7 +99,7 @@ public static class MappingTheRealmRoute
                     // The area check includes height, so an authored point floating above the ground found no area.
                     Vector3 target = pathfinder.SnapToMesh(destination, FloorSnapExtents);
                     MovementOptions? request = ForDistance(options, ECommonsPlayer.Position.Distance2D(target));
-                    float area = AreaRadius(++attempt, radius, retryRadius);
+                    float area = AreaRadius(++attempt, radius, widenTo);
                     route = area > 0f
                         ? mtr.PathToArea(territory, target, area, true, token, request)
                         : mtr.PathTo(territory, target, token, request);

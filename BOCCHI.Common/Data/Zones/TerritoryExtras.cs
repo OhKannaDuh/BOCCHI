@@ -12,20 +12,6 @@ public readonly record struct BuffZone(Vector3 Center, float RadiusMin, float Ra
         float dz = position.Z - Center.Z;
         return MathF.Sqrt((dx * dx) + (dz * dz));
     }
-
-    public Vector3 GetApproachPoint(Vector3 from)
-    {
-        float dx = from.X - Center.X;
-        float dz = from.Z - Center.Z;
-        float len = MathF.Sqrt((dx * dx) + (dz * dz));
-        if (len < 0.001f)
-        {
-            return new Vector3(Center.X + RadiusMin, Center.Y, Center.Z);
-        }
-
-        float scale = RadiusMin / len;
-        return new Vector3(Center.X + (dx * scale), Center.Y, Center.Z + (dz * scale));
-    }
 }
 
 public sealed class TreasureRoutePolicy

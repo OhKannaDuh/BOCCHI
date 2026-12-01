@@ -107,30 +107,7 @@ public sealed class PotChestLocationSyncService
         queuedKeys.Add(key);
     }
 
-    public void Update()
-    {
-        ApplyCompletedWork();
-
-        if (!config.EnableSharedMaps)
-        {
-            if (accepted.Count > 0)
-            {
-                accepted = [];
-                catalogTerritory = 0;
-            }
-
-            return;
-        }
-
-        IZone zone = zones.GetZone();
-        if (!zone.IsOccultCrescentZone())
-        {
-            return;
-        }
-
-        StartNextUpload();
-        StartCatalogRefresh(zone.TerritoryType, force: false);
-    }
+    public void Update() => UpdateSync(config.EnableSharedMaps, zones.GetZone());
 
     private IReadOnlyList<PotChestData> MergePool(
         IZone zone,
@@ -251,15 +228,4 @@ public sealed class PotChestLocationSyncService
         public PositionDto? Position { get; set; }
     }
 
-    private sealed class PositionDto
-    {
-        [JsonPropertyName("x")]
-        public float X { get; set; }
-
-        [JsonPropertyName("y")]
-        public float Y { get; set; }
-
-        [JsonPropertyName("z")]
-        public float Z { get; set; }
-    }
 }

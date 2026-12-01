@@ -40,33 +40,73 @@ public class DecisionTests
         Assert.Equal([7u], LiveDivert.RouteStart([5u, 7u], null, id => id == 7u));
     }
 
-    [Fact]
-    public void ACofferDroppingInAndOutOfViewKeepsTheSameTrip()
+    private static MappingTheRealmTrip Trip(IChainManager manager)
     {
         IChain chain = StandIn.For<IChain>(c => c
             .Answers("UseMiddleware", _ => c)
             .Answers("UseStepMiddleware", _ => c)
             .Answers("Then", _ => c));
-        IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ => new TaskCompletionSource<ChainResult>().Task));
-        HuntTravelLeg leg = new(
+        IZone zone = StandIn.For<IZone>(z => z.Answers("get_TerritoryType", (ushort)1252));
+        return new(
             "Test",
+            MappingTheRealmTrips.WidenTo,
             StandIn.For<IChainFactory>(f => f.Answers("Create", _ => chain)),
             manager,
             StandIn.For<IMappingTheRealmIpc>(),
             StandIn.For<IPathfinder>(),
             StandIn.For<Ocelot.Ipc.VNavmesh.IVNavmeshIpc>(),
-            new QuietLog<HuntTravelLeg>());
+            StandIn.For<IZoneProvider>(z => z.Answers("GetZone", zone)),
+            StandIn.For<Dalamud.Plugin.Services.ICondition>(),
+            StandIn.For<Dalamud.Plugin.Services.IGameGui>(),
+            new QuietLog<MappingTheRealmTrips>());
+    }
+
+    [Fact]
+    public void ACofferDroppingInAndOutOfViewKeepsTheSameTrip()
+    {
+        IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ => new TaskCompletionSource<ChainResult>().Task));
+        MappingTheRealmTrip leg = Trip(manager);
         Vector3 coffer = new(100f, 0f, 100f);
         int Trips() => ((StandIn)(object)manager).Calls.Count(c => c == "Manage");
 
-        leg.TryTravel(coffer, 1252, false, 2014741);
-        leg.TryTravel(coffer, 1252, false);
-        leg.TryTravel(coffer, 1252, false, 2014741);
+        leg.Go(coffer, 2f, baseId: 2014741);
+        leg.Go(coffer, 25f);
+        leg.Go(coffer, 2f, baseId: 2014741);
         Assert.Equal(1, Trips());
         Assert.True(leg.HeadsForObject);
 
-        leg.TryTravel(coffer + new Vector3(10f, 0f, 0f), 1252, false);
+        leg.Go(coffer + new Vector3(10f, 0f, 0f), 25f);
         Assert.Equal(2, Trips());
+    }
+
+    [Fact]
+    public void AFailedObjectTripEndingBesideItCountsAndIsRetriedAsAnAreaTrip()
+    {
+        IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ => Task.FromResult(ChainResult.Failure("untargetable"))));
+        MappingTheRealmTrip leg = Trip(manager);
+        Vector3 carrot = new(100f, 50f, 100f);
+
+        leg.Go(carrot, 2f, baseId: 2010139);
+        Assert.True(leg.Reached(carrot + new Vector3(0.1f, 0f, 0f), carrot, 2f));
+        Assert.False(leg.Reached(carrot + new Vector3(6f, 0f, 0f), carrot, 2f));
+        Assert.False(leg.Reached(carrot + new Vector3(0f, 20f, 0f), carrot, 2f));
+
+        leg.Cancel();
+        leg.Go(carrot, 2f, baseId: 2010139);
+        Assert.False(leg.HeadsForObject);
+    }
+
+    [Fact]
+    public void ASharedSpotOnlyMovesTheBuiltInSpotItIsClosestTo()
+    {
+        List<Vector3> Correct(List<Vector3> baked, List<Vector3> remote) =>
+            BOCCHI.Treasure.Services.CrowdsourcedPadCorrection.CorrectBaked(baked, remote, 9f, p => p, (_, p) => p);
+        Vector3 origin = new(0f, 100f, 0f);
+
+        Assert.Equal([origin with { X = 10f }], Correct([origin], [origin with { X = 10f }]));
+        Assert.Equal([origin], Correct([origin], [origin with { X = 2f }]));
+        Assert.Equal([origin], Correct([origin], [origin with { X = 60f }]));
+        Assert.Equal([origin, origin with { X = 12f }], Correct([origin, origin with { X = 12f }], [origin with { X = 10f }]));
     }
 
     [Fact]
@@ -81,8 +121,12 @@ public class DecisionTests
     public void AFateWhoseCentreHasNoGroundIsRetriedWithAWiderLanding()
     {
         Assert.Equal(5f, MappingTheRealmRoute.AreaRadius(1, 5f, 15f));
-        Assert.Equal(15f, MappingTheRealmRoute.AreaRadius(2, 5f, 15f));
+        Assert.Equal(8f, MappingTheRealmRoute.AreaRadius(2, 5f, 15f));
+        Assert.Equal(15f, MappingTheRealmRoute.AreaRadius(5, 5f, 15f));
+        Assert.Equal(5, MappingTheRealmRoute.Attempts(5f, 15f));
         Assert.Equal(5f, MappingTheRealmRoute.AreaRadius(2, 5f, null));
+        Assert.Equal(25f, MappingTheRealmRoute.AreaRadius(3, 25f, 15f));
+        Assert.Equal(2, MappingTheRealmRoute.Attempts(25f, 15f));
     }
 
     [Fact]
@@ -262,12 +306,12 @@ public class DecisionTests
     public void ReportListsOnlyChangedSettings()
     {
         BOCCHI.Config.Configuration configuration = new();
-        configuration.AutomatorConfig.PreferReturnOverShardWalk = true;
+        configuration.AutomatorConfig.StayMountedWhileWaitingForCe = true;
         configuration.PotsConfig.PotSpawnLeadMinutes = 7;
 
         List<string> changed = BOCCHI.Services.Logging.ReportText.ChangedSettings(configuration);
 
-        Assert.Contains("Automator.PreferReturnOverShardWalk=on", changed);
+        Assert.Contains("Automator.StayMountedWhileWaitingForCe=on", changed);
         Assert.Contains("Pots.PotSpawnLeadMinutes=7", changed);
         Assert.Equal(2, changed.Count);
     }

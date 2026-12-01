@@ -43,18 +43,16 @@ public sealed class CarrotHunterService
     IPathfinder pathfinder,
     IZoneProvider zones,
     IAutomationModeGuard modeGuard,
-    IChainFactory chains,
     IChainManager chainManager,
     IMappingTheRealmIpc mtr,
-    IGameGui gui,
     IChatGui chat,
     IPluginLog log,
     ITranslator<MainWindow> translator,
     PandoraAutoOpenHold pandoraAutoOpen,
     NinjaHideAssist ninjaHide,
+    NinjaHideTravelGate hide,
     CarrotLocationSyncService carrotLocations,
-    MappingTheRealmTrips trips,
-    ILogger<CarrotHunterService> logger
+    MappingTheRealmTrips trips
 ) : ICarrotHunter, IOnUpdate, IOnStop
 {
     private const uint FortuneCarrotItemId = 48096;
@@ -76,7 +74,7 @@ public sealed class CarrotHunterService
 
     private readonly EmptyPadConfirm emptyPadConfirm = new();
 
-    private readonly CampReturnSession campReturn = new("CarrotHunt::Return", trips.Create("CarrotHunt::Return::Walk"));
+    private readonly CampReturnSession campReturn = trips.CreateCampReturn("CarrotHunt::Return");
 
     private const string FinishedRouteMessage = "Carrot Hunt finished.";
 
@@ -103,10 +101,6 @@ public sealed class CarrotHunterService
 
     private Vector3 currentTargetPosition;
 
-    private bool ninjaHideRequired;
-
-    private readonly NinjaHideRouteGate ninjaHideRouteGate = new();
-
     private DateTime waitingForBunnySince = DateTime.MinValue;
 
     private bool itemUseIssued;
@@ -117,10 +111,7 @@ public sealed class CarrotHunterService
 
     private int fortuneCarrotUseAttempts;
 
-    private HuntTravelLeg? travelLegInstance;
-
-    private HuntTravelLeg travelLeg =>
-        travelLegInstance ??= new("CarrotHunt::Travel", chains, chainManager, mtr, pathfinder, vnav, logger);
+    private readonly MappingTheRealmTrip travelLeg = trips.Create("CarrotHunt::Travel");
 
     private bool returnThenStop;
 
@@ -386,18 +377,7 @@ public sealed class CarrotHunterService
             return;
         }
 
-        IZone zone = zones.GetZone();
-        CampReturnSession.TickResult result = campReturn.Tick(
-            zone,
-            player.Position,
-            blockedFromReturn: conditions[ConditionFlag.InCombat],
-            zones,
-            conditions,
-            gui,
-            pathfinder,
-            vnav,
-            chainManager,
-            chains);
+        CampReturnSession.TickResult result = campReturn.Tick(blockedFromReturn: conditions[ConditionFlag.InCombat]);
 
         switch (result)
         {
@@ -478,7 +458,10 @@ public sealed class CarrotHunterService
             return;
         }
 
-        if (travelLeg.Failed)
+        bool reached = live
+            ? travelLeg.Reached(player.Position, currentTargetPosition, HuntDistances.UseRadius)
+            : travelLeg.Arrived;
+        if (travelLeg.Failed && !reached)
         {
             log.Information("Carrot hunt: MappingTheRealm could not reach {Pos:F0} — skipping", currentTargetPosition);
             if (currentLiveCarrotId is { } unreachable)
@@ -490,7 +473,7 @@ public sealed class CarrotHunterService
             return;
         }
 
-        if (!travelLeg.Arrived)
+        if (!reached)
         {
             return;
         }
@@ -507,10 +490,10 @@ public sealed class CarrotHunterService
             return;
         }
 
-        bool keepNinja = StillThreatenedForRemount();
+        bool keepNinja = hide.StillThreatened();
         if (!keepNinja)
         {
-            ClearNinjaHideRequirement();
+            hide.Clear();
         }
 
         ninjaHide.EndStealthForInteract(keepNinja);
@@ -519,7 +502,7 @@ public sealed class CarrotHunterService
 
     private void TickUsingItem()
     {
-        MaintainNinjaHideDuringInteract();
+        hide.MaintainDuringInteract();
 
         if (!TryGetCurrentLiveCarrot(out Carrot carrot))
         {
@@ -668,7 +651,7 @@ public sealed class CarrotHunterService
 
     private void TickOpeningBunny()
     {
-        MaintainNinjaHideDuringInteract();
+        hide.MaintainDuringInteract();
 
         IGameObject? bunny = FindBunnyNear(currentTargetPosition);
         if (bunny == null)
@@ -684,14 +667,15 @@ public sealed class CarrotHunterService
                 return;
             }
 
-            if (travelLeg.Failed)
+            bool reachedBunny = travelLeg.Reached(player.Position, bunny.Position, HuntDistances.BunnyInteractRadius);
+            if (travelLeg.Failed && !reachedBunny)
             {
                 log.Information("Carrot hunt: MappingTheRealm could not reach the bunny chest at {Pos:F0} — skipping", bunny.Position);
                 SkipCurrentAuthored();
                 return;
             }
 
-            if (!travelLeg.Arrived)
+            if (!reachedBunny)
             {
                 return;
             }
@@ -702,10 +686,10 @@ public sealed class CarrotHunterService
             return;
         }
 
-        bool keepNinja = StillThreatenedForRemount();
+        bool keepNinja = hide.StillThreatened();
         if (!keepNinja)
         {
-            ClearNinjaHideRequirement();
+            hide.Clear();
         }
 
         ninjaHide.EndStealthForInteract(keepNinja);
@@ -1519,11 +1503,8 @@ public sealed class CarrotHunterService
             return false;
         }
 
-        // Mounting breaks Hide, and nobody mounts in combat; a rider who is already mounted keeps riding to outrun the attacker.
-        bool stayOnFoot = (conditions[ConditionFlag.InCombat] && !conditions[ConditionFlag.Mounted])
-                          || ninjaHideRequired
-                          || (ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(StillThreatenedForRemount));
-        travelLeg.TryTravel(destination, zones.GetZone().TerritoryType, stayOnFoot, baseId);
+        bool stayOnFoot = hide.StayOnFoot();
+        travelLeg.Go(destination, HuntDistances.ArrivalRadius(baseId), stayOnFoot ? MovementOptions.OnFoot : null, baseId, returnFirst: !stayOnFoot);
 
         // A fight breaks the route; retry it instead of skipping the spot.
         if (travelLeg.Failed && conditions[ConditionFlag.InCombat])
@@ -1535,94 +1516,8 @@ public sealed class CarrotHunterService
         return true;
     }
 
-    private bool ApplyNinjaHideGate()
-    {
-        if (!treasureConfig.UseNinjaHideOnDangerousRoutes)
-        {
-            ClearNinjaHideRequirement();
-            return true;
-        }
-
-        UpdateNinjaHideRequired();
-
-        if (!ninjaHideRequired)
-        {
-            ninjaHide.RestorePreviousGearsetWhenQuiet();
-            return true;
-        }
-
-        if (conditions[ConditionFlag.InCombat])
-        {
-            return true;
-        }
-
-        if (ninjaHide.EnsureReady(treasureConfig.NinjaGearsetNumber))
-        {
-            if (treasureConfig.UseOccultSprintWhileHidden)
-            {
-                ninjaHide.TryOccultSprintWhileHidden();
-            }
-
-            return true;
-        }
-
-        if (ninjaHide.IsHideRecharging)
-        {
-            return true;
-        }
-
-        if (!ninjaHide.CanBecomeNinja(treasureConfig.NinjaGearsetNumber))
-        {
-            log.Warning(
-                "Ninja Hide is on but the gearset is not a Ninja set and you are not on Ninja — skipping Hide for this threat");
-            ClearNinjaHideRequirement();
-            return true;
-        }
-
-        vnav.Stop();
-        pathfinder.Stop();
-        return false;
-    }
-
-    private void UpdateNinjaHideRequired()
-    {
-        ninjaHideRequired = ninjaHideRouteGate.UpdateRequired(
-            objects,
-            player.Position,
-            ninjaHideRequired,
-            ninjaHide.IsMounted,
-            treasureConfig.KnowledgeHideOffset,
-            treasureConfig.KnowledgeThreatEnterDistance,
-            treasureConfig.KnowledgeThreatExitDistance);
-    }
-
-    private bool StillThreatenedForRemount() =>
-        ninjaHideRouteGate.ShouldKeepStealthForThreats(
-            objects,
-            player.Position,
-            treasureConfig.KnowledgeHideOffset,
-            treasureConfig.KnowledgeThreatExitDistance);
-
-    private void ClearNinjaHideRequirement()
-    {
-        ninjaHideRequired = false;
-        ninjaHideRouteGate.Reset();
-    }
-
-    private void MaintainNinjaHideDuringInteract()
-    {
-        if (!treasureConfig.UseNinjaHideOnDangerousRoutes || !ninjaHideRequired)
-        {
-            return;
-        }
-
-        if (conditions[ConditionFlag.InCombat])
-        {
-            return;
-        }
-
-        _ = ninjaHide.EnsureReady(treasureConfig.NinjaGearsetNumber);
-    }
+    private bool ApplyNinjaHideGate() =>
+        hide.Apply(treasureConfig.KnowledgeThreatEnterDistance, treasureConfig.KnowledgeThreatExitDistance);
 
     private bool MaybeDismountNear(float distance)
     {
@@ -1716,7 +1611,7 @@ public sealed class CarrotHunterService
         finishedAuthoredIds.Clear();
         tour.Clear();
         tourIndex = 0;
-        ClearNinjaHideRequirement();
+        hide.Clear();
         ClearCurrent();
         stopwatch.Reset();
         // Stopping mid-Return or mid-teleport must cancel that chain, or it still carries you off afterwards.

@@ -325,7 +325,7 @@ public class PathCalculator
 
     // Action state is only safe to read on the framework thread.
     private bool IsReturnPreferredNow() =>
-        (config.PreferReturnOverShardWalk || config.StopAfterReturn) && framework.IsInFrameworkUpdateThread && OccultReturn.CanCast();
+        framework.IsInFrameworkUpdateThread && OccultReturn.CanCast();
 
     private bool TryResolveCriticalEncounterPathfindTarget(
         Vector3 approach,
@@ -387,12 +387,8 @@ public class PathCalculator
         steps[lastPathfind] = PathStep.Pathfind(destination, range);
     }
 
-    // From camp MTR warps through the camp aetheryte, so Return pays off on any trip long enough for MTR to use shards.
     public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp, bool preferReturn) =>
-        preferReturn
-        && camp is { } at
-        && from.Distance2D(goal) >= MappingTheRealmRoute.ShardFreeDistance
-        && from.Distance2D(at) > NavigationConstants.CampRadius;
+        preferReturn && MappingTheRealmRoute.ShouldReturnFirst(from, goal, camp);
 
     public static List<PathStep> Plan(
         Vector3 from,

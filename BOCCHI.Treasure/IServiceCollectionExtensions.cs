@@ -17,6 +17,7 @@ public static class IServiceCollectionExtensions
         services.AddSingleton<ITreasureHunter, TreasureHunterService>();
         services.AddSingleton<ICarrotHunter, CarrotHunterService>();
         services.AddSingleton<NinjaHideAssist>();
+        services.AddSingleton<NinjaHideTravelGate>();
         services.AddSingleton<Func<ITreasureHunter>>(sp => () => sp.GetRequiredService<ITreasureHunter>());
         services.AddSingleton<Func<ICarrotHunter>>(sp => () => sp.GetRequiredService<ICarrotHunter>());
         services.AddSingleton<IDynamicRenderer, TreasureRenderer>();

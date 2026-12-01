@@ -39,10 +39,6 @@ public sealed class MobFarmerYieldService
     ISupportJobFactory supportJobs,
     ISupportJobChanger supportJobChanger,
     ICondition conditions,
-    IGameGui gui,
-    IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
-    IPlayer player,
     MappingTheRealmTrips trips,
     ILogger<MobFarmerYieldService> logger,
     MobFarmerConfig farmerConfig,
@@ -74,7 +70,7 @@ public sealed class MobFarmerYieldService
 
     private DateTimeOffset buffYieldStartedAt;
 
-    private readonly CampReturnSession campReturn = new("MobFarmer::BuffReturn", trips.Create("MobFarmer::BuffReturn::Walk"));
+    private readonly CampReturnSession campReturn = trips.CreateCampReturn("MobFarmer::BuffReturn");
 
     private bool sawRunning;
 
@@ -238,7 +234,7 @@ public sealed class MobFarmerYieldService
                 {
                     startedBuffs = false;
                     buffRunBegun = false;
-                    campReturn.Cancel(chainManager, pathfinder, vnav);
+                    campReturn.Cancel();
                     if (buffRunner.IsRunning)
                     {
                         buffRunner.Stop();
@@ -259,7 +255,7 @@ public sealed class MobFarmerYieldService
         if (DateTimeOffset.UtcNow - buffYieldStartedAt >= BuffYieldLimit)
         {
             logger.Warning("Mob Farmer: crystal buffs took over {Minutes} minutes — resuming farm", (int)BuffYieldLimit.TotalMinutes);
-            campReturn.Cancel(chainManager, pathfinder, vnav);
+            campReturn.Cancel();
             if (buffRunner.IsRunning)
             {
                 buffRunner.Stop();
@@ -282,7 +278,7 @@ public sealed class MobFarmerYieldService
         IZone zone = zones.GetZone();
         if (zone.HasNearbyKnowledgeCrystals())
         {
-            campReturn.Cancel(chainManager, pathfinder, vnav);
+            campReturn.Cancel();
             buffRunner.StartWalkIn();
             buffRunBegun = buffRunner.IsRunning;
             if (!buffRunBegun)
@@ -294,17 +290,7 @@ public sealed class MobFarmerYieldService
             return;
         }
 
-        CampReturnSession.TickResult result = campReturn.Tick(
-            zone,
-            player.Position,
-            blockedFromReturn: conditions[ConditionFlag.InCombat] || conditions[ConditionFlag.Unconscious],
-            zones,
-            conditions,
-            gui,
-            pathfinder,
-            vnav,
-            chainManager,
-            chains);
+        CampReturnSession.TickResult result = campReturn.Tick(blockedFromReturn: conditions[ConditionFlag.InCombat] || conditions[ConditionFlag.Unconscious]);
 
         if (result == CampReturnSession.TickResult.Failed)
         {
@@ -362,7 +348,7 @@ public sealed class MobFarmerYieldService
         {
             startedBuffs = false;
             buffRunBegun = false;
-            campReturn.Cancel(chainManager, pathfinder, vnav);
+            campReturn.Cancel();
             if (buffRunner.IsRunning)
             {
                 buffRunner.Stop();
@@ -444,28 +430,12 @@ public sealed class MobFarmerYieldService
 
     private bool NeedsPotWork()
     {
-        IZone zone = zones.GetZone();
-        if (fates.Snapshot().Any(f => zone.IsPotFate(f.Id.Value)))
-        {
-            return true;
-        }
-
-        PotCycleSnapshot cycle = potCycle.Snapshot;
-        if (cycle.CurrentActivePotFateId != 0)
-        {
-            return true;
-        }
-
-        if (!cycle.HasPredictedNextPot)
-        {
-            return false;
-        }
-
-        return PotFallbackWindow.ShouldPreposition(
-            cycle,
+        return PotFallbackWindow.PotWorkDue(
+            zones.GetZone(),
+            fates.Snapshot(),
+            potCycle.Snapshot,
             DateTimeOffset.UtcNow,
-            potsConfig.PotSpawnLeadMinutes,
-            potFarmingEnabled: true);
+            potsConfig.PotSpawnLeadMinutes);
     }
 
     private bool HuntIsDue()

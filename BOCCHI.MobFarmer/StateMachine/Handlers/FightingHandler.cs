@@ -35,7 +35,7 @@ public class FightingHandler
 {
     private const float HomeArriveRange = 2f;
 
-    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::Home");
+    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::Home", widenTo: 0f);
 
     public override void Enter()
     {

@@ -26,15 +26,11 @@ public class ApproachingKnowledgeCrystalHandler
     MappingTheRealmTrips trips
 ) : FlowStateHandler<BuffState>(BuffState.ApproachingKnowledgeCrystal)
 {
-    private readonly MappingTheRealmTrip trip = trips.Create("Buff::Crystal");
-
-    private int failedTrips;
+    private readonly MappingTheRealmTrip trip = trips.Create("Buff::Crystal", widenTo: 4.5f);
 
     private const float CrystalInteractionRange = 5f;
 
     private const float CrystalApproachRange = CrystalInteractionRange - 1.25f;
-
-    private const float ArrivalRadius = AethernetNavigation.PathfindArrivalRadius;
 
     private const float ArrivalSlack = AethernetNavigation.PathfindArrivalSlack;
 
@@ -52,28 +48,15 @@ public class ApproachingKnowledgeCrystalHandler
             return BuffState.NoCrystalsFound;
         }
 
-        BuffZone? buffZone = zone.GetBuffZone();
         KnowledgeCrystalData closest = crystals[0];
-        bool atBuffZone = buffZone is { } bz && Vector3.DistanceSquared(closest.Position, bz.Center) <= 900f;
-        Vector3 destination = atBuffZone
-            ? buffZone!.Value.GetApproachPoint(player.Position)
-            : closest.Position.GetApproachPosition(player.Position, CrystalApproachRange);
-
-        // The approach point sits inside the crystal's collision, so MTR needs some room to find ground; still well inside cast range.
-        float area = atBuffZone ? 1f : CrystalInteractionRange - CrystalApproachRange - 0.25f;
-
-        // MTR found no ground that close (South Horn pad, #229); asking for the same spot again only fails again.
-        area += Math.Min(failedTrips * 1.5f, 4.5f);
-
-        float distToDest = player.Position.Distance2D(destination);
+        float distToCrystal = player.Position.Distance2D(closest.Position);
         bool manual = memory.TryRemember<ManualBuffRunMemory>(out ManualBuffRunMemory _);
 
         // Stopping on the first step into cast range left you on its very edge; let the trip finish its spot.
-        if (zone.IsInBuffCastRange(player.Position) && (!trip.IsRunning || distToDest <= area + ArrivalSlack))
+        if (zone.IsInBuffCastRange(player.Position) && (!trip.IsRunning || distToCrystal <= CrystalApproachRange + ArrivalSlack))
         {
             trip.Cancel();
             pathfinder.Stop();
-            failedTrips = 0;
 
             if (conditions[ConditionFlag.BetweenAreas]
                 || conditions[ConditionFlag.BetweenAreas51]
@@ -97,14 +80,13 @@ public class ApproachingKnowledgeCrystalHandler
 
         if (trip.Failed)
         {
-            failedTrips++;
             trip.Cancel();
         }
 
-        // The approach point moves with you, so a running trip must not be replaced every tick.
-        if (distToDest > ArrivalRadius + ArrivalSlack && !trip.IsRunning)
+        // MTR found no ground beside the crystal's collision (South Horn pad, #229); an object trip walks up to the crystal itself.
+        if (distToCrystal > CrystalApproachRange + ArrivalSlack && !trip.IsRunning)
         {
-            trip.Go(destination, area);
+            trip.Go(closest.Position, CrystalApproachRange, baseId: KnowledgeCrystalData.BaseId);
         }
 
         return null;

@@ -522,28 +522,12 @@ public class PotsTreasureService
             return true;
         }
 
-        IZone zone = zones.GetZone();
-        if (fates.Snapshot().Any(f => zone.IsPotFate(f.Id.Value)))
-        {
-            return true;
-        }
-
-        PotCycleSnapshot cycle = potCycle.Snapshot;
-        if (cycle.CurrentActivePotFateId != 0)
-        {
-            return true;
-        }
-
-        if (!cycle.HasPredictedNextPot)
-        {
-            return false;
-        }
-
-        return PotFallbackWindow.ShouldPreposition(
-            cycle,
+        return PotFallbackWindow.PotWorkDue(
+            zones.GetZone(),
+            fates.Snapshot(),
+            potCycle.Snapshot,
             DateTimeOffset.UtcNow,
-            potsConfig.PotSpawnLeadMinutes,
-            potFarmingEnabled: true);
+            potsConfig.PotSpawnLeadMinutes);
     }
 
     private void CaptureFinishedTreasureHunt()

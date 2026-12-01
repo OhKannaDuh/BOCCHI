@@ -108,11 +108,7 @@ internal static class LivePotPriority
         DateTimeOffset now = DateTimeOffset.UtcNow;
         PotCycleSnapshot cycle = potCycle.Snapshot;
         bool potFarming = potsOnly
-            || fatesConfig.IsPotFallbackGatingEnabled(
-                (uint)cycle.PredictedNextPotFateId,
-                automatorConfig.PreferPotFates,
-                automatorConfig.ShouldFarmPotChests,
-                automatorConfig.ShouldPrepositionToPots);
+            || fatesConfig.IsPotFallbackGatingEnabled(cycle, automatorConfig);
 
         foreach (Fate fate in snapshot)
         {

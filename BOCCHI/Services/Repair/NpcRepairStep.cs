@@ -150,7 +150,7 @@ public class NpcRepairStep
             if (!walk.IsRunning && EzThrottler.Throttle("NpcRepair::Path", 1000))
             {
                 walk.Cancel();
-                walk.Go(npc.Position, RepairNpc.InteractRadius - 1f);
+                walk.Go(npc.Position, RepairNpc.InteractRadius - 1f, baseId: npc.BaseId);
             }
 
             return StepResult.Failure("Approaching mender");

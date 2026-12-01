@@ -8,6 +8,61 @@ public static class CrowdsourcedPadCorrection
 
     public const float MaxCorrectionSq = MaxCorrection * MaxCorrection;
 
+    // A shared spot replaces the built-in one only when that built-in spot is the closest to it, so two nearby spots never collapse into one.
+    public static List<T> CorrectBaked<T>(
+        IReadOnlyList<T> baked,
+        IReadOnlyList<Vector3> remote,
+        float mergeRadiusSq,
+        Func<T, Vector3> position,
+        Func<T, Vector3, T> moved)
+    {
+        List<T> result = new(baked.Count);
+        for (int bi = 0; bi < baked.Count; bi++)
+        {
+            T bake = baked[bi];
+            Vector3 bakePos = position(bake);
+            int bestRemote = -1;
+            float bestSq = float.MaxValue;
+            for (int ri = 0; ri < remote.Count; ri++)
+            {
+                if (TreasurePathing.IsUnloadAltitude(remote[ri]))
+                {
+                    continue;
+                }
+
+                float distSq = Vector3.DistanceSquared(bakePos, remote[ri]);
+                if (distSq < bestSq)
+                {
+                    bestSq = distSq;
+                    bestRemote = ri;
+                }
+            }
+
+            if (bestRemote < 0 || bestSq <= mergeRadiusSq || bestSq > MaxCorrectionSq)
+            {
+                result.Add(bake);
+                continue;
+            }
+
+            Vector3 chosen = remote[bestRemote];
+            float nearestBakeSq = float.MaxValue;
+            int nearestBake = -1;
+            for (int bj = 0; bj < baked.Count; bj++)
+            {
+                float distSq = Vector3.DistanceSquared(position(baked[bj]), chosen);
+                if (distSq < nearestBakeSq)
+                {
+                    nearestBakeSq = distSq;
+                    nearestBake = bj;
+                }
+            }
+
+            result.Add(nearestBake == bi ? moved(bake, chosen) : bake);
+        }
+
+        return result;
+    }
+
     public static Vector3 CorrectCofferPosition(
         uint dataId,
         Vector3 current,

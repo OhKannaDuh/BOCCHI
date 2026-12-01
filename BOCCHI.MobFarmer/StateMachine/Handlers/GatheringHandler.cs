@@ -32,7 +32,7 @@ public class GatheringHandler
     ILogger<GatheringHandler> logger
 ) : FlowStateHandler<FarmerPhase>(FarmerPhase.Gathering)
 {
-    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::Gather");
+    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::Gather", widenTo: 0f);
 
     private const float PathArriveRange = 2f;
 

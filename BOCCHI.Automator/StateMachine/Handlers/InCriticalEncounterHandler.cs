@@ -152,7 +152,6 @@ public class InCriticalEncounterHandler
             {
                 pathfinder.Stop();
                 engage.Cancel();
-        engage.Cancel();
             }
 
             return;
