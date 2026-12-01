@@ -126,6 +126,13 @@ public sealed class MappingTheRealmTrip(
     // A finished pad, a Return or a Treasure Sight cast stops asking for the trip without cancelling it.
     public void CancelIfUnused()
     {
+        // Callers skip the aethernet load screen; cancelling there made the next trip Return to camp again, in a loop.
+        if (conditions[ConditionFlag.BetweenAreas] || conditions[ConditionFlag.BetweenAreas51])
+        {
+            lastAskedMs = Environment.TickCount64;
+            return;
+        }
+
         if (IsRunning && Environment.TickCount64 - lastAskedMs > 1000)
         {
             Cancel();
