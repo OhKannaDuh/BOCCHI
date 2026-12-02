@@ -89,6 +89,8 @@ public class TreasureHunterService
     private readonly List<HuntPathfinderStep> steps = [];
     private readonly HashSet<uint> checkedNodeIds = [];
     private readonly HashSet<uint> stuckSkippedNodeIds = [];
+
+    private readonly HashSet<uint> divertedFromNodeIds = [];
     private readonly Dictionary<uint, DateTime> padEmptySince = [];
     private readonly HashSet<uint> lastCompletedRunNodeIds = [];
 
@@ -562,6 +564,7 @@ public class TreasureHunterService
         authoredNodeOrder.Clear();
         checkedNodeIds.Clear();
         stuckSkippedNodeIds.Clear();
+        divertedFromNodeIds.Clear();
         ClearEmptyPadCandidate();
         ClearWalkLiveBind();
         if (!ManagedByPotsTreasure)
@@ -929,7 +932,9 @@ public class TreasureHunterService
             return false;
         }
 
-        List<uint> nearby = FindAllLiveNearbyPreferNodes(GetDivertCandidateNodes(current).ToList());
+        // Each coffer's route can lead toward the other first, so straight-line distance swapped two coffers every 3 s.
+        List<uint> nearby = FindAllLiveNearbyPreferNodes(
+            GetDivertCandidateNodes(current).Where(id => LiveDivert.MayReturnTo(id, divertedFromNodeIds, checkedNodeIds)).ToList());
         if (nearby.Count == 0)
         {
             return false;
@@ -974,6 +979,7 @@ public class TreasureHunterService
 
         if (RecalculateRoute())
         {
+            divertedFromNodeIds.Add(current.NodeId);
             return true;
         }
 
@@ -2168,6 +2174,7 @@ public class TreasureHunterService
         tickTreasures.Clear();
         pathPlanner = null;
         stuckSkippedNodeIds.Clear();
+        divertedFromNodeIds.Clear();
         pandoraAutoOpen.Release();
 
         if (wasStandalone || wasIllegalFiller || wasMobFarmer)

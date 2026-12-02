@@ -109,8 +109,8 @@ public class TreasureTracker : ITreasureTracker, IOnUpdate, IDisposable
 
         foreach (TreasureCoffer treasure in treasures)
         {
-            // A coffer that despawned may point at reused memory; reading its flags could report a made-up opening.
-            if (!worldTreasures.ContainsKey(treasure.GameObjectId) || !treasure.IsValid() || !treasure.CheckOpened())
+            // A despawned coffer may point at reused memory, so only read ones still in the table; IsValid() is false once opened and hid every opening.
+            if (!worldTreasures.ContainsKey(treasure.GameObjectId) || !treasure.CheckOpened())
             {
                 continue;
             }

@@ -118,6 +118,14 @@ public class DecisionTests
     }
 
     [Fact]
+    public void TheHuntDoesNotSwitchBackToASpotItLeftUntilThatSpotIsDone()
+    {
+        Assert.True(LiveDivert.MayReturnTo(1847u, new HashSet<uint>(), new HashSet<uint>()));
+        Assert.False(LiveDivert.MayReturnTo(1851u, new HashSet<uint> { 1851u }, new HashSet<uint>()));
+        Assert.True(LiveDivert.MayReturnTo(1851u, new HashSet<uint> { 1851u }, new HashSet<uint> { 1851u }));
+    }
+
+    [Fact]
     public void AFateWhoseCentreHasNoGroundIsRetriedWithAWiderLanding()
     {
         Assert.Equal(5f, MappingTheRealmRoute.AreaRadius(1, 5f, 15f));
