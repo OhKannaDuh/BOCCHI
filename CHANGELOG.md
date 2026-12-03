@@ -1,5 +1,7 @@
-# 4.4.0.8
+# 4.4.0.9
+
+### New
+- Possible trap spots are now also shown in the North Horn Forked Tower: Magic (Extreme) (Config → Forked Tower)
 
 ### Fixes
-- Treasure Hunt no longer walks back and forth between two nearby coffers without opening either
-- The active bronze and silver coffer counts go down again as soon as a coffer is opened
+- Treasure Hunt no longer stops just short of a coffer after casting Treasure Sight or getting into a fight on the way to it

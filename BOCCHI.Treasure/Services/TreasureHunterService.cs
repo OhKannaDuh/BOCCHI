@@ -1518,7 +1518,7 @@ public class TreasureHunterService
         // A fight breaks the route; retry it instead of skipping the coffer.
         if (travelLeg.Failed && conditions[ConditionFlag.InCombat])
         {
-            travelLeg.Cancel();
+            travelLeg.Cancel(brokenByFight: true);
             return false;
         }
 

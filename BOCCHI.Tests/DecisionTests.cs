@@ -97,6 +97,36 @@ public class DecisionTests
     }
 
     [Fact]
+    public void AnObjectTripStoppedFromOutsideIsAskedForAgainAsAnObjectTrip()
+    {
+        int trips = 0;
+        IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ =>
+            trips++ == 0 ? Task.FromResult(ChainResult.Canceled()) : new TaskCompletionSource<ChainResult>().Task));
+        MappingTheRealmTrip leg = Trip(manager);
+        Vector3 coffer = new(100f, 0f, 100f);
+
+        leg.Go(coffer, 2f, baseId: 1849);
+        leg.Cancel();
+        leg.Go(coffer, 2f, baseId: 1849);
+        Assert.True(leg.HeadsForObject);
+    }
+
+    [Fact]
+    public void AnObjectTripBrokenByAFightIsAskedForAgainAsAnObjectTrip()
+    {
+        int trips = 0;
+        IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ =>
+            trips++ == 0 ? Task.FromResult(ChainResult.Failure("stopped")) : new TaskCompletionSource<ChainResult>().Task));
+        MappingTheRealmTrip leg = Trip(manager);
+        Vector3 coffer = new(100f, 0f, 100f);
+
+        leg.Go(coffer, 2f, baseId: 1849);
+        leg.Cancel(brokenByFight: true);
+        leg.Go(coffer, 2f, baseId: 1849);
+        Assert.True(leg.HeadsForObject);
+    }
+
+    [Fact]
     public void ASharedSpotOnlyMovesTheBuiltInSpotItIsClosestTo()
     {
         List<Vector3> Correct(List<Vector3> baked, List<Vector3> remote) =>
