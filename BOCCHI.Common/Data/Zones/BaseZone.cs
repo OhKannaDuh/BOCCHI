@@ -197,12 +197,14 @@ public abstract class BaseZone
         return anchors;
     }
 
-    public unsafe bool IsInForkedTower()
+    public virtual unsafe bool IsInForkedTower()
     {
         DynamicEventContainer* dec = DynamicEventContainer.GetInstance();
 
         return dec != null && dec->CurrentEventId == GetForkedTowerEventId();
     }
+
+    public virtual bool IsInForkedTowerWithTraps() => IsInForkedTower();
 
     private unsafe uint GetCurrentSubAreaPlaceNameId()
     {

@@ -1,6 +1,7 @@
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data;
 using BOCCHI.Common.Data.Traps;
+using BOCCHI.Common.Data.Traps.NorthHorn;
 using BOCCHI.Common.Data.Traps.SouthHorn;
 using BOCCHI.Common.Data.Zones;
 using Ocelot.Graphics;
@@ -31,7 +32,18 @@ public class ForkedTowerTrapDrawer
         }
 
         IZone zone = zones.GetZone();
-        if (zone.ZoneId != ZoneId.SouthHorn || !zone.IsInForkedTower())
+        if (!zone.IsInForkedTowerWithTraps())
+        {
+            return;
+        }
+
+        IReadOnlyList<TrapGroup>? groups = zone.ZoneId switch
+        {
+            ZoneId.SouthHorn => SouthHornTrapData.Groups,
+            ZoneId.NorthHorn => NorthHornTrapData.Groups,
+            _ => null,
+        };
+        if (groups == null)
         {
             return;
         }
@@ -44,7 +56,7 @@ public class ForkedTowerTrapDrawer
         Vector3 origin = player.Position;
         float range = config.TrapDrawRange;
 
-        foreach (TrapGroup group in SouthHornTrapData.Groups)
+        foreach (TrapGroup group in groups)
         {
             if (group.GetDistance2D(origin) > range)
             {

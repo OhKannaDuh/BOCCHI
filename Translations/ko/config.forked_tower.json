@@ -1,10 +1,10 @@
 {
   "label": "포크 타워",
-  "tooltip": "포크 타워 도우미. 함정 위치는 남부만 알려져 있습니다.",
+  "tooltip": "포크 타워 도우미.",
   "fields": {
     "draw_potential_trap_positions": {
       "label": "함정 예상 위치 표시",
-      "tooltip": "남부 포크 타워 안에서 함정이 나올 수 있는 곳에 원을 그립니다."
+      "tooltip": "포크 타워 안에서 함정이 나올 수 있는 곳에 원을 그립니다."
     },
     "show_registration_countdown": {
       "label": "등록 카운트다운 표시",

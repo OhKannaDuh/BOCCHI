@@ -1,10 +1,10 @@
 {
   "label": "フォークタワー",
-  "tooltip": "フォークタワーの補助。罠の場所が分かっているのは南征編だけです。",
+  "tooltip": "フォークタワーの補助。",
   "fields": {
     "draw_potential_trap_positions": {
       "label": "トラップ候補を表示",
-      "tooltip": "南征編のフォークタワー内で、罠が出る可能性のある場所に円を描きます。"
+      "tooltip": "フォークタワー内で、罠が出る可能性のある場所に円を描きます。"
     },
     "show_registration_countdown": {
       "label": "受付カウントダウンを表示",

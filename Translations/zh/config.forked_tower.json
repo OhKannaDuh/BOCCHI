@@ -1,10 +1,10 @@
 {
   "label": "两歧塔",
-  "tooltip": "两歧塔辅助功能。目前只知道南部的陷阱位置。",
+  "tooltip": "两歧塔辅助功能。",
   "fields": {
     "draw_potential_trap_positions": {
       "label": "显示可能的陷阱位置",
-      "tooltip": "在南部两歧塔内可能出现陷阱的位置画圈。"
+      "tooltip": "在两歧塔内可能出现陷阱的位置画圈。"
     },
     "show_registration_countdown": {
       "label": "显示报名倒计时",
