@@ -1,10 +1,10 @@
 {
   "label": "Forked Tower",
-  "tooltip": "Help for Forked Tower. Trap spots are only known for South Horn.",
+  "tooltip": "Help for Forked Tower.",
   "fields": {
     "draw_potential_trap_positions": {
       "label": "Show possible trap spots",
-      "tooltip": "Draw circles where traps can appear inside the South Horn Forked Tower."
+      "tooltip": "Draw circles where traps can appear inside the Forked Towers."
     },
     "show_registration_countdown": {
       "label": "Show registration countdown",

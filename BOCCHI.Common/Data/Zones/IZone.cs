@@ -66,6 +66,8 @@ public interface IZone
 
     bool IsInForkedTower();
 
+    bool IsInForkedTowerWithTraps() => IsInForkedTower();
+
     bool IsPotFate(int fateId)
     {
         return GetPotFateData().Any(f => f.Id == fateId);

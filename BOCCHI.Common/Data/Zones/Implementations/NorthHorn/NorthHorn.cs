@@ -1,5 +1,7 @@
 using BOCCHI.Common.Data.Aethernet;
 using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
 using System.Numerics;
 
 namespace BOCCHI.Common.Data.Zones.Implementations.NorthHorn;
@@ -94,6 +96,22 @@ public class NorthHorn
     ];
 
     protected override ushort GetForkedTowerEventId() => 64;
+
+    public override bool IsInForkedTower() => base.IsInForkedTower() || IsInForkedTowerExtreme();
+
+    public override bool IsInForkedTowerWithTraps() => IsInForkedTowerExtreme();
+
+    private static unsafe bool IsInForkedTowerExtreme()
+    {
+        DynamicEventContainer* dec = DynamicEventContainer.GetInstance();
+        if (dec != null && dec->CurrentEventId == 65)
+        {
+            return true;
+        }
+
+        GameMain* gameMain = GameMain.Instance();
+        return gameMain != null && gameMain->CurrentContentFinderConditionId == 1114;
+    }
 
     // Forked Tower: Magic aetherial node (DynamicEvent 64 position / planmap MapRange).
     protected override Vector3? GetForkedTowerEntrance() => new Vector3(-320f, 11f, 422f);
