@@ -12,8 +12,6 @@ public static class TreasurePathing
 
     private const float SnapExtentY = 30f;
 
-    private const float FloorColumnXZ = 1f;
-
     private const float MaxSnapDeltaY = 25f;
 
     public static bool IsUnloadAltitude(float y) => y < UnloadAltitudeMax;
@@ -87,23 +85,7 @@ public static class TreasurePathing
         seed.Distance2D(snapped) <= SnapExtentXZ * 1.5f
         && MathF.Abs(seed.Y - snapped.Y) <= MaxSnapDeltaY;
 
-    private static bool TrySnap(IVNavmeshIpc vnav, Vector3 seed, out Vector3 snapped)
-    {
-        snapped = seed;
-        if (!vnav.TryFindPointOnMesh(seed, SnapExtentXZ, SnapExtentY, out Vector3 onMesh))
-        {
-            return false;
-        }
-
-        // The floor lookup takes any same-height ground in its box; the 8y box moved pot spots up to 11y sideways.
-        if (vnav.TryFindPointOnFloor(onMesh, FloorColumnXZ, out Vector3 floored)
-            && IsNearSeed(seed, floored))
-        {
-            snapped = floored;
-            return true;
-        }
-
-        snapped = onMesh;
-        return true;
-    }
+    // Not PointOnFloor: it returns ground well outside its box, which sent pot trips up to 11y beside the coffer.
+    private static bool TrySnap(IVNavmeshIpc vnav, Vector3 seed, out Vector3 snapped) =>
+        vnav.TryFindPointOnMesh(seed, SnapExtentXZ, SnapExtentY, out snapped);
 }

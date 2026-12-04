@@ -167,6 +167,8 @@
     },
     "pots_treasure": {
       "start": "Start Pots & Treasure",
+      "start_carrots": "Start Pots & Carrots",
+      "start_carrots_tooltip": "Same, but hunts carrots between pots. Without Fortune Carrots it hunts treasure.",
       "stop": "Stop Pots & Treasure",
       "pause": "Pause",
       "pause_tooltip": "Stop moving for now but keep your progress. Press Resume to continue.",
@@ -186,6 +188,7 @@
       "phases": {
         "off": "Off",
         "hunting": "Treasure Hunt",
+        "hunting_carrots": "Carrot Hunt",
         "doing_pots": "Pots"
       }
     }

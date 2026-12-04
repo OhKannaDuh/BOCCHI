@@ -28,6 +28,8 @@ public interface ICarrotHunter
 
     void Toggle();
 
+    bool StartManaged();
+
     void Pause();
 
     void Resume();

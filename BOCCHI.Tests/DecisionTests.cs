@@ -121,7 +121,7 @@ public class DecisionTests
         Vector3 coffer = new(100f, 0f, 100f);
 
         leg.Go(coffer, 2f, baseId: 1849);
-        leg.Cancel(brokenByFight: true);
+        leg.Cancel(retryObject: true);
         leg.Go(coffer, 2f, baseId: 1849);
         Assert.True(leg.HeadsForObject);
     }
@@ -167,47 +167,53 @@ public class DecisionTests
         Assert.Equal(2, MappingTheRealmRoute.Attempts(25f, 15f));
     }
 
-    private static Ocelot.Ipc.VNavmesh.IVNavmeshIpc MeshWithOtherGroundNearby(Vector3 under, Vector3 other) =>
+    [Fact]
+    public void OnlyATripWithoutARouteThatMayEndShortTriesAPartialPath()
+    {
+        const string noGround = "Could not reach ground within 15 yalms of <1, 2, 3> after 0 route attempt(s).";
+        Assert.True(MappingTheRealmRoute.MayTryPartial(noGround, 5f, 15f, null));
+        Assert.True(MappingTheRealmRoute.MayTryPartial("No MappingTheRealm route was found to T1252", 5f, null, null));
+        Assert.False(MappingTheRealmRoute.MayTryPartial("vnavmesh stopped following the path", 5f, 15f, null));
+        Assert.False(MappingTheRealmRoute.MayTryPartial(noGround, 25f, 15f, null));
+        Assert.False(MappingTheRealmRoute.MayTryPartial(noGround, 1f, 0f, null));
+        Assert.False(MappingTheRealmRoute.MayTryPartial(noGround, 2f, 15f, 1849));
+    }
+
+    private static Ocelot.Ipc.VNavmesh.IVNavmeshIpc Mesh(Vector3? nearest) =>
         StandIn.For<Ocelot.Ipc.VNavmesh.IVNavmeshIpc>(v => v
             .Answers("IsAvailable", true)
             .Answers("IsNavmeshReady", true)
             .Answers("TryFindPointOnMesh", a =>
             {
-                a[3] = under;
-                return true;
+                a[3] = nearest ?? (Vector3)a[0]!;
+                return nearest != null;
             })
             .Answers("TryFindPointOnFloor", a =>
             {
-                Vector3 from = (Vector3)a[0]!;
-                float box = (float)a[1]!;
-                Vector3[] found = new[] { other, under }
-                    .Where(g => MathF.Abs(g.X - from.X) <= box && MathF.Abs(g.Z - from.Z) <= box && g.Y <= from.Y)
-                    .ToArray();
-                a[2] = found.Length == 0 ? from : found.MaxBy(g => g.Y);
-                return found.Length > 0;
+                a[2] = new Vector3(344.2f, 96.13f, 185.62f);
+                return true;
             }));
 
     [Fact]
-    public void APotSpotIsNotMovedToSameHeightGroundBesideIt()
+    public void APotSpotIsNotMovedToGroundBesideIt()
     {
-        Vector3 spot = new(-798.79f, 84.23f, -4.82f);
-        Vector3 under = spot with { Y = 84.25f };
-        Ocelot.Ipc.VNavmesh.IVNavmeshIpc vnav = MeshWithOtherGroundNearby(under, new Vector3(-802.71f, 84.25f, -0.67f));
+        Vector3 spot = new(341.44f, 96f, 194.75f);
+        Vector3 under = spot with { Y = 95.9f };
 
-        Assert.True(BOCCHI.Treasure.Services.TreasurePathing.TrySnapToNavmesh(spot, spot.Y, vnav, out Vector3 pathable));
+        Assert.True(BOCCHI.Treasure.Services.TreasurePathing.TrySnapToNavmesh(spot, spot.Y, Mesh(under), out Vector3 pathable));
         Assert.Equal(under, pathable);
     }
 
     [Fact]
-    public void AnAreaTripAimsAtTheGroundStraightBelowItsTarget()
+    public void AnAreaTripAimsAtTheGroundNearestItsTarget()
     {
-        Vector3 spot = new(-798.79f, 84.23f, -4.82f);
-        Vector3 under = spot with { Y = 84.25f };
-        Vector3 beside = new(-802.71f, 84.2f, -0.67f);
-        IPathfinder wide = StandIn.For<IPathfinder>(p => p.Answers("SnapToMesh", beside));
+        Vector3 spot = new(341.44f, 96f, 194.75f);
+        Vector3 under = spot with { Y = 95.9f };
+        Vector3 floor = spot with { Y = 60f };
+        IPathfinder wide = StandIn.For<IPathfinder>(p => p.Answers("SnapToMesh", floor));
 
-        Assert.Equal(under, MappingTheRealmRoute.AreaTarget(spot, MeshWithOtherGroundNearby(under, beside), wide));
-        Assert.Equal(beside, MappingTheRealmRoute.AreaTarget(spot + new Vector3(3f, 0f, 0f), MeshWithOtherGroundNearby(under, beside), wide));
+        Assert.Equal(under, MappingTheRealmRoute.AreaTarget(spot, Mesh(under), wide));
+        Assert.Equal(floor, MappingTheRealmRoute.AreaTarget(spot, Mesh(null), wide));
     }
 
     [Fact]

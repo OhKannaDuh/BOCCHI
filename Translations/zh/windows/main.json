@@ -167,6 +167,8 @@
     },
     "pots_treasure": {
       "start": "开始魔法罐与寻宝",
+      "start_carrots": "开始魔法罐与胡萝卜",
+      "start_carrots_tooltip": "同样的流程，但在间隙进行胡萝卜狩猎。没有幸运胡萝卜时改为寻宝。",
       "stop": "停止魔法罐与寻宝",
       "pause": "暂停",
       "pause_tooltip": "暂时停止移动，但保留进度。按“继续”即可接着进行。",
@@ -186,6 +188,7 @@
       "phases": {
         "off": "关",
         "hunting": "寻宝",
+        "hunting_carrots": "胡萝卜狩猎",
         "doing_pots": "魔法罐"
       }
     }

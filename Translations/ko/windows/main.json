@@ -167,6 +167,8 @@
     },
     "pots_treasure": {
       "start": "항아리 & 보물 찾기 시작",
+      "start_carrots": "항아리 & 재물당근 찾기 시작",
+      "start_carrots_tooltip": "같은 방식이지만 항아리 사이에 재물당근 찾기를 합니다. 재물당근이 없으면 보물 찾기를 합니다.",
       "stop": "항아리 & 보물 찾기 중지",
       "pause": "일시 정지",
       "pause_tooltip": "진행 상황은 그대로 두고 잠시 멈춥니다. 재개를 누르면 이어 갑니다.",
@@ -186,6 +188,7 @@
       "phases": {
         "off": "꺼짐",
         "hunting": "보물 찾기",
+        "hunting_carrots": "재물당근 찾기",
         "doing_pots": "항아리"
       }
     }

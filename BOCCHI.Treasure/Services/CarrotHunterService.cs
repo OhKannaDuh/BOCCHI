@@ -142,6 +142,30 @@ public sealed class CarrotHunterService
             return;
         }
 
+        Start(managed: false);
+    }
+
+    public bool StartManaged()
+    {
+        if (FortuneCarrotsRemaining <= 0)
+        {
+            Teardown();
+        }
+        else if (Running)
+        {
+            Resume();
+            RecalculateAndAdvance();
+        }
+        else
+        {
+            Start(managed: true);
+        }
+
+        return Running;
+    }
+
+    private void Start(bool managed)
+    {
         if (!IsVnavAvailable || !IsVnavReady)
         {
             BocchiChat.PrintError(chat, uiConfig, "Carrot Hunt needs the travel plugin ready for this zone.");
@@ -162,7 +186,11 @@ public sealed class CarrotHunterService
             return;
         }
 
-        modeGuard.EnsureExclusive(AutomationMode.CarrotHunt);
+        if (!managed)
+        {
+            modeGuard.EnsureExclusive(AutomationMode.CarrotHunt);
+        }
+
         Running = true;
         Phase = CarrotHuntPhase.Idle;
         finishedAuthoredIds.Clear();

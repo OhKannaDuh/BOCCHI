@@ -63,7 +63,7 @@ public class OperationalStatusBar
 
     public bool StandaloneTreasureHuntActive => hunter.Running && !hunter.ManagedByPotsTreasure;
 
-    public bool CarrotHuntActive => carrotHunter.Running;
+    public bool CarrotHuntActive => carrotHunter.Running && !PotsTreasureActive;
 
     public bool HuntMoving => (StandaloneTreasureHuntActive && !hunter.Paused) || (CarrotHuntActive && !carrotHunter.Paused);
 

@@ -4,6 +4,7 @@ public enum PotsTreasurePhase
 {
     Off,
     Hunting,
+    HuntingCarrots,
     DoingPots
 }
 
@@ -15,7 +16,7 @@ public interface IPotsTreasureMode : Ocelot.Lifecycle.IOnUpdate
 
     PotsTreasurePhase Phase { get; }
 
-    void Toggle();
+    void Toggle(bool carrots = false);
 
     void Pause();
 

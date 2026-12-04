@@ -139,10 +139,10 @@ public sealed class MappingTheRealmTrip(
         }
     }
 
-    public void Cancel(bool brokenByFight = false)
+    public void Cancel(bool retryObject = false)
     {
         // A hunt stops its chains before calling this (Treasure Sight), and a fight breaks a route that works; counting either as failed made the next trip stop short of the coffer.
-        if (Failed && objectId != null && !brokenByFight && route is not { IsCompletedSuccessfully: true, Result.IsCanceled: true })
+        if (Failed && objectId != null && !retryObject && route is not { IsCompletedSuccessfully: true, Result.IsCanceled: true })
         {
             failedObjectAt = target;
         }

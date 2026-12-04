@@ -19,6 +19,7 @@ public class PotsTreasureRenderer
 (
     Func<IPotsTreasureMode> potsTreasureFactory,
     ITreasureHunter hunter,
+    ICarrotHunter carrotHunter,
     TreasureConfig treasureConfig,
     UIConfig uiConfig,
     EventDropIconRenderer eventDrops,
@@ -43,6 +44,17 @@ public class PotsTreasureRenderer
             if (ImGui.Button(translator.T(".automation.pots_treasure.start")))
             {
                 PotsTreasure.Toggle();
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(translator.T(".automation.pots_treasure.start_carrots")))
+            {
+                PotsTreasure.Toggle(carrots: true);
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(translator.T(".automation.pots_treasure.start_carrots_tooltip"));
             }
         }
         else
@@ -96,6 +108,11 @@ public class PotsTreasureRenderer
         BocchiUi.LabelledValue(
             translator.T(".automation.pots_treasure.phase"),
             translator.T($".automation.pots_treasure.phases.{PotsTreasure.Phase.ToString().ToSnakeCase()}"));
+
+        if (PotsTreasure.Phase == PotsTreasurePhase.HuntingCarrots)
+        {
+            BocchiUi.LabelledValue(translator.T(".treasure.fortune_carrots"), carrotHunter.FortuneCarrotsRemaining.ToString());
+        }
 
         if (PotsTreasure.Phase == PotsTreasurePhase.Hunting && !hunter.Running && !PotsTreasure.Paused)
         {

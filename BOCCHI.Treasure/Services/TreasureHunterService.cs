@@ -133,6 +133,8 @@ public class TreasureHunterService
 
     private int hopFailures;
 
+    private Vector3? lastFailedTripFrom;
+
     private readonly MappingTheRealmTrip travelLeg = trips.Create("TreasureHunt::Travel");
 
     public void Update()
@@ -548,6 +550,7 @@ public class TreasureHunterService
         Paused = false;
         wasDown = false;
         hopFailures = 0;
+        lastFailedTripFrom = null;
         steps.Clear();
         layoutTreasure.Clear();
         layoutById.Clear();
@@ -1400,7 +1403,7 @@ public class TreasureHunterService
         bool reached = travelLeg.Reached(player.Position, present.Position, OpenTreasureCofferChain.PreferredOpenDistance);
         if (travelLeg.Failed && !reached)
         {
-            SkipPad(step.NodeId, "MappingTheRealm could not reach the coffer", stuck: true);
+            SkipUnreachable(step.NodeId, "MappingTheRealm could not reach the coffer");
             return false;
         }
 
@@ -1434,7 +1437,7 @@ public class TreasureHunterService
 
         if (travelLeg.Failed)
         {
-            SkipPad(step.NodeId, "MappingTheRealm could not reach the spot", stuck: true);
+            SkipUnreachable(step.NodeId, "MappingTheRealm could not reach the spot");
         }
         else if (travelLeg.Arrived)
         {
@@ -1442,6 +1445,24 @@ public class TreasureHunterService
         }
 
         return false;
+    }
+
+    private void SkipUnreachable(uint nodeId, string reason)
+    {
+        // Against a wall every trip fails at once, and the hunt skipped one reachable coffer after another.
+        bool stuckInPlace = lastFailedTripFrom is { } from
+                            && from.Distance2D(player.Position) <= 2f
+                            && !zones.GetZone().IsInBasecamp();
+        lastFailedTripFrom = stuckInPlace ? null : player.Position;
+        if (!stuckInPlace)
+        {
+            SkipPad(nodeId, reason, stuck: true);
+            return;
+        }
+
+        log.Info("Treasure hunt: stuck in place, returning to camp before trying coffer {NodeId} again", nodeId);
+        travelLeg.Cancel(retryObject: true);
+        steps.Insert(StepIndex, HuntPathfinderStep.ReturnToBaseCamp());
     }
 
     private void SkipPad(uint nodeId, string reason, bool stuck)
@@ -1518,7 +1539,7 @@ public class TreasureHunterService
         // A fight breaks the route; retry it instead of skipping the coffer.
         if (travelLeg.Failed && conditions[ConditionFlag.InCombat])
         {
-            travelLeg.Cancel(brokenByFight: true);
+            travelLeg.Cancel(retryObject: true);
             return false;
         }
 
