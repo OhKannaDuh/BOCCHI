@@ -30,7 +30,6 @@ public class TreasureTracker : ITreasureTracker, IOnUpdate, IDisposable
     private readonly TimeSpan parseWideTextCooldown = TimeSpan.FromSeconds(5);
     private readonly IPlayer player;
     private readonly IZoneProvider zones;
-    private readonly CofferLocationSyncService cofferLocations;
     private readonly TreasureConfig config;
     private readonly Func<ITreasureHunter> hunter;
     private readonly Func<ICarrotHunter> carrotHunter;
@@ -52,7 +51,6 @@ public class TreasureTracker : ITreasureTracker, IOnUpdate, IDisposable
         IDataManager data,
         IZoneProvider zones,
         IPlayer player,
-        CofferLocationSyncService cofferLocations,
         TreasureConfig config,
         Func<ITreasureHunter> hunter,
         Func<ICarrotHunter> carrotHunter
@@ -64,7 +62,6 @@ public class TreasureTracker : ITreasureTracker, IOnUpdate, IDisposable
         this.data = data;
         this.zones = zones;
         this.player = player;
-        this.cofferLocations = cofferLocations;
         this.config = config;
         this.hunter = hunter;
         this.carrotHunter = carrotHunter;
@@ -101,7 +98,6 @@ public class TreasureTracker : ITreasureTracker, IOnUpdate, IDisposable
             return;
         }
 
-        // Key by GameObjectId: coffers of one type share a BaseId, and only one of each was kept.
         Dictionary<ulong, IGameObject> worldTreasures = objects
             .Where(o => o is { ObjectKind: ObjectKind.Treasure, IsDead: false } && o.IsValid())
             .GroupBy(o => o.GameObjectId)
@@ -116,17 +112,6 @@ public class TreasureTracker : ITreasureTracker, IOnUpdate, IDisposable
             }
 
             CofferType cofferType = treasure.GetCofferType();
-            if (cofferType is CofferType.Bronze or CofferType.Silver)
-            {
-                Vector3 position = treasure.GetPosition();
-                cofferLocations.Submit(
-                    treasure.Id,
-                    position.X,
-                    position.Y,
-                    position.Z,
-                    cofferType.ToString());
-            }
-
             if (CountInitialised)
             {
                 if (cofferType == CofferType.Bronze)

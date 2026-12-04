@@ -100,14 +100,6 @@ public class PathCalculator
             return PathCalculationResult.NoTravelNeeded();
         }
 
-        CriticalEncounterArea? resolvedCeArea = null;
-        string resolvedCeDetail = "";
-        if (goal.GoalType is CriticalEncounterGoal ceGoalEarly
-            && zone.GetCriticalEncounterData().FirstOrDefault(a => a.Id == ceGoalEarly.id.Value) is { } authoredEarly)
-        {
-            resolvedCeArea = geometry.TryResolveForAuthored(ceGoalEarly.id.Value, authoredEarly.Position, out resolvedCeDetail);
-        }
-
         if (goal.GoalType is FateGoal fateGoal
             && fateContext.GetFateId() == fateGoal.id
             && (!config.CombatAutorotation.UsesCombatAutomation()
@@ -151,13 +143,7 @@ public class PathCalculator
                 .FirstOrDefault(a => a.Id == ceId);
             Vector3 authoredStaging = authoredCe?.Position ?? pathGoal;
             ceStaging = authoredStaging;
-            string resolveDetail = resolvedCeDetail;
-            if (authoredCe == null)
-            {
-                resolvedCeArea = geometry.TryResolveForAuthored(ceGoalForRadius.id.Value, authoredStaging, out resolveDetail);
-            }
-
-            if (resolvedCeArea is { Radius: > 0 } area)
+            if (geometry.TryGet(ceGoalForRadius.id.Value, out string resolveDetail) is { } area)
             {
                 ceShape = NavigationConstants.ResolveCriticalEncounterShape(
                     zone,
@@ -181,9 +167,7 @@ public class PathCalculator
                     ceShape,
                     ceCombatRadius,
                     ceWaitCenter.Value,
-                    rejected || resolveDetail.StartsWith("alternate", StringComparison.Ordinal)
-                        ? $", {resolveDetail}"
-                        : "");
+                    rejected ? $", {resolveDetail}" : "");
             }
         }
 

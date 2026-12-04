@@ -1327,10 +1327,7 @@ public class FarmingPotChestsHandler
         authoredSpots.AddRange(potChests.GetRerollPads(zone).Select(c => c.Position));
 
         foreignSpots.Clear();
-        foreignSpots.AddRange(
-            zone.GetTreasureData()
-                .Where(t => t.Position.HasValue)
-                .Select(t => t.Position!.Value));
+        foreignSpots.AddRange(zone.GetTreasureData().Select(t => t.Position));
     }
 
     private void RefreshTickChests(PotChestFarmMemory farm)

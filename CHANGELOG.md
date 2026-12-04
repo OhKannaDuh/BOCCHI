@@ -1,11 +1,5 @@
-# 4.4.0.10
-
-### New
-- Pots & Carrots: does the pots and hunts carrots in between (Pots & Treasure tab)
-
-### Changes
-- When there is no full path to a FATE, Critical Encounter or pot chest, BOCCHI now tries to get as close as it can first (needs the latest MappingTheRealm)
+# 4.4.0.11
 
 ### Fixes
-- Pot chest search now walks right up to the spots it was still missing
-- Treasure Hunt no longer skips coffer after coffer while your character is stuck; it uses Return and carries on
+- Travelling to a survey point from the Completionist list now takes you to the right spot
+- Treasure Hunt no longer mixes up two coffers that are close together

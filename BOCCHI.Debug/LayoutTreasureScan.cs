@@ -2,10 +2,10 @@ using BOCCHI.Common.Data.Zones;
 using BOCCHI.Treasure.Services;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.LayoutEngine;
+using FFXIVClientStructs.FFXIV.Client.LayoutEngine.Layer;
 using FFXIVClientStructs.Interop;
 using FFXIVClientStructs.STD;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using TreasureSheet = Lumina.Excel.Sheets.Treasure;
 
 namespace BOCCHI.Debug;
@@ -32,19 +32,18 @@ public static class LayoutTreasureScan
         }
 
         List<TreasureData> authored = zone.GetTreasureData();
-        bool hasPositionData = authored.Exists(d => d.Position.HasValue);
         var sheet = data.GetExcelSheet<TreasureSheet>();
 
         foreach (ILayoutInstance* instance in mapPtr.Value->Values)
         {
             Transform* transform = instance->GetTransformImpl();
             Vector3 position = transform->Translation;
-            if (position.Y <= -10f && !hasPositionData)
+            if (position.Y <= -10f && authored.Count == 0)
             {
                 continue;
             }
 
-            uint treasureRowId = Unsafe.Read<uint>((byte*)instance + 0x30);
+            uint treasureRowId = ((TreasureLayoutInstance*)instance)->BaseId;
             if (!sheet.TryGetRow(treasureRowId, out TreasureSheet row))
             {
                 continue;
@@ -56,7 +55,7 @@ public static class LayoutTreasureScan
                 continue;
             }
 
-            if (hasPositionData && !authored.Any(d => d.Matches(treasureRowId, position)))
+            if (authored.Count > 0 && !authored.Exists(d => d.Id == treasureRowId))
             {
                 continue;
             }

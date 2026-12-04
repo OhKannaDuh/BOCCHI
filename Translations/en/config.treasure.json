@@ -12,7 +12,7 @@
   "fields": {
     "enable_shared_maps": {
       "label": "Share chest locations",
-      "tooltip": "Downloads coffer, carrot and pot chest locations and pot timers found by other BOCCHI players, and sends in the ones you find. Nothing about you or your character is sent, only where the chest was. Without it, BOCCHI uses only the locations it comes with."
+      "tooltip": "Downloads carrot and pot chest locations and pot timers found by other BOCCHI players, and sends in the ones you find. Nothing about you or your character is sent, only where the chest was. Without it, BOCCHI uses only the locations it comes with."
     },
     "draw_line_to_bronze_chests": {
       "label": "Lines to bronze coffers",

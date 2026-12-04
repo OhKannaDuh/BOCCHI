@@ -5,7 +5,7 @@ using System.Numerics;
 
 namespace BOCCHI.Treasure.Hunt;
 
-public readonly record struct TreasureLayoutDatum(uint Id, Vector3 Position, uint ModelId);
+public readonly record struct TreasureLayoutDatum(uint Id, Vector3 Position, uint ModelId, int Level);
 
 public class TreasureHuntPathfinder : HuntRoutePlanner
 {

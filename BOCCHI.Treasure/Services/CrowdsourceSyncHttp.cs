@@ -30,9 +30,6 @@ internal static class CrowdsourceSyncHttp
     public static string PositionKey(ushort territory, Vector3 position) =>
         $"{territory}:{FormatCoord(position.X)}:{FormatCoord(position.Y)}:{FormatCoord(position.Z)}";
 
-    public static string PositionKey(ushort territory, uint dataId, Vector3 position) =>
-        $"{territory}:{dataId}:{FormatCoord(position.X)}:{FormatCoord(position.Y)}:{FormatCoord(position.Z)}";
-
     public static string PositionKey(ushort territory, int potFateId, bool isReroll, Vector3 position) =>
         $"{territory}:{potFateId}:{(isReroll ? 1 : 0)}:{FormatCoord(position.X)}:{FormatCoord(position.Y)}:{FormatCoord(position.Z)}";
 }

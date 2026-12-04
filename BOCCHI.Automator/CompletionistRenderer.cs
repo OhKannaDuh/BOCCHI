@@ -108,9 +108,9 @@ public class CompletionistRenderer
             Vector4 color = owned ? BocchiUi.Good : BocchiUi.Muted;
             FontAwesomeIcon icon = owned ? FontAwesomeIcon.Check : FontAwesomeIcon.Times;
 
-            if (entry.CanFlag)
+            if (entry.WorldPosition is { } position)
             {
-                DrawSurveyRow(entry, icon, color, label, noteName);
+                DrawSurveyRow(entry, position, icon, color, label, noteName);
             }
             else
             {
@@ -121,6 +121,7 @@ public class CompletionistRenderer
 
     private void DrawSurveyRow(
         FieldNoteTargets.Entry entry,
+        Vector3 position,
         FontAwesomeIcon icon,
         Vector4 color,
         string label,
@@ -138,9 +139,8 @@ public class CompletionistRenderer
 
         if (ImGui.IsItemHovered())
         {
-            bool canTravel = navigation.CanPathfind && entry.CanPath;
             ImGui.SetTooltip(translator.T(
-                canTravel
+                navigation.CanPathfind
                     ? ".completionist.survey_tooltip"
                     : ".completionist.survey_tooltip_flag_only"));
         }
@@ -148,22 +148,20 @@ public class CompletionistRenderer
         if (clicked)
         {
             bool travel = ImGui.GetIO().KeyCtrl;
-            GoToSurvey(entry, noteName, travel);
+            GoToSurvey(entry, position, noteName, travel);
         }
     }
 
-    private void GoToSurvey(FieldNoteTargets.Entry entry, string noteName, bool travel)
+    private void GoToSurvey(FieldNoteTargets.Entry entry, Vector3 position, string noteName, bool travel)
     {
-        float mapX = entry.MapX!.Value;
-        float mapY = entry.MapY!.Value;
-        if (!TryResolveSurveyLink(mapX, mapY, out MapLinkPayload link))
+        if (!TryResolveSurveyLink(position, out MapLinkPayload link))
         {
             return;
         }
 
         gameGui.OpenMapWithMapLink(link);
 
-        if (!travel || !entry.CanPath || !navigation.CanPathfind)
+        if (!travel || !navigation.CanPathfind)
         {
             return;
         }
@@ -178,10 +176,10 @@ public class CompletionistRenderer
         }
 
         string title = $"{translator.T(".completionist.sources.survey_point")} — {noteName}";
-        navigation.PathToPoint(entry.WorldPosition!.Value, title, $"survey_{entry.MkdLoreId}");
+        navigation.PathToPoint(position, title, $"survey_{entry.MkdLoreId}");
     }
 
-    private bool TryResolveSurveyLink(float mapX, float mapY, out MapLinkPayload link)
+    private bool TryResolveSurveyLink(Vector3 position, out MapLinkPayload link)
     {
         link = null!;
 
@@ -198,7 +196,7 @@ public class CompletionistRenderer
             return false;
         }
 
-        link = new MapLinkPayload(territoryId, mapId, mapX, mapY);
+        link = new MapLinkPayload(territoryId, mapId, (int)(position.X * 1000f), (int)(position.Z * 1000f));
         return true;
     }
 

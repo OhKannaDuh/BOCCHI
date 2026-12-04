@@ -59,10 +59,7 @@ public class NpcRepairStep
         {
             walk.Cancel();
 
-            AddonSelectYesno* yesno = gui.GetAddonByName<AddonSelectYesno>("SelectYesno");
-            if (yesno != null
-                && yesno->AtkUnitBase.IsVisible
-                && yesno->AtkUnitBase.UldManager.NodeList[15]->IsVisible())
+            if (AddonHelpers.TryGetSelectYesno(out AddonSelectYesno* yesno))
             {
                 if (!EzThrottler.Throttle("NpcRepair::Yes", 500))
                 {

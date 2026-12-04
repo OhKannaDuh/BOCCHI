@@ -273,8 +273,7 @@ public sealed class TreasureLocationsExportPanel
         }
 
         return authored
-            .Where(a => a.Position is { })
-            .Select(a => new RoutePad((uint)a.Id, a.Position!.Value, null, a.Level))
+            .Select(a => new RoutePad((uint)a.Id, a.Position, null, a.Level))
             .ToList();
     }
 
@@ -309,35 +308,8 @@ public sealed class TreasureLocationsExportPanel
         return tour;
     }
 
-    private static int? FindAuthoredLevel(LayoutTreasure spot, List<TreasureData> authored)
-    {
-        TreasureData? byId = authored.FirstOrDefault(a => a.Id == spot.DataId);
-        if (byId != null)
-        {
-            return byId.Level;
-        }
-
-        TreasureData? nearest = null;
-        float bestDistSq = HuntDistances.LayoutProximityRadiusSq;
-        foreach (TreasureData entry in authored)
-        {
-            if (entry.Position is not { } pos)
-            {
-                continue;
-            }
-
-            float distSq = Vector3.DistanceSquared(pos, spot.Position);
-            if (distSq > bestDistSq)
-            {
-                continue;
-            }
-
-            bestDistSq = distSq;
-            nearest = entry;
-        }
-
-        return nearest?.Level;
-    }
+    private static int? FindAuthoredLevel(LayoutTreasure spot, List<TreasureData> authored) =>
+        authored.FirstOrDefault(a => a.Id == spot.DataId)?.Level;
 
     private readonly record struct LayoutTreasure(uint DataId, Vector3 Position, uint SgbId);
 

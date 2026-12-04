@@ -25,10 +25,6 @@ public class ActivityNavigation
 {
     private const string ChainPrefix = "ActivityGoto::";
 
-    private const float SurveySnapExtentXZ = 5f;
-
-    private const float SurveySnapExtentY = 200f;
-
     private Task<ChainResult>? travel;
 
     public bool CanPathfind => vnav.IsNavmeshReady() && mtr.IsAvailable;
@@ -45,25 +41,7 @@ public class ActivityNavigation
         StartPath(destination, name, id, treatAsActivity: true);
 
     public void PathToPoint(Vector3 destination, string name, string id) =>
-        StartPath(SeedDestinationAltitude(destination), name, id, treatAsActivity: false);
-
-    private Vector3 SeedDestinationAltitude(Vector3 destination)
-    {
-        Vector3 seed = new(destination.X, player.Position.Y, destination.Z);
-
-        Vector3 onMesh = vnav.FindPointOnMesh(seed, SurveySnapExtentXZ, SurveySnapExtentY);
-        if (onMesh != seed)
-        {
-            Vector3 floored = vnav.FindPointOnFloor(onMesh, SurveySnapExtentXZ);
-            return floored != onMesh ? floored : onMesh;
-        }
-
-        logger.Warning(
-            "Survey point {Pos:F0}: no navmesh within {Extent:F0}y vertically — pathing with our own altitude",
-            destination,
-            SurveySnapExtentY);
-        return seed;
-    }
+        StartPath(destination, name, id, treatAsActivity: false);
 
     private void StartPath(Vector3 destination, string name, string id, bool treatAsActivity)
     {

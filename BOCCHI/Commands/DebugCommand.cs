@@ -171,12 +171,9 @@ public unsafe class DebugCommand
         }
 
         Vector3 me = player.Position;
-        CriticalEncounterArea? lgbMaybe = geometry.TryResolveForAuthored(
-            (ushort)authored.Id,
-            authored.Position,
-            out string lgbDetail);
-        bool haveLgb = lgbMaybe is { Radius: > 0 };
-        CriticalEncounterArea lgbArea = haveLgb ? lgbMaybe!.Value : default;
+        CriticalEncounterArea? lgbMaybe = geometry.TryGet((ushort)authored.Id, out string lgbDetail);
+        bool haveLgb = lgbMaybe != null;
+        CriticalEncounterArea lgbArea = lgbMaybe ?? default;
         ActivityAreaShape shape = haveLgb
             ? NavigationConstants.ResolveCriticalEncounterShape(authored, lgbArea.IsSquare)
             : authored.AreaShape;
@@ -254,13 +251,7 @@ public unsafe class DebugCommand
                 waitCenter.Z,
                 red,
                 waitBoundary,
-                sanitized
-                    ? lgbDetail.StartsWith("alternate", StringComparison.Ordinal)
-                        ? " (sanitized; ground alternate MapRange)"
-                        : " (sanitized LGB)"
-                    : lgbDetail.StartsWith("alternate", StringComparison.Ordinal)
-                        ? " (ground alternate MapRange)"
-                        : ""));
+                sanitized ? " (sanitized LGB)" : ""));
         BocchiChat.Print(
             chat,
             uiConfig,
@@ -433,10 +424,7 @@ public unsafe class DebugCommand
             .SelectMany(chests => chests.Select(c => c.Position))
             .Concat(zone.GetRerollPotChestData().Select(c => c.Position))
             .ToList();
-        List<Vector3> huntSpots = zone.GetTreasureData()
-            .Where(t => t.Position.HasValue)
-            .Select(t => t.Position!.Value)
-            .ToList();
+        List<Vector3> huntSpots = zone.GetTreasureData().Select(t => t.Position).ToList();
 
         BocchiChat.Print(chat, uiConfig, "Objects within 30y (BaseId / kind / name / distance):");
         foreach ((IGameObject obj, float dist) in near)

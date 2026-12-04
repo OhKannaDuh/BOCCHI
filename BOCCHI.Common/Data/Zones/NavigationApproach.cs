@@ -243,10 +243,7 @@ public static class NavigationApproach
                 continue;
             }
 
-            if (geometry?.TryResolveForAuthored(
-                    (ushort)candidate.Id,
-                    candidate.Position,
-                    out _) is not { Radius: > 0 } area)
+            if (geometry?.TryGet((ushort)candidate.Id, out _) is not { } area)
             {
                 continue;
             }

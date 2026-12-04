@@ -26,7 +26,7 @@ Each mode has its own tab in the main window. Only one runs at a time.
 
 Also: knowledge crystal buffs, gold / silver / XP per hour, a pot timer, Forked Tower help, and shopping through Knightshopper.
 
-**Shared maps** (Treasure Hunter → "Share chest locations", on by default): BOCCHI shares coffer, carrot and pot chest spots and pot timers with other players. Only the spot is sent, nothing about you or your character.
+**Shared maps** (Treasure Hunter → "Share chest locations", on by default): BOCCHI shares carrot and pot chest spots and pot timers with other players. Only the spot is sent, nothing about you or your character.
 
 ## Requirements
 

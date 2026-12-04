@@ -43,6 +43,9 @@ public class CriticalEncounter(
 
     public int StartTimestamp { get; private set; } = ev.StartTimestamp;
 
+    // Unnamed byte after State: 4 joined, 5 in the battle
+    public static unsafe byte ReadMyStatus(DynamicEvent* ev) => ((byte*)&ev->State)[1];
+
     private static unsafe Vector3 TryReadLayoutPosition(DynamicEvent ev)
     {
         LayoutManager* layout = LayoutWorld.Instance()->ActiveLayout;

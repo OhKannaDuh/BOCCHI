@@ -236,8 +236,6 @@ public abstract class CrowdsourceLocationSync<TLocation>
         ushort TerritoryId,
         Vector3 Position,
         string Key,
-        uint DataId = 0,
-        string CofferType = "",
         int PotFateId = 0,
         bool IsReroll = false);
 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using BOCCHI.Common.Data.Aethernet;
+using BOCCHI.Common.Data.CriticalEncounters;
 using BOCCHI.Common.Data.OccultCrescent;
 using BOCCHI.Common.Data.SupportJobs;
 using BOCCHI.Common.Data.Zones;
@@ -57,6 +58,9 @@ public sealed unsafe class OccultStateDebugPanel(
         ui.LabelledValue("StateLoaded", content->StateLoaded);
         ui.LabelledValue("ContentTimeLeft", content->ContentTimeLeft.ToString("0.0", CultureInfo.InvariantCulture));
         ui.LabelledValue("CurrentEvent", $"{content->DynamicEventContainer.CurrentEventId} idx={content->DynamicEventContainer.CurrentEventIndex}");
+
+        var current = content->DynamicEventContainer.GetCurrentEvent();
+        ui.LabelledValue("Own CE status", current == null ? "-" : CriticalEncounter.ReadMyStatus(current).ToString(CultureInfo.InvariantCulture));
 
         RenderKnowledge(state);
         RenderCurrency(state);

@@ -12,17 +12,10 @@ public static class FieldNoteTargets
         MonsterNote? Note,
         IReadOnlyList<uint> FateIds,
         IReadOnlyList<uint> CriticalEncounterIds,
-        float? MapX = null,
-        float? MapY = null,
-        Vector3? WorldPosition = null)
-    {
-        public bool CanFlag => MapX is not null && MapY is not null;
+        Vector3? WorldPosition = null);
 
-        public bool CanPath => WorldPosition is not null;
-    }
-
-    private static Entry Survey(uint mkdLoreId, float mapX, float mapY, Vector3 world) =>
-        new(mkdLoreId, "survey_point", true, null, [], [], mapX, mapY, world);
+    private static Entry Survey(uint mkdLoreId, Vector3 world) =>
+        new(mkdLoreId, "survey_point", true, null, [], [], world);
 
     private static readonly Entry[] SouthHorn =
     [
@@ -36,18 +29,18 @@ public static class FieldNoteTargets
         new(8, "cursed_concern", false, MonsterNote.TradeTortoise, [], [45]),
 
         // Open-world survey points
-        Survey(5, 38.6f, 7.6f, new(854.17f, 0f, -694.32f)), // Expedition Base Camp
-        Survey(7, 31.4f, 17.0f, new(494.52f, 0f, -224.78f)), // Lost Citadel
-        Survey(9, 20.2f, 12.2f, new(-64.94f, 0f, -464.55f)), // Vanishing Slope
-        Survey(12, 23.2f, 21.5f, new(84.92f, 0f, 0f)), // Heathcliff
-        Survey(13, 10.2f, 22.5f, new(-564.45f, 0f, 49.95f)), // Fell Warren
-        Survey(15, 24.2f, 32.8f, new(134.87f, 0f, 564.45f)), // Shadowed City
-        Survey(18, 18.5f, 33.8f, new(-149.85f, 0f, 614.4f)), // Eldergrowth
-        Survey(19, 15.6f, 29.5f, new(-294.71f, 0f, 399.61f)), // Abandoned Ascent
-        Survey(21, 36.6f, 33.7f, new(754.26f, 0f, 609.4f)), // Silent Streets
-        Survey(22, 36.0f, 22.6f, new(724.29f, 0f, 54.95f)), // Ancient Stoneworks
-        Survey(23, 3.8f, 5.8f, new(-884.14f, 0f, -784.23f)), // Wanderer's Haven
-        Survey(24, 8.7f, 35.9f, new(-639.38f, 0f, 719.3f)), // Brazier
+        Survey(5, new(857f, 73.18f, -692f)), // Expedition Base Camp
+        Survey(7, new(491.9f, 96f, -222.52f)), // Lost Citadel
+        Survey(9, new(-61.66f, 30.95f, -459.65f)), // Vanishing Slope
+        Survey(12, new(89.89f, 125f, 3.98f)), // Heathcliff
+        Survey(13, new(-564.02f, 121.29f, 53.97f)), // Fell Warren
+        Survey(15, new(140.34f, 66.9f, 570.24f)), // Shadowed City
+        Survey(18, new(-145.01f, 73.98f, 619.99f)), // Eldergrowth
+        Survey(19, new(-291.71f, 95.64f, 404.9f)), // Abandoned Ascent
+        Survey(21, new(757.99f, 70.3f, 614.07f)), // Silent Streets
+        Survey(22, new(726.01f, 120f, 59.86f)), // Ancient Stoneworks
+        Survey(23, new(-885.01f, 3.8f, -782.01f)), // Wanderer's Haven
+        Survey(24, new(-635.07f, 203f, 717.95f)), // Brazier
 
         // Forked Tower: Blood (checklist only)
         new(27, "forked_tower_blood", true, MonsterNote.DeadStars, [], []),
@@ -72,20 +65,20 @@ public static class FieldNoteTargets
         new(38, "accept_no_imitators", false, MonsterNote.Metamorph, [], [63]),
 
         // Open-world survey points
-        Survey(31, 39.1f, 38.0f, new(879.14f, 0f, 824.2f)), // North Horn Base Camp
-        Survey(32, 36.4f, 32.2f, new(744.27f, 0f, 534.48f)), // Crown of Karnak
-        Survey(36, 27.6f, 26.3f, new(304.7f, 0f, 239.77f)), // Shadowdeep
-        Survey(37, 39.7f, 22.6f, new(909.11f, 0f, 54.95f)), // Labyrinth of the Damned
-        Survey(39, 27.0f, 14.0f, new(274.73f, 0f, -374.63f)), // Panoptical Pillar
-        Survey(40, 40.0f, 3.9f, new(924.1f, 0f, -879.14f)), // Sinking Sanctuary
-        Survey(43, 17.5f, 5.2f, new(-199.8f, 0f, -814.2f)), // Marrowood
-        Survey(45, 11.1f, 38.8f, new(-519.49f, 0f, 864.16f)), // Suspended Masonry
-        Survey(46, 4.8f, 36.4f, new(-834.19f, 0f, 744.27f)), // Windward Watch
-        Survey(47, 3.4f, 24.5f, new(-904f, 0f, 151f)), // Shrine of Spheres
-        Survey(49, 7.4f, 14.0f, new(-704.31f, 0f, -374.63f)), // Moldering Streets
-        Survey(51, 4.0f, 3.4f, new(-874f, 0f, -904f)), // Moldering Lake
-        Survey(52, 21.3f, 19.7f, new(-9.99f, 0f, -89.91f)), // Unhallowed Hamlet
-        Survey(54, 22.7f, 23.9f, new(59.94f, 0f, 119.88f)), // Dark Territory
+        Survey(31, new(880f, 259.99f, 830f)), // North Horn Base Camp
+        Survey(32, new(756f, 130f, 511f)), // Crown of Karnak
+        Survey(36, new(311f, -0.3f, 242f)), // Shadowdeep
+        Survey(37, new(917f, 54f, 57f)), // Labyrinth of the Damned
+        Survey(39, new(278f, 143f, -360.6f)), // Panoptical Pillar
+        Survey(40, new(940f, 97.06f, -898f)), // Sinking Sanctuary
+        Survey(43, new(-196f, 70f, -813f)), // Marrowood
+        Survey(45, new(-514f, 159.36f, 869f)), // Suspended Masonry
+        Survey(46, new(-837.14f, 160.03f, 743.29f)), // Windward Watch
+        Survey(47, new(-906f, 114f, 150f)), // Shrine of Spheres
+        Survey(49, new(-700.46f, 41.94f, -370.44f)), // Moldering Streets
+        Survey(51, new(-876f, -48.86f, -903f)), // Moldering Lake
+        Survey(52, new(-8f, 2.26f, -88f)), // Unhallowed Hamlet
+        Survey(54, new(62f, -141.39f, 124f)), // Dark Territory
 
         // Forked Tower: Magic
         new(55, "forked_tower_magic", true, MonsterNote.TwoHeadedAevis, [], []),
