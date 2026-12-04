@@ -20,6 +20,10 @@ public static class MappingTheRealmRoute
 
     private const float FloorSnapExtents = 5f;
 
+    private const float FloorColumn = 1f;
+
+    private const float FloorLift = 1f;
+
     private static readonly TimeSpan StartWait = TimeSpan.FromSeconds(10);
 
     private static readonly TimeSpan BusyWait = TimeSpan.FromSeconds(2);
@@ -39,6 +43,12 @@ public static class MappingTheRealmRoute
         camp is { } at
         && from.Distance2D(goal) >= ShardFreeDistance
         && from.Distance2D(at) > NavigationConstants.CampRadius;
+
+    // The floor lookup skips ground above the point, and the mesh sits a little above real ground: the 5y box then picked other ground sideways.
+    public static Vector3 AreaTarget(Vector3 destination, IVNavmeshIpc vnav, IPathfinder pathfinder) =>
+        vnav.TryFindPointOnFloor(destination with { Y = destination.Y + FloorLift }, FloorColumn, out Vector3 below)
+            ? below
+            : pathfinder.SnapToMesh(destination, FloorSnapExtents);
 
     public static float AreaRadius(int attempt, float radius, float? widenTo) =>
         widenTo is { } cap && cap > radius ? MathF.Min(radius + (WidenStep * (attempt - 1)), cap) : radius;
@@ -97,7 +107,7 @@ public static class MappingTheRealmRoute
                 else
                 {
                     // The area check includes height, so an authored point floating above the ground found no area.
-                    Vector3 target = pathfinder.SnapToMesh(destination, FloorSnapExtents);
+                    Vector3 target = AreaTarget(destination, vnav, pathfinder);
                     MovementOptions? request = ForDistance(options, ECommonsPlayer.Position.Distance2D(target));
                     float area = AreaRadius(++attempt, radius, widenTo);
                     route = area > 0f

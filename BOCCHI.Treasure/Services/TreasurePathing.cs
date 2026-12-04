@@ -12,6 +12,8 @@ public static class TreasurePathing
 
     private const float SnapExtentY = 30f;
 
+    private const float FloorColumnXZ = 1f;
+
     private const float MaxSnapDeltaY = 25f;
 
     public static bool IsUnloadAltitude(float y) => y < UnloadAltitudeMax;
@@ -93,7 +95,8 @@ public static class TreasurePathing
             return false;
         }
 
-        if (vnav.TryFindPointOnFloor(onMesh, SnapExtentXZ, out Vector3 floored)
+        // The floor lookup takes any same-height ground in its box; the 8y box moved pot spots up to 11y sideways.
+        if (vnav.TryFindPointOnFloor(onMesh, FloorColumnXZ, out Vector3 floored)
             && IsNearSeed(seed, floored))
         {
             snapped = floored;

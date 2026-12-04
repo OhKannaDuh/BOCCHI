@@ -167,6 +167,49 @@ public class DecisionTests
         Assert.Equal(2, MappingTheRealmRoute.Attempts(25f, 15f));
     }
 
+    private static Ocelot.Ipc.VNavmesh.IVNavmeshIpc MeshWithOtherGroundNearby(Vector3 under, Vector3 other) =>
+        StandIn.For<Ocelot.Ipc.VNavmesh.IVNavmeshIpc>(v => v
+            .Answers("IsAvailable", true)
+            .Answers("IsNavmeshReady", true)
+            .Answers("TryFindPointOnMesh", a =>
+            {
+                a[3] = under;
+                return true;
+            })
+            .Answers("TryFindPointOnFloor", a =>
+            {
+                Vector3 from = (Vector3)a[0]!;
+                float box = (float)a[1]!;
+                Vector3[] found = new[] { other, under }
+                    .Where(g => MathF.Abs(g.X - from.X) <= box && MathF.Abs(g.Z - from.Z) <= box && g.Y <= from.Y)
+                    .ToArray();
+                a[2] = found.Length == 0 ? from : found.MaxBy(g => g.Y);
+                return found.Length > 0;
+            }));
+
+    [Fact]
+    public void APotSpotIsNotMovedToSameHeightGroundBesideIt()
+    {
+        Vector3 spot = new(-798.79f, 84.23f, -4.82f);
+        Vector3 under = spot with { Y = 84.25f };
+        Ocelot.Ipc.VNavmesh.IVNavmeshIpc vnav = MeshWithOtherGroundNearby(under, new Vector3(-802.71f, 84.25f, -0.67f));
+
+        Assert.True(BOCCHI.Treasure.Services.TreasurePathing.TrySnapToNavmesh(spot, spot.Y, vnav, out Vector3 pathable));
+        Assert.Equal(under, pathable);
+    }
+
+    [Fact]
+    public void AnAreaTripAimsAtTheGroundStraightBelowItsTarget()
+    {
+        Vector3 spot = new(-798.79f, 84.23f, -4.82f);
+        Vector3 under = spot with { Y = 84.25f };
+        Vector3 beside = new(-802.71f, 84.2f, -0.67f);
+        IPathfinder wide = StandIn.For<IPathfinder>(p => p.Answers("SnapToMesh", beside));
+
+        Assert.Equal(under, MappingTheRealmRoute.AreaTarget(spot, MeshWithOtherGroundNearby(under, beside), wide));
+        Assert.Equal(beside, MappingTheRealmRoute.AreaTarget(spot + new Vector3(3f, 0f, 0f), MeshWithOtherGroundNearby(under, beside), wide));
+    }
+
     [Fact]
     public void ARegionTourCanStartAtAnyRegionAndKeepsItsOrder()
     {
