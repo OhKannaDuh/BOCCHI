@@ -36,13 +36,12 @@ public static class MappingTheRealmRoute
 
     private const float ArrivalTolerance = 1.5f;
 
-    // From camp MTR warps through the camp aetheryte, so Return pays off on any trip long enough for MTR to use shards.
     public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp) =>
         camp is { } at
         && from.Distance2D(goal) >= ShardFreeDistance
         && from.Distance2D(at) > NavigationConstants.CampRadius;
 
-    // Floor lookup only as a fallback: it returns ground well outside its box, which sent pot trips up to 11y beside the coffer.
+    // Not PointOnFloor first: it can return ground far outside its box, and pot trips ended up to 11 y off.
     public static Vector3 AreaTarget(Vector3 destination, IVNavmeshIpc vnav, IPathfinder pathfinder) =>
         vnav.TryFindPointOnMesh(destination, FloorSnapExtents, FloorSnapExtents, out Vector3 nearest)
             ? nearest
@@ -96,13 +95,13 @@ public static class MappingTheRealmRoute
             .Then(_ =>
             {
                 attempt++;
-                // Our own previous route can still count as pathing; waiting it out stalls every new leg.
+                // Stop our own last route first, or every new trip waits for it.
                 mtr.Stop();
                 startBy = DateTime.UtcNow + StartWait;
                 busyBy = DateTime.UtcNow + BusyWait;
                 return StepResult.Success();
             }, "Plan MappingTheRealm route")
-            // MTR runs one route at a time on vnav's mesh; a route asked for while either is busy fails.
+            // MTR and vnavmesh handle one route at a time; one asked for while they are busy fails.
             .Then(new WaitUntilStep(_ => new ValueTask<bool>((vnav.IsNavmeshReady() && (!mtr.IsPathing() || DateTime.UtcNow > busyBy)) || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for MappingTheRealm to be free"))
             .Then((_, token) =>
             {
@@ -119,7 +118,7 @@ public static class MappingTheRealmRoute
                 }
                 else
                 {
-                    // The area check includes height, so an authored point floating above the ground found no area.
+                    // Snap to the ground: the area check includes height, so a point in the air found no area.
                     target = AreaTarget(destination, vnav, pathfinder);
                     MovementOptions? request = ForDistance(options, ECommonsPlayer.Position.Distance2D(target));
                     float area = AreaRadius(attempt, radius, widenTo);
@@ -143,7 +142,7 @@ public static class MappingTheRealmRoute
                 giveUpAt = DateTime.UtcNow + RouteTimeout;
                 return new ValueTask<StepResult>(StepResult.Success());
             }, "Start MappingTheRealm route")
-            // The result step must run on a timeout too, or the route keeps going after the chain gave up.
+            // Must also end on a timeout, or the route keeps going after the chain gave up.
             .Then(new WaitUntilStep(_ => new ValueTask<bool>(route?.IsCompleted != false || DateTime.UtcNow > giveUpAt), TimeSpan.MaxValue, name: "Wait for MappingTheRealm route"))
             .Then(_ =>
             {

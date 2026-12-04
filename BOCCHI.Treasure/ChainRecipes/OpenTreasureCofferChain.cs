@@ -86,13 +86,13 @@ public class OpenTreasureCofferChain
                 return true;
             }
 
-            // Pot reveals often report Y ≈ -500, so only the 2D distance means anything.
+            // 2D distance: a pot chest's height can read about -500.
             if (player.Position.Distance2D(nearby.Position) > MaxOpenAttemptDistance)
             {
                 return false;
             }
 
-            // Pot reveals open on a cast; re-issuing Interact every 200ms restarts it.
+            // Pot chests open with a cast; interacting again restarts it.
             if (player.IsCasting()
                 || conditions[ConditionFlag.Casting]
                 || conditions[ConditionFlag.Casting87])
@@ -128,7 +128,7 @@ public class OpenTreasureCofferChain
         FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure* tr
     )
     {
-        // Pot reveals are EventObj, not Treasure: reading Flags through that cast can retire an unopened coffer.
+        // Pot chests are EventObj; read as Treasure, an unopened one can look opened.
         if (chest.ObjectKind == DalamudObjectKind.Treasure
             && (tr->Flags.HasFlag(TreasureFlags.Opened)
                 || tr->Flags.HasFlag(TreasureFlags.FadedOut)

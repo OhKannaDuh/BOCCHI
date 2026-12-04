@@ -54,7 +54,7 @@ namespace BOCCHI;
 
 public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : OcelotPlugin(plugin, logger)
 {
-    // Avoid CS9107: primary-ctor params are also passed to the base ctor.
+    // Copies, because using the constructor parameters directly gives warning CS9107.
     private readonly IPluginLog logger = logger;
     private readonly IDalamudPluginInterface plugin = plugin;
 
@@ -238,7 +238,7 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
 
     private static Configuration LoadConfiguration(IDalamudPluginInterface plugin, IPluginLog logger, bool migrated)
     {
-        // A file that could not be migrated would load as a half-filled new config; start clean, the old one is backed up.
+        // Don't load a half-migrated file; start clean, the old one is backed up.
         if (!migrated)
         {
             logger.Error("Settings could not be updated to this version; starting from defaults (your old settings are in the backup)");

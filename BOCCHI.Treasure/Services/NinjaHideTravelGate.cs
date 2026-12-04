@@ -57,7 +57,7 @@ public sealed class NinjaHideTravelGate(
             return true;
         }
 
-        // Standing still for the whole recast near the threat looked like a stall; keep walking and Hide when it is back.
+        // Keep walking while Hide recharges; standing still looked like a stall.
         if (ninjaHide.IsHideRecharging)
         {
             return true;
@@ -65,7 +65,7 @@ public sealed class NinjaHideTravelGate(
 
         if (!ninjaHide.CanBecomeNinja(config.NinjaGearsetNumber))
         {
-            // Clearing the requirement re-raises it next tick while the threat stays, so the warning repeated every frame.
+            // Don't clear Hide here, or the warning repeats every frame.
             if (EzThrottler.Throttle("NinjaHide::NoGearset", 10000))
             {
                 log.Warning("Ninja Hide is on but the gearset is not a Ninja set and you are not on Ninja — skipping Hide for this threat");
@@ -111,7 +111,7 @@ public sealed class NinjaHideTravelGate(
             config.KnowledgeHideOffset,
             config.KnowledgeThreatExitDistance);
 
-    // Mounting breaks Hide, and nobody mounts in combat; a rider who is already mounted keeps riding to outrun the attacker.
+    // Mounting breaks Hide. If you are already mounted, stay mounted to outrun the attacker.
     public bool StayOnFoot() =>
         (conditions[ConditionFlag.InCombat] && !conditions[ConditionFlag.Mounted])
         || Required

@@ -121,7 +121,7 @@ public class InCriticalEncounterHandler
 
     public override void Exit(AutomatorState next)
     {
-        // Drop SuspendTravel first, or DisableAi leaves combat on while down; the CE goal is kept for the raise.
+        // Clear this first, or combat stays on while you are dead. The CE goal is kept for after the raise.
         if (next == AutomatorState.Dead)
         {
             memory.Forget<SuspendTravelForActivityMemory>();

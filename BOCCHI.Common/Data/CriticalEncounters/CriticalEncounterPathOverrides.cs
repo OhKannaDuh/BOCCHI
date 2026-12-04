@@ -9,7 +9,7 @@ public static class CriticalEncounterPathOverrides
 
     private static readonly Dictionary<(ZoneId Zone, int CeId), Vector3[]> ApproachVias = new()
     {
-        // Eternal Watch — Eldergrowth-side approach before the platform stand.
+        // Eternal Watch
         [(ZoneId.SouthHorn, 46)] =
         [
             new(606.4641f, 108.07402f, 184.8517f),

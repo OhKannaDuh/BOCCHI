@@ -16,7 +16,7 @@ public static class ReportText
         "UseAetherytes", "UseAethernet", "UseMountRoulette",
     ];
 
-    // Free text is never copied: a player can put anything in a text setting and the report goes to a public channel.
+    // Never copy text settings: players can type anything, and the report is posted publicly.
     public static List<string> ChangedSettings(IConfiguration configuration)
     {
         List<string> changed = [];
@@ -45,7 +45,7 @@ public static class ReportText
                 }
                 catch
                 {
-                    // A setting that cannot be compared is left out; the report must still be written.
+                    // Skip a setting that can't be compared; the report must still be written.
                 }
             }
         }
@@ -53,7 +53,7 @@ public static class ReportText
         return changed;
     }
 
-    // Only these rows: the rest of MappingTheRealm's file has other characters' ids.
+    // Only these rows: the file also has other characters' ids.
     public static string TravelSettings(string json, string? contentId)
     {
         JObject config = JObject.Parse(json);

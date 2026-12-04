@@ -36,7 +36,7 @@ public sealed class WalkStuckWatch
         escalationCount = 0;
     }
 
-    // After a re-route the player starts far away again; judging that against the old best distance nudged at once.
+    // After a new route you start far away again, so the old best distance must not count.
     public void RestartProgress()
     {
         bestDistance = float.MaxValue;

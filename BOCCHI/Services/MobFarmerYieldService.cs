@@ -65,7 +65,7 @@ public sealed class MobFarmerYieldService
 
     private DateTimeOffset nextBuffAt = DateTimeOffset.MinValue;
 
-    // The farm is suspended for the whole trip, so a Return or buff run that never ends must give up.
+    // Give up after a while, or a Return or buff run that never ends suspends the farm forever.
     private static readonly TimeSpan BuffYieldLimit = TimeSpan.FromMinutes(5);
 
     private DateTimeOffset buffYieldStartedAt;
@@ -106,7 +106,7 @@ public sealed class MobFarmerYieldService
             return;
         }
 
-        // Finish an in-flight Sight chain even with packs nearby, or the farm stays suspended.
+        // Let Treasure Sight finish even with enemies near, or the farm stays suspended.
         if (startedSight && sightChain is { IsCompleted: true })
         {
             FinishSightChain();
@@ -373,13 +373,13 @@ public sealed class MobFarmerYieldService
             return false;
         }
 
-        // Walking back to the spot mounts; dismounting for Sight here made them fight every tick.
+        // Don't dismount here: walking back to the spot mounts again, and the two fought every tick.
         if (farmer.NeedsApproachSpot)
         {
             return false;
         }
 
-        // Wait for the dismount and job-swap gates, or a step spins for 15 s and the farm idles.
+        // Wait for these first, or the step hangs for 15 s.
         if (DismountAssist.TryDismount(conditions)
             || PhantomJobChangeGate.IsBlocked(conditions))
         {

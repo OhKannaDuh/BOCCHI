@@ -100,7 +100,7 @@ public class GatheringHandler
             return inCombat.Count > 0 ? FarmerPhase.Stacking : FarmerPhase.Waiting;
         }
 
-        // Nearest to you dragged the pack across the circle (early pulls gave up); nearest to the spot ran past close mobs.
+        // Closest to you dragged the pack across the circle; closest to the spot ran past nearby mobs.
         Vector3 spot = farmer.StartingPoint;
         List<IBattleNpc> ordered = notInCombat
             .OrderBy(o => spot.Distance2D(o.Position) + player.Position.Distance2D(o.Position))
@@ -170,7 +170,7 @@ public class GatheringHandler
             return null;
         }
 
-        // The mob we were walking to is tagged (or no longer the closest free one): stop instead of walking onto its old spot.
+        // Stop when the mob you were walking to is tagged, or you walk on to its old place.
         if (walkMobId != 0 && walkMobId != current.GameObjectId && trip.IsRunning)
         {
             trip.Cancel();
@@ -250,7 +250,7 @@ public class GatheringHandler
 
     private bool IssuePath(Vector3 destination)
     {
-        // Go ignores an unchanged target, even after that route failed.
+        // Cancel first: Go ignores the same target, even after that route failed.
         if (!trip.IsRunning)
         {
             trip.Cancel();

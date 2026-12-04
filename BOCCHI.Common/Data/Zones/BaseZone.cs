@@ -82,7 +82,6 @@ public abstract class BaseZone
 
     private long? nearbyCrystalsAtMs;
 
-    // Called from several handlers' scoring every frame; the object scan is reused for 200 ms.
     public List<KnowledgeCrystalData> GetNearbyKnowledgeCrystals()
     {
         long now = Environment.TickCount64;

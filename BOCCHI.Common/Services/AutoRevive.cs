@@ -91,7 +91,7 @@ public sealed class AutoRevive(
             return;
         }
 
-        // Event state may not survive death, so keep what was true while alive; a wrong release out of Forked Tower can't be undone.
+        // The event can end when you die, so remember it from before; leaving the Forked Tower by mistake can't be undone.
         diedInTower |= inTower;
         encounterAtDeath ??= encounter;
         fateAtDeath ??= fate;

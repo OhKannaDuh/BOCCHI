@@ -16,19 +16,19 @@ public static class DalamudLog
 
     public static readonly string[] Files = ["dalamud.old.log", "dalamud.log"];
 
-    // Keeps a chatty combat plugin from pushing BOCCHI's own lines out of the zip.
+    // Without a limit, a chatty combat plugin pushes BOCCHI's own lines out of the zip.
     public const int HelperEntries = 2000;
 
-    // XIVLauncher writes dalamud.log next to pluginConfigs; XIVLauncher.Core (Linux, Steam Deck) writes it to logs/.
+    // XIVLauncher puts dalamud.log next to pluginConfigs; on Linux and Steam Deck it is in logs/.
     public static string? FindFolder(string? root, Func<string, bool> exists) =>
         root == null ? null : new[] { root, Path.Combine(root, "logs") }.FirstOrDefault(x => exists(Path.Combine(x, "dalamud.log")));
 
-    // Dalamud's file sink has a 100 MB limit and no rollover: past it nothing more is written.
+    // Dalamud stops writing this log at 100 MB.
     public static bool IsFull(string path) => File.Exists(path) && new FileInfo(path).Length >= 100L * 1024 * 1024;
 
     public static List<string> Read(string path, IReadOnlyCollection<string> plugins, IReadOnlyCollection<string> helpers)
     {
-        // Dalamud keeps the file open for writing.
+        // Dalamud keeps this file open, so it must be opened shared.
         using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         using StreamReader reader = new(stream, Encoding.UTF8);
         return Filter(Lines(reader), plugins, helpers);
@@ -85,10 +85,10 @@ public static class DalamudLog
         return result;
     }
 
-    // Wrath writes thousands of verbose lines, which would push the reason it stopped out of the kept entries.
+    // Wrath writes thousands of verbose lines, which would push out the reason it stopped.
     private static bool Chatty(string line) => line.Contains(" [VRB] ", StringComparison.Ordinal);
 
-    // Dalamud's own load and unload errors for a plugin are tagged LocalPlugin.
+    // Dalamud tags its own load and unload errors for a plugin with LocalPlugin.
     private static bool Tagged(string line, IReadOnlyCollection<string> plugins) =>
         plugins.Any(x => line.Contains($"[{x}]", StringComparison.Ordinal)
                          || line.Contains("[LocalPlugin]", StringComparison.Ordinal) && line.Contains(x, StringComparison.Ordinal));

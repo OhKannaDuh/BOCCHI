@@ -57,7 +57,7 @@ public class WaitingForCriticalEncounterHandler
             return StatePriority.Never;
         }
 
-        // After arrival use the full red edge; the inset disc yanked you back from the rim.
+        // Once you have arrived the whole circle counts; the smaller one pulled you back from the edge.
         if (hasWaitLatch)
         {
             if (objects.LocalPlayer is { } latchedPlayer)

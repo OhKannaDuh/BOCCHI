@@ -49,26 +49,26 @@ public class InCombatHandler
             return StatePriority.Never;
         }
 
-        // InFate / InCriticalEncounter only take over for the goal; yielding to any other event left nothing fighting.
+        // Only yield to the FATE or CE you came for; yielding to any other left nothing fighting.
         if (IsInGoalActivity())
         {
             return StatePriority.Never;
         }
 
-        // Leave mid-FATE for CE drops the FATE goal; fighting on here outranked choosing the CE, so the FATE was never left.
+        // With "Leave mid-FATE for CE", fighting on here outranked the CE, so the FATE was never left.
         if (!memory.TryRemember<GoalMemory>(out GoalMemory _) && startableCriticalEncounters.FindStartable() != null)
         {
             return StatePriority.Never;
         }
 
-        // Pot chest farming also scores High and runs its own fight-or-keep-searching logic.
+        // Pot chest farming decides for itself whether to fight.
         if (memory.TryRemember<PotChestFarmMemory>(out PotChestFarmMemory _)
             || memory.TryRemember<PendingPotChestFarmMemory>(out PendingPotChestFarmMemory _))
         {
             return StatePriority.Never;
         }
 
-        // The pot wait forgets its memory on exit, so remember here or the two states flip every tick.
+        // The pot wait clears its memory when it ends; without this copy the two states swap every tick.
         defendingWaitSpot |= memory.TryRemember<WaitingForPotFateMemory>(out WaitingForPotFateMemory _)
             || memory.TryRemember<WaitingForCriticalEncounterMemory>(out WaitingForCriticalEncounterMemory _)
             || memory.TryRemember<WaitingForForkedTowerMemory>(out WaitingForForkedTowerMemory _)
@@ -78,7 +78,7 @@ public class InCombatHandler
             return AboveWaiting;
         }
 
-        // Stopping for every mob the route passed meant dismounting and fighting on the way to each FATE or CE.
+        // Fighting every mob along the route meant dismounting all the way to each FATE or CE.
         if (memory.TryRemember<GoalPathStepMemory>(out GoalPathStepMemory _))
         {
             bool canFight = KnowledgeThreat.CanFightAggro(objects);

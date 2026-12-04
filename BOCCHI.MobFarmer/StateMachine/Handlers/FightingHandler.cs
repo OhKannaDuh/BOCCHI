@@ -40,7 +40,7 @@ public class FightingHandler
     public override void Enter()
     {
         base.Enter();
-        // Stacking may still be walking — BossMod AI cannot dodge while vnav owns movement.
+        // Stop walking first: BossMod can't dodge while vnavmesh moves you.
         trip.Cancel();
         pathfinder.Stop();
         combat.EnableFighting();

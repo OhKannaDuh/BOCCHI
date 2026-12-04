@@ -109,7 +109,7 @@ public sealed class ForkedTowerRegistration(
         logger.Info("Forked Tower {Id} not registrable: {Reason} (live events: {Live})", zone.ForkedTowerEventId, reason, live);
     }
 
-    // The tower event id lingers on the pad and after a failed entry, so distance from the pad decides.
+    // The tower event stays set on the pad and after a failed entry, so the distance from the pad decides.
     private const float InsideTowerMinDistanceFromPad = 150f;
 
     public bool IsInsideTower()
@@ -130,7 +130,7 @@ public sealed class ForkedTowerRegistration(
     private bool MeetsKnowledgeRequirement()
     {
         int required = RequiredKnowledgeLevel(zones.GetZone());
-        // Unknown level is not treated as too low, so a missing read never blocks registration.
+        // An unreadable level doesn't count as too low, or registration is blocked.
         return required == 0
                || KnowledgeThreat.TryGetPlayerForayLevel(objects) is not { } level
                || level >= required;

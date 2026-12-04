@@ -59,7 +59,7 @@ public sealed class CofferLocationSyncService
             return;
         }
 
-        // Route planning calls this after every coffer; a forced download each time floods the server.
+        // Called after every coffer; downloading each time would flood the server.
         ushort territory = zones.GetZone().TerritoryType;
         bool stale = catalogTerritory != territory || DateTime.UtcNow - lastForcedRefreshUtc > TimeSpan.FromMinutes(2);
         if (stale)

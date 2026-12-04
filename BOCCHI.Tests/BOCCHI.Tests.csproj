@@ -21,7 +21,7 @@
         <ProjectReference Include="..\Ocelot\Ocelot.Chain\Ocelot.Chain.csproj"/>
     </ItemGroup>
 
-    <!-- The plugin projects compile against Dalamud without copying it; tests need the files next to them to load plugin types. -->
+    <!-- Tests need Dalamud's files next to them; the plugin projects don't copy them. -->
     <ItemGroup>
         <Reference Include="Dalamud">
             <HintPath>$(DalamudLibPath)Dalamud.dll</HintPath>

@@ -39,7 +39,7 @@ public class RepairStep
                 unsafe
                 {
                     AddonRepair* repair = gui.GetAddonByName<AddonRepair>("Repair");
-                    // Repair toggles the window, so casting again while it is open would close it.
+                    // Casting Repair again while its window is open closes it.
                     if (repair == null || !repair->AtkUnitBase.IsVisible)
                     {
                         Actions.Repair.Cast();

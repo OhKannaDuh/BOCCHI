@@ -287,7 +287,7 @@ public class IllegalModeTreasureFillerService
             return false;
         }
 
-        // CE open mid-pull: wait until combat clears so Pause does not soft-stop / dismount under aggro.
+        // Wait until combat ends: pausing the hunt mid-fight dismounts you among enemies.
         if (kind == "CE" && conditions[ConditionFlag.InCombat])
         {
             if (EzThrottler.Throttle("IllegalModeMapHuntYieldCombat", 60000))

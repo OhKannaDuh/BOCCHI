@@ -83,7 +83,7 @@ public class NpcRepairStep
 
             if (!repair->RepairAllButton->IsEnabled)
             {
-                // A disabled button while gear still needs repair means the UI is not ready, not success.
+                // A disabled button here means the window isn't ready yet, not that the repair is done.
                 if (repairService.ShouldRepair())
                 {
                     return StepResult.Failure("RepairAll not ready");
@@ -146,7 +146,7 @@ public class NpcRepairStep
         float dist = npc.Position.Distance2D(player.Position);
         if (dist > RepairNpc.InteractRadius)
         {
-            // Go ignores an unchanged target, even after that route failed.
+            // Cancel first: Go ignores the same target, even after that route failed.
             if (!walk.IsRunning && EzThrottler.Throttle("NpcRepair::Path", 1000))
             {
                 walk.Cancel();

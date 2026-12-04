@@ -69,7 +69,7 @@ public class TriagingHandler
 
         if (memory.TryRemember<TriagingMemory>(out TriagingMemory _))
         {
-            // Stay Critical through combat so Returning cannot steal the raise.
+            // Must stay Critical in combat, or Returning interrupts the raise.
             return StatePriority.Critical;
         }
 
@@ -185,7 +185,7 @@ public class TriagingHandler
 
         if (distance > RaiseableCorpses.CastRangeYalms)
         {
-            // Asking for the same body again after a failed trip does nothing, so triage stood still until its timeout.
+            // MTR ignores a second request for the same body, and triage then stood still until its timeout.
             if (trip.Failed && trip.Target.Distance2D(corpse.Position) <= 2f)
             {
                 logger.Info("Triage Mode: cannot reach a fallen player — trying the next one");

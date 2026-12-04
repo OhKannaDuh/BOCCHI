@@ -59,7 +59,6 @@ public sealed class PotChestLocationSyncService
     public IReadOnlyList<PotChestData> GetRerollPads(IZone zone) =>
         CachedPool(zone, 0, isReroll: true, () => MergeRerollPool(zone, zone.GetRerollPotChestData()));
 
-    // The pot chest farm asks every frame; the merge is only redone when the shared pad list changes.
     private IReadOnlyList<PotChestData> CachedPool(IZone zone, int fateId, bool isReroll, Func<IReadOnlyList<PotChestData>> build)
     {
         lock (poolsGate)

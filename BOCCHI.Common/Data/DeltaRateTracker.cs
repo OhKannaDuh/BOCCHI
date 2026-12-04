@@ -41,7 +41,7 @@ public sealed class DeltaRateTracker(Func<TimeSpan> getTrackedWindow, Func<DateT
                 return 0;
             }
 
-            // The hour is counted in time spent in Occult Crescent; a wall-clock hour let a break pull the rate down.
+            // Count only time spent in Occult Crescent, or a break lowers the rate.
             long windowGained = SumSince(elapsed - RateHour);
             if (elapsed < RateHour)
             {
@@ -103,7 +103,7 @@ public sealed class DeltaRateTracker(Func<TimeSpan> getTrackedWindow, Func<DateT
 
         if (delta < 0)
         {
-            // Keep the value from before the first drop, so a dip over several reads is not counted as income when it comes back.
+            // Keep the value from before the first drop, or getting it back counts as income.
             if (valueBeforeDrop == null || (clock?.Invoke() ?? DateTime.UtcNow) - dropAt > RecoveryWindow)
             {
                 valueBeforeDrop = lastValue;

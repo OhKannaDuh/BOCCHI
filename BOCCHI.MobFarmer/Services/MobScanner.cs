@@ -69,7 +69,7 @@ public class MobScanner
             return;
         }
 
-        // Measured from your position, each pull reaches a bit further and the farm drifts until early pulls give up the chase.
+        // Measure from the farm spot, not from you, or the farm drifts away with each pull.
         Vector3 center = farmerRunning ? mobFarmer.StartingPoint : player.Position;
         // Older settings files can hold up to 1000 from before the slider was capped.
         float range = Math.Min(config.MaxEuclideanDistance, 100f);
@@ -85,7 +85,7 @@ public class MobScanner
                 }
 
                 BattleChara* battleChara = (BattleChara*)o.Address;
-                // Level 0 = foray info unavailable; don't filter those out.
+                // Level 0 means unknown, so don't filter it out.
                 byte level = battleChara->ForayInfo.Level;
                 if (level > 0 && level > config.MaxMobLevel)
                 {

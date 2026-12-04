@@ -166,7 +166,6 @@ public class PotsTreasureService
 
         if (Running && !ManagedByMobFarmer)
         {
-            // Standalone P&T already on — do not hijack.
             return false;
         }
 
@@ -275,7 +274,7 @@ public class PotsTreasureService
             return;
         }
 
-        // Leave OC: Automator.Update also turns the mode off; do not Toggle here (race flips it back on).
+        // Don't Toggle here: Automator also turns the mode off when you leave, and the second one turns it back on.
         if (!zones.GetZone().IsOccultCrescentZone())
         {
             SoftPauseMovement();

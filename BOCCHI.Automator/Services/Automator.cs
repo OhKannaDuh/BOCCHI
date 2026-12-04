@@ -292,7 +292,7 @@ public class Automator
 
     public void Update()
     {
-        // Tracked while off too, so starting Illegal Mode by hand inside the tower is not undone.
+        // Must also run while off, or Illegal Mode started by hand inside the tower is switched off again.
         bool insideTower = forkedTower.IsInsideTower();
         bool justEnteredTower = insideTower && !wasInsideForkedTower;
         wasInsideForkedTower = insideTower;
@@ -355,7 +355,7 @@ public class Automator
         {
             if (!validator.Validate(goal.Goal))
             {
-                // Only after taking part: a pot dropped en route has no Cache Me, and waiting for it parks us among high-level mobs.
+                // Only after taking part in the FATE; otherwise it waits among high-level mobs for a buff that never comes.
                 if (goal.Goal.GoalType is FateGoal fateGoal
                     && memory.TryRemember<CommittedFateMemory>(out CommittedFateMemory committed)
                     && committed.IsFor(fateGoal.id))

@@ -81,7 +81,7 @@ public sealed class CampReturnSession(
 
         if (chain is not null)
         {
-            // Do not vnav.Stop() while the Return chain owns movement — that stuttered every tick.
+            // Don't call vnav.Stop() while Return is running; it stuttered every tick.
             if (!chain.IsCompleted)
             {
                 return TickResult.InProgress;

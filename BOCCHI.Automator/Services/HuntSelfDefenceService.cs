@@ -85,7 +85,7 @@ public sealed class HuntSelfDefenceService
             carrots.Pause();
         }
 
-        // Pots & Treasure keeps its own rotation session prepared; tearing that down would leave its FATEs without one.
+        // Pots & Treasure has its own rotation ready; tearing that down would leave its FATEs without one.
         ownsRotation = !rotation.IsPrepared;
         if (ownsRotation)
         {
@@ -110,7 +110,7 @@ public sealed class HuntSelfDefenceService
 
         Defending = false;
         rotation.DisableAi();
-        // Another mode may have prepared the shared session since; tearing it down would leave that mode without a rotation.
+        // Another mode may use this rotation by now; tearing it down would leave that mode without one.
         if (ownsRotation && rotation.SessionGeneration == ownedGeneration)
         {
             rotation.TeardownForIllegalMode();

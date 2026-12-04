@@ -10,7 +10,6 @@
         <DefineConstants>DEBUG;TRACE;</DefineConstants>
     </PropertyGroup>
 
-    <!-- Translations -->
     <ItemGroup>
         <None Include="..\Ocelot\Translations\**">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>

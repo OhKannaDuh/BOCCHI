@@ -266,7 +266,7 @@ public sealed class PotChestFarmMemory
 
     public bool HasOpenedChest { get; set; }
 
-    // After the first chest the leftover spots belong to the first pot; the second-chance spots are a different list.
+    // After the first chest the leftover spots are the first pot's; the second chest has its own list.
     public void DropFirstPotCandidates()
     {
         if (HasOpenedChest && !OnRerollPool)

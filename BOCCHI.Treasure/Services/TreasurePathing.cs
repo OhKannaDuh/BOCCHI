@@ -46,7 +46,7 @@ public static class TreasurePathing
             return true;
         }
 
-        // Same floor only: using the player's Y under an island snapped the pad 50y down and looped.
+        // Same floor only: under an island this snapped the spot 50 y down and looped.
         if (MathF.Abs(pathable.Y - playerY) <= MaxSnapDeltaY)
         {
             Vector3 atPlayerAltitude = pathable with { Y = playerY };
@@ -85,7 +85,7 @@ public static class TreasurePathing
         seed.Distance2D(snapped) <= SnapExtentXZ * 1.5f
         && MathF.Abs(seed.Y - snapped.Y) <= MaxSnapDeltaY;
 
-    // Not PointOnFloor: it returns ground well outside its box, which sent pot trips up to 11y beside the coffer.
+    // Not PointOnFloor: it can return ground far outside its box, and pot trips ended up to 11 y off.
     private static bool TrySnap(IVNavmeshIpc vnav, Vector3 seed, out Vector3 snapped) =>
         vnav.TryFindPointOnMesh(seed, SnapExtentXZ, SnapExtentY, out snapped);
 }

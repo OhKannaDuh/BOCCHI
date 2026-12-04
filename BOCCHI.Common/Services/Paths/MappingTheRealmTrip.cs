@@ -48,7 +48,7 @@ public sealed class MappingTheRealmTrip(
 
     private Vector3? failedObjectAt;
 
-    // A fight during Return-first must not hold a caller that waits on IsRunning until the 120 s Return timeout.
+    // Don't count Return as running in combat, or callers wait for its 120 s timeout.
     public bool IsRunning => (returning is { IsCompleted: false } && !conditions[ConditionFlag.InCombat]) || route is { IsCompleted: false };
 
     public bool HeadsForObject => IsRunning && objectId != null;
@@ -59,7 +59,7 @@ public sealed class MappingTheRealmTrip(
 
     public bool Arrived => route is { IsCompletedSuccessfully: true } done && done.Result?.IsSuccess == true;
 
-    // MTR fails a trip it ended beside an object it can't target (a carrot while mounted) or beside ground it doesn't know.
+    // MTR can report a failure while you stand next to an object it can't target or ground it doesn't know.
     public bool Reached(Vector3 player, Vector3 point, float within) =>
         Arrived
         || (Failed && player.Distance2D(point) <= within && MathF.Abs(player.Y - point.Y) <= SameFloorHeight);
@@ -68,7 +68,7 @@ public sealed class MappingTheRealmTrip(
     {
         lastAskedMs = Environment.TickCount64;
 
-        // An object trip that failed and is asked for again only fails again; walk to the area around it instead.
+        // The same object trip would only fail again, so walk to the area around it.
         if (failedObjectAt is { } failedAt)
         {
             if (failedAt.Distance2D(destination) > 2f)
@@ -81,7 +81,7 @@ public sealed class MappingTheRealmTrip(
             }
         }
 
-        // A coffer or carrot at the edge of the loaded area drops in and out (and its radius with it); restarting each time looped every 1.5 s.
+        // A coffer or carrot at the edge of view comes and goes; restarting each time looped every 1.5 s.
         bool objectChanged = baseId != null && objectId != baseId;
         bool sameRadius = this.radius == radius || (baseId == null && objectId != null);
         if (asked && target.Distance2D(destination) <= 2f && sameRadius && Equals(options, movement) && !objectChanged)
@@ -123,10 +123,10 @@ public sealed class MappingTheRealmTrip(
         StartRoute();
     }
 
-    // A finished pad, a Return or a Treasure Sight cast stops asking for the trip without cancelling it.
+    // Some callers stop asking for a trip without cancelling it.
     public void CancelIfUnused()
     {
-        // Callers skip the aethernet load screen; cancelling there made the next trip Return to camp again, in a loop.
+        // Don't cancel on a load screen: the next trip then returned to camp again, in a loop.
         if (conditions[ConditionFlag.BetweenAreas] || conditions[ConditionFlag.BetweenAreas51])
         {
             lastAskedMs = Environment.TickCount64;
@@ -141,7 +141,7 @@ public sealed class MappingTheRealmTrip(
 
     public void Cancel(bool retryObject = false)
     {
-        // A hunt stops its chains before calling this (Treasure Sight), and a fight breaks a route that works; counting either as failed made the next trip stop short of the coffer.
+        // Only a real failure counts; after a trip stopped by a hunt or a fight, the next one ended short of the coffer.
         if (Failed && objectId != null && !retryObject && route is not { IsCompletedSuccessfully: true, Result.IsCanceled: true })
         {
             failedObjectAt = target;

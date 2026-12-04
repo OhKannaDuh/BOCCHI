@@ -92,7 +92,7 @@ internal static class IllegalModeActivityWork
         return memory.TryAdd(new BuffSupportJobMemory(current.Id));
     }
 
-    // A hunt takes over travel completely; a Return queued before it would fire the moment the hunt pauses.
+    // A Return still queued from before would go off as soon as the hunt pauses.
     public static void ForgetLatchesForHunt(IAutomatorMemory memory)
     {
         ForgetTravelLatches(memory);

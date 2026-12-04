@@ -210,7 +210,7 @@ public class TreasureHunterService
             return;
         }
 
-        // You may be back at base camp now; walking straight to the old coffer from there is the long way.
+        // You may be at base camp now, so the old route no longer fits.
         if (wasDown)
         {
             wasDown = false;
@@ -367,7 +367,7 @@ public class TreasureHunterService
                 return;
             }
 
-            // Re-planning stops the running leg, so later empty spots just leave the list.
+            // Don't re-plan here: it stops the current walk.
             steps.RemoveAll(s => s.Type == HuntPathfinderStepType.WalkToNode
                                  && checkedNodeIds.Contains(s.NodeId)
                                  && steps.IndexOf(s) > StepIndex);
@@ -935,7 +935,7 @@ public class TreasureHunterService
             return false;
         }
 
-        // Each coffer's route can lead toward the other first, so straight-line distance swapped two coffers every 3 s.
+        // Going by straight-line distance made the hunt swap between two coffers every 3 s.
         List<uint> nearby = FindAllLiveNearbyPreferNodes(
             GetDivertCandidateNodes(current).Where(id => LiveDivert.MayReturnTo(id, divertedFromNodeIds, checkedNodeIds)).ToList());
         if (nearby.Count == 0)
@@ -949,7 +949,7 @@ public class TreasureHunterService
             return false;
         }
 
-        // Matched like the current goal; the nearest coffer within 120 y could be the other spot's, so two coffers swapped every 3 s.
+        // Match by spot: the nearest coffer can belong to another spot, and the hunt swapped between the two.
         IGameObject? present = FindTreasureForLayout(layout.Position, nearbyId);
         if (present == null || OpenTreasureCofferChain.IsOpenedOrLooted(present))
         {
@@ -963,7 +963,7 @@ public class TreasureHunterService
             return false;
         }
 
-        // Stuck / unpathable pads must stay skipped — reclaiming them loops the wind jump.
+        // Unreachable coffers must stay skipped, or the hunt keeps going back to them.
         if (stuckSkippedNodeIds.Contains(nearbyId))
         {
             return false;
@@ -1081,7 +1081,7 @@ public class TreasureHunterService
         bool dueForRefresh = !pendingStartSight
                              && steps.Count > 0
                              && StepIndex < steps.Count
-                             // Counting only opened coffers meant empty and unreachable spots never brought the next cast.
+                             // Count empty and unreachable spots too, or the next Treasure Sight never comes.
                              && checkedNodeIds.Count - checkedAtLastSight >= config.TreasureSightEveryNLocations;
 
         if (!dueForStart && !dueForRefresh)
@@ -1449,7 +1449,7 @@ public class TreasureHunterService
 
     private void SkipUnreachable(uint nodeId, string reason)
     {
-        // Against a wall every trip fails at once, and the hunt skipped one reachable coffer after another.
+        // Against a wall every trip fails at once, and the hunt skipped coffer after coffer.
         bool stuckInPlace = lastFailedTripFrom is { } from
                             && from.Distance2D(player.Position) <= 2f
                             && !zones.GetZone().IsInBasecamp();

@@ -15,7 +15,7 @@ public static class PhantomJobChangeGate
 
     public static void NoteCombatEnded() => combatClearedUtc = Now();
 
-    // Must run every frame (PhantomJobCombatTracker): callers that only ask after combat miss the edge.
+    // Must run every frame, or it misses the moment combat ends.
     public static void Track(bool inCombat)
     {
         if (wasInCombat && !inCombat)

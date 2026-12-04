@@ -1,7 +1,7 @@
-/** Hamlet basement ~−162. Unload ghosts −500 to −980. Match TreasurePathing.UnloadAltitudeMax. */
+// Must match TreasurePathing.UnloadAltitudeMax; the lowest real spot is about -162.
 export const MIN_VALID_WORLD_Y = -250;
 
-/** Both Occult Crescent maps span ±1024 yalms; shipped spots reach ±968 and y 260 at most. */
+// Both maps reach 1024 yalms from the centre; the highest spot is at 260.
 const MAX_WORLD_XZ = 1024;
 const MAX_WORLD_Y = 500;
 

@@ -1,4 +1,3 @@
-# Local wrangler / npm (paths are relative to this file)
 node_modules/
 .wrangler/
 dist/

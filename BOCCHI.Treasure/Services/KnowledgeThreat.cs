@@ -37,7 +37,7 @@ public static class KnowledgeThreat
             }
         }
 
-        // ForayInfo.Level follows zone sync here; using it made Hide fire on mobs that won't aggro you.
+        // Don't use ForayInfo.Level here: it follows zone sync and made Hide trigger for harmless mobs.
         if (OccultCrescentHelper.IsStateAvailable())
         {
             return null;

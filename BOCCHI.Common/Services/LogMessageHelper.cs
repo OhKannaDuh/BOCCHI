@@ -24,7 +24,7 @@ public static class LogMessageHelper
         int i = 0;
         while (i < raw.Length)
         {
-            // Slice so ^ anchors at the current parse position (Match(raw, i) still anchors ^ to string start).
+            // ^ only matches at the start of a string, so cut the text off at the current position.
             string rest = raw[i..];
             Match num = NumPlaceholder.Match(rest);
             if (num.Success)

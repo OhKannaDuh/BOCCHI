@@ -35,11 +35,9 @@ import { MIN_VALID_WORLD_Y } from "./worldBounds";
 
 const MAX_REQUEST_BYTES = 8 * 1024;
 const CANDIDATE_STATUSES = new Set(["pending", "review", "accepted", "rejected"]);
-/** Drop pot_cycles older than this (seconds). Must exceed GET max age. */
+// Must be longer than POT_CYCLE_MAX_AGE_SECONDS, or live pot timers are deleted.
 const POT_CYCLE_RETAIN_SECONDS = 2 * 60 * 60;
-/** Drop processed coffer/carrot rows older than this (days). Candidates keep last centroid. */
 const PROCESSED_OBSERVATION_RETAIN_DAYS = 14;
-/** Paid D1: prune in large batches until caught up (was capped for free-tier write budget). */
 const POT_CYCLE_PRUNE_BATCH = 25_000;
 const POT_CYCLE_PRUNE_MAX_ROUNDS = 20;
 
@@ -1107,7 +1105,6 @@ async function runStep<T>(name: string, run: () => Promise<T>): Promise<T | null
   }
 }
 
-/** Paid D1: delete stale pot_cycles in large rounds until caught up. */
 async function pruneStalePotCycles(env: Env): Promise<{ deleted: number; rounds: number }> {
   const cutoffUnix = Math.floor(Date.now() / 1000) - POT_CYCLE_RETAIN_SECONDS;
   let deleted = 0;
@@ -1135,7 +1132,6 @@ async function pruneStalePotCycles(env: Env): Promise<{ deleted: number; rounds:
   return { deleted, rounds };
 }
 
-/** Drop clustered coffer/carrot/pot-chest rows (and their member links) older than the retain window. */
 async function pruneProcessedObservations(
   env: Env,
 ): Promise<{ coffers: number; carrots: number; potChests: number }> {

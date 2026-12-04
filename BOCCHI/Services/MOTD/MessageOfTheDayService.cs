@@ -35,7 +35,7 @@ public class MessageOfTheDayService(IChatGui chat, IClientState client, IFramewo
     {
         client.Login += OnLogin;
 
-        // Do not chat.Print during plugin StartHost — that can deadlock the load with no error.
+        // Don't print to chat during plugin start; it can deadlock the load without an error.
         if (client.IsLoggedIn)
         {
             framework.RunOnTick(PrintMotdOnce);

@@ -30,7 +30,7 @@ public class HuntTreasureSightChain
     {
         SupportJob freelancer = supportJobs.Create(SupportJobId.PhantomFreelancer);
 
-        // The recipe is shared by every run; per-run values live here so a new run cannot wipe an older one's.
+        // Every run shares this recipe, so values for one run must stay local.
         var castState = new CastState();
 
         return chain
@@ -181,7 +181,7 @@ public class HuntTreasureSightChain
 
     private bool TryRestore(SupportJobId? restoreId)
     {
-        // Never swap while still casting — job change cancels Treasure Sight.
+        // Never change jobs while casting; it cancels Treasure Sight.
         if (IsCasting())
         {
             return false;
@@ -223,7 +223,7 @@ public class HuntTreasureSightChain
             }
             finally
             {
-                // After the last await this can be any thread; the job change must run on the game thread.
+                // This can be any thread by now; the job change needs the game thread.
                 await Svc.Framework.RunOnFrameworkThread(() => owner.TryRestorePhantomJob(state));
             }
 

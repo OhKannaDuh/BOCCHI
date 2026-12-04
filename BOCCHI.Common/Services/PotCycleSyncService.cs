@@ -509,7 +509,7 @@ public sealed class PotCycleSyncService
         lastFetchedInstanceKey = null;
         fetchMissRetryUntilUtc = DateTime.MinValue;
 
-        // Do not clear the pot timer on FATE churn; wiping it showed "next pot: unknown".
+        // Don't clear the pot timer here; it then showed "next pot: unknown".
         if (firstKey)
         {
             logger.Debug("instance key from fate={FateId} epoch={Epoch} key={KeyPrefix}…", fingerprintFateId, fingerprintStartEpoch, instanceKey[..8]);
@@ -549,7 +549,7 @@ public sealed class PotCycleSyncService
         fetchRateLimitDelay = FetchRateLimitMinDelay;
         loggedFetchRateLimit = false;
 
-        // A new zone visit must not keep the previous instance's pot clock, or pots are left for too early or late.
+        // Drop the last visit's pot timer, or pots are left for too early or too late.
         potCycles.Invalidate(territory, "new island/instance fingerprint");
     }
 

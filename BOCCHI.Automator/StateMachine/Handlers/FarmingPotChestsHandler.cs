@@ -151,7 +151,7 @@ public class FarmingPotChestsHandler
         }
 
         bool inCombat = conditions[ConditionFlag.InCombat];
-        // Another FATE's mobs keep coming; fighting them inside it got the pot NPC killed on the way to the coffer.
+        // Don't fight inside another FATE: its mobs keep coming and got the pot NPC killed.
         bool insideOtherFate = fateContext.GetFateId() is { } fate && fate != farm.FateId;
         bool chased = outrun.Update(inCombat && !insideOtherFate, DateTimeOffset.UtcNow);
         // With combat set to None nothing would fight; standing still only gets you killed.
@@ -161,7 +161,7 @@ public class FarmingPotChestsHandler
                           && (KnowledgeThreat.CanFightAggro(objects) || chased);
         if (activeChain is { IsCompleted: false })
         {
-            // Open/travel chains used to return before self-defence — aggro mid-open left AI off.
+            // Must come before the open and travel checks, or a mob attacking mid-open is not fought.
             if (fightAggro)
             {
                 chainManager.CancelAll();
@@ -444,7 +444,7 @@ public class FarmingPotChestsHandler
 
     private bool TryUseElixir(PotChestFarmMemory farm)
     {
-        // Game recast is ~5s — keep throttle slightly above so UseItem is not spammed on CD.
+        // The item has a 5 s recast; a shorter throttle spams it.
         if (!InventoryItemAssist.TryUse(
                 PotTreasureIds.MagicalElixirItemId,
                 "PotTreasure::MagicalElixir",
@@ -545,7 +545,7 @@ public class FarmingPotChestsHandler
         Vector3 target = farm.Candidates.Peek().Position;
         IGameObject? live = FindUnopenedRevealNear(target) ?? FindUnopenedChestNear(target);
         Vector3 pathTarget = live?.Position ?? target;
-        // Arrive at the snapped mesh point; aiming at an off-mesh pad left us re-pathing in place.
+        // Go to the snapped point; aiming at a spot off the mesh kept re-pathing in place.
         if (!TreasurePathing.TryResolvePathable(pathTarget, player.Position.Y, vnav, skipIfOffMesh: live == null, out Vector3 pathable))
         {
             logger.Warning(
@@ -559,7 +559,7 @@ public class FarmingPotChestsHandler
 
         float distance = player.Position.Distance2D(pathable);
 
-        // The chest only reveals and opens from close by; the 5 y ring alone left it standing too far out.
+        // The chest only appears from close by; stopping 5 y away was too far.
         if (distance > OpenTreasureCofferChain.MaxOpenAttemptDistance && !ArrivedNear(pathable))
         {
             farm.SettledAtUtc = DateTimeOffset.MinValue;
@@ -576,7 +576,7 @@ public class FarmingPotChestsHandler
             return;
         }
 
-        // Stopping a finished trip drops its arrival, and the next tick starts it again, so the settle never completes.
+        // Only stop a running trip: stopping a finished one forgets that it arrived, and it starts over.
         if (trip.IsRunning)
         {
             StopWalking();
@@ -614,10 +614,10 @@ public class FarmingPotChestsHandler
         SkipCurrentCandidate(farm);
     }
 
-    // MTR may stop further out than asked when it widened the area after a failure; that is as close as it gets.
+    // MTR may stop further out than asked; that is as close as it gets.
     private bool ArrivedNear(Vector3 target) => trip.Arrived && trip.Target.Distance2D(target) <= 2f;
 
-    // Asking MTR again for the same spot does nothing, so a trip that stopped within the opener's reach has to open from there.
+    // MTR ignores a second request for the same spot, so open from where the trip stopped if that is in reach.
     private bool CloseEnoughToOpen(Vector3 coffer)
     {
         float distance = player.Position.Distance2D(coffer);
@@ -654,7 +654,7 @@ public class FarmingPotChestsHandler
                 return;
             }
 
-            // 2D — reveal Y ≈ -500 made 3D distance ~500y and blocked open forever.
+            // 2D distance: the chest's height can read about -500, so in 3D you never got close enough.
             if (!CloseEnoughToOpen(reveal.Position))
             {
                 if (!EnsurePathing(reveal.Position, allowRemount: false, baseId: reveal.BaseId))
@@ -886,14 +886,14 @@ public class FarmingPotChestsHandler
             return true;
         }
 
-        // Each pot has just this one spot, so a failed route is retried, not skipped; asking for the same ground again only fails again.
+        // Retry, don't skip: each pot has only this spot. MTR needs the cancel before it tries again.
         if (trip.Failed)
         {
             logger.Debug("Pot treasure: MappingTheRealm could not reach {Pos:F0} — retrying", pathable);
             trip.Cancel();
         }
 
-        // Switching to on foot inside 15 y restarted the trip and got you off the mount at every pot spot.
+        // Switching to walking within 15 y restarted the trip and dismounted you at every pot spot.
         if (trip.IsRunning && trip.Target.Distance2D(pathable) <= 1.5f && !hide.Required && !ninjaHide.IsStealthed)
         {
             return true;
@@ -904,7 +904,7 @@ public class FarmingPotChestsHandler
                         && distance > 15f
                         && !hide.Required
                         && !(ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(hide.StillThreatened));
-        // MTR finds no ground beside some pot coffers, so area trips stopped ~6 y out; an object trip walks up to the coffer.
+        // MTR finds no ground beside some pot chests and stopped 6 y short, so go to the chest itself.
         trip.Go(pathable, arriveRadius, mayMount ? null : MovementOptions.OnFoot, baseId, returnFirst: mayMount);
         return true;
     }
@@ -919,7 +919,7 @@ public class FarmingPotChestsHandler
         }
 
         Vector3 position = TreasurePathing.PathablePosition(chest.Position, player.Position.Y);
-        // Prefer reveal BaseIds — pot reveals are EventObj, not ObjectKind.Treasure.
+        // Pot chests are EventObj, not Treasure, so match them by base id.
         activeChain = chainManager.Manage(
             chains.Create("PotChestFarm::Open")
                 .Then<OpenTreasureCofferChain, TreasureOpenTarget>(
@@ -989,7 +989,7 @@ public class FarmingPotChestsHandler
 
         if (reveal == null)
         {
-            // Reveals stay untargetable until in interact range — filtering on it left us idle 7y out until Cache Me expired.
+            // Pot chests can't be targeted until you are close; waiting for that left you standing 7 y away.
             IGameObject? untargetable = FindRevealNear(origin);
             if (untargetable != null
                 && player.Position.Distance2D(untargetable.Position) <= OpenTreasureCofferChain.OffMeshFinishRange
@@ -1092,7 +1092,7 @@ public class FarmingPotChestsHandler
             source = "re-acquired";
         }
 
-        // After a reload, or a missed "second chest" message, the hints point at second-chance spots the first-chest set can't match.
+        // After a reload the hints can already be for the second chest, which has its own list of spots.
         if (survivors.Count == 0 && !farm.OnRerollPool && ShouldIncludeRerolls)
         {
             List<PotTreasureCandidate> secondChance = PotTreasureFilter.Narrow(
@@ -1170,7 +1170,7 @@ public class FarmingPotChestsHandler
         DrinkElixirForSecondChance(farm);
     }
 
-    // The first pot's readings used up the elixir tries, so the second chest was searched blind from the nearest spot.
+    // The first chest used up the elixir tries, so the second one was searched without hints.
     private void DrinkElixirForSecondChance(PotChestFarmMemory farm)
     {
         if (farm.Mode != PotChestFarmMode.Smart)
@@ -1361,7 +1361,7 @@ public class FarmingPotChestsHandler
                 continue;
             }
 
-            // A field bronze/silver coffer near a pot spot was taken for the pot chest, opened and uploaded as a pot spot.
+            // A normal coffer near a pot spot was opened and uploaded as the pot chest.
             if (data.GetExcelSheet<Lumina.Excel.Sheets.Treasure>().TryGetRow(obj.BaseId, out Lumina.Excel.Sheets.Treasure row)
                 && TreasureCoffer.IsBronzeOrSilverSgb(row.SGB.RowId))
             {
@@ -1372,7 +1372,7 @@ public class FarmingPotChestsHandler
         }
     }
 
-    // Distance2D — reveal objects can sit at a bogus Y, so 3D compares miss them.
+    // 2D distance: a pot chest's height can be wrong, and 3D then misses it.
     private IGameObject? FindChestNear(Vector3 position) =>
         GameObjectNearest.Find2D(tickChests, position, ChestSearchRadius);
 

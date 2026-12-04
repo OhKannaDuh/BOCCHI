@@ -60,7 +60,7 @@ public class ReturningHandler
 
         if (memory.TryRemember<ReturningStateMemory>(out ReturningStateMemory _))
         {
-            // Return cannot be cast in combat; holding this priority left you standing still while being hit.
+            // Return can't be cast in combat; waiting for it here left you standing still while being hit.
             return conditions[ConditionFlag.InCombat]
                    && config.CombatAutorotation.UsesCombatAutomation()
                    && KnowledgeThreat.CanFightAggro(objects)
@@ -137,7 +137,7 @@ public class ReturningHandler
         vnav.Stop();
         addons.RegisterListener(AddonEvent.PostSetup, "SelectYesno", SelectYesNoListener);
 
-        // Refresh the latch, or a long Triage expires its cast budget and Return is skipped.
+        // Restart the timer, or a long Triage uses it up and Return is skipped.
         if (memory.TryRemember<ReturningStateMemory>(out ReturningStateMemory prior))
         {
             TimeSpan delay = prior.IsReadyToCast()
@@ -231,7 +231,7 @@ public class ReturningHandler
             }
         }
 
-        // Return is blocked in combat; holding priority left you standing still while hit.
+        // Return can't be cast in combat; waiting for it here left you standing still while being hit.
         if (conditions[ConditionFlag.InCombat])
         {
             if (EzThrottler.Throttle("ReturningHandler::Combat", 5000))

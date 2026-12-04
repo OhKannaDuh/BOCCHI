@@ -50,7 +50,7 @@ public sealed class ShoppingService(
     private bool forcedSession;
     private DateTimeOffset buyCooldownUntil = DateTimeOffset.MinValue;
 
-    // Everything else is paused while shopping holds priority, so a Return or purchase that never ends must give up.
+    // Everything else waits for shopping, so a trip that never ends must give up.
     private static readonly TimeSpan MaxSession = TimeSpan.FromMinutes(10);
 
     private DateTimeOffset? activeSinceUtc;
@@ -73,7 +73,7 @@ public sealed class ShoppingService(
         }
 
         logger.Debug("[Shopping] ForceStop");
-        // No NotifyShoppingEnded here: Emergency Stop is mid-teardown and must not resume hunts.
+        // Don't call NotifyShoppingEnded here: it would resume the hunts Emergency Stop is stopping.
         AbortShopping(resumeAutomation: false, cancelKnightshopper: true);
     }
 
@@ -289,7 +289,7 @@ public sealed class ShoppingService(
                 start.Result,
                 start.Message);
 
-            // Busy and IPC deny (NotAllowed / unknown) used to leave shopping claimed and retry every tick.
+            // Without this wait, a refused request was tried again every tick.
             TimeSpan cooldown = start.Result == StartResult.Busy
                 ? TimeSpan.FromSeconds(5)
                 : DefaultBuyCooldown;

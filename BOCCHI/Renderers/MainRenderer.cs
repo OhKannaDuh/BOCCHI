@@ -115,7 +115,7 @@ public class MainRenderer
             DrawTabBody(tab, tabRenderers);
         }
 
-        // A hidden tab can't be selected; don't keep the request for a later frame.
+        // Drop the request, or a hidden tab opens in a later frame.
         pendingTab = null;
     }
 

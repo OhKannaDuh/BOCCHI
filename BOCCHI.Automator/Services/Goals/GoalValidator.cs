@@ -169,7 +169,7 @@ public class GoalValidator
         Fate? live = fateRepository.Snapshot().FirstOrDefault(f => f.Id == id);
         bool registered = fateContext.GetFateId() == id;
 
-        // Pots & Treasure forces late pots; progress/time skip here caused inject↔drop thrash.
+        // Don't skip late pots here: Pots & Treasure picks them again at once, and the two keep fighting.
         if (!registered && live != null && !(potsOnly && isPot))
         {
             if (fatesConfig.ShouldSkipByProgress(live.Progress))

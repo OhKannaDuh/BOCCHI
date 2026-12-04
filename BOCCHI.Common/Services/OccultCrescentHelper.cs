@@ -45,7 +45,7 @@ public static unsafe class OccultCrescentHelper
 
     private static (Dictionary<uint, bool> Unlocked, bool HasEntries)? unlockSnapshot;
 
-    // Route planning continues after awaits off the framework thread, where the teleport agent must not be read.
+    // Route planning runs off the game thread, where the teleport agent must not be read.
     public static void SnapshotAethernetUnlocks()
     {
         Dictionary<uint, bool> unlocked = [];

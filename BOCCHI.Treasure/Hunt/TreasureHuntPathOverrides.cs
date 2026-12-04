@@ -7,9 +7,9 @@ public static class TreasureHuntPathOverrides
     // Also remove a pad added here from treasure_route.json, or the route still walks to it.
     private static readonly HashSet<(ZoneId Zone, uint NodeId)> UnreachableNodes =
     [
-        // Unhallowed Hamlet basement — vnav cannot finish the stair run reliably; high death risk.
+        // Unhallowed Hamlet basement: the stairs often fail and it is deadly.
         (ZoneId.NorthHorn, 2072u),
-        // Wanderer's Haven ledge — the stuck-jump can't climb it; re-enable once an approach point is measured.
+        // Wanderer's Haven ledge: can't be climbed.
         (ZoneId.SouthHorn, 1842u),
     ];
 

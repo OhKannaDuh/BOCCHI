@@ -278,7 +278,7 @@ public class AutomationModeGuard
 
     private void SoftSuspendForShopping()
     {
-        // Crystal walks share the camp pad with the antiquarian and must not keep owning movement.
+        // Stop the crystal walk, or it fights with shopping over movement.
         if (buffRunner.IsRunning)
         {
             buffRunner.Stop();

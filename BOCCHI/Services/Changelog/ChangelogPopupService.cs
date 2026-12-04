@@ -17,7 +17,7 @@ public sealed class ChangelogPopupService
 
     public void OnStart()
     {
-        // Deferred off StartHost like the MOTD, or loading can deadlock.
+        // Wait a frame: opening this during plugin start can deadlock the load.
         framework.RunOnTick(TryShowOnce);
     }
 

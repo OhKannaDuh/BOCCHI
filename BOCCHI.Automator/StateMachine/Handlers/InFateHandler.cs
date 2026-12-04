@@ -99,7 +99,7 @@ public class InFateHandler
 
     public override void Exit(AutomatorState next)
     {
-        // Drop SuspendTravel first, or DisableAi leaves combat on while down.
+        // Clear this first, or combat stays on while you are dead.
         if (next == AutomatorState.Dead)
         {
             memory.Forget<SuspendTravelForActivityMemory>();

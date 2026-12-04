@@ -49,7 +49,7 @@ public sealed class NinjaHideAssist(
 
     private DateTime? quietSinceUtc;
 
-    // The threat check flips often; swapping back at once dropped Hide and waited out the 20 s recast again.
+    // Don't swap back at once: the threat comes and goes, and Hide has a 20 s recast.
     public void RestorePreviousGearsetWhenQuiet()
     {
         quietSinceUtc ??= DateTime.UtcNow;
@@ -93,7 +93,6 @@ public sealed class NinjaHideAssist(
         return false;
     }
 
-    // Hide has a 20 s recast; opening a chest drops it, so the next leg often starts while it recharges.
     public bool IsHideRecharging => IsNinja && !IsStealthed && Hide.GetRecastTime() > 0f;
 
     public unsafe bool CanBecomeNinja(int gearsetNumber)
@@ -342,7 +341,7 @@ public sealed class NinjaHideAssist(
             return false;
         }
 
-        // Gearset numbers are 1-based in the UI; module slots are 0-based.
+        // Gearset 1 in the game is slot 0 here.
         int slot = gearsetNumber - 1;
         if (!module->IsValidGearset(slot))
         {

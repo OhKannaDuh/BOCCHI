@@ -101,7 +101,7 @@ public class TreasureTracker : ITreasureTracker, IOnUpdate, IDisposable
             return;
         }
 
-        // Key by GameObjectId: BaseId is shared, so keying on it kept only one coffer of each type.
+        // Key by GameObjectId: coffers of one type share a BaseId, and only one of each was kept.
         Dictionary<ulong, IGameObject> worldTreasures = objects
             .Where(o => o is { ObjectKind: ObjectKind.Treasure, IsDead: false } && o.IsValid())
             .GroupBy(o => o.GameObjectId)
@@ -109,7 +109,7 @@ public class TreasureTracker : ITreasureTracker, IOnUpdate, IDisposable
 
         foreach (TreasureCoffer treasure in treasures)
         {
-            // A despawned coffer may point at reused memory, so only read ones still in the table; IsValid() is false once opened and hid every opening.
+            // Check the table, not IsValid(): that is false once opened, and a gone coffer can point at reused memory.
             if (!worldTreasures.ContainsKey(treasure.GameObjectId) || !treasure.CheckOpened())
             {
                 continue;

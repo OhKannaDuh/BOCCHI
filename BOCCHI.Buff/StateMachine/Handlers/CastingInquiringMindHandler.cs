@@ -45,7 +45,7 @@ public class CastingInquiringMindHandler
             return BuffState.ChoosingBuffToApply;
         }
 
-        // Casts that never landed must not burn the 3-try budget (that fell through to ~40s).
+        // Only casts that went off may count, or failed ones use up the three tries.
         if (castAttempts >= 3)
         {
             memory.TryAdd<InquiringMindAttemptedMemory>();

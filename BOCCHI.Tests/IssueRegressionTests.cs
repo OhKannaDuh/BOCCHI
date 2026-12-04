@@ -176,7 +176,6 @@ public class IssueRegressionTests
         Assert.Equal(0, tracker.GetHistory(TimeSpan.FromSeconds(15)).Sum());
 
         tracker.RecordPositiveDelta(5100);
-        // History holds per-hour rates per 15 s bucket: 100 in one bucket is 100 / 15 s * 3600.
         Assert.Equal(100f / 15 * 3600, tracker.GetHistory(TimeSpan.FromSeconds(15)).Sum(), 1);
     }
 
@@ -269,7 +268,7 @@ public class IssueRegressionTests
             frames++;
         }
 
-        // 72 frames is exactly 500 ms; one more covers the tick rounding of 1/144 s. Whole milliseconds needed 84.
+        // 72 frames is 500 ms at 144 fps; one more allows for rounding.
         Assert.InRange(frames, 72, 73);
     }
 

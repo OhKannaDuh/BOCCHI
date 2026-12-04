@@ -31,7 +31,7 @@ public class PathCalculator
     ILogger<PathCalculator> logger
 ) : IPathCalculator
 {
-    // Fixed for the session so replans keep the CE spot, but each player stands somewhere else.
+    // One seed per session: you keep your spot in a CE when the route is planned again, and players don't share one.
     private static readonly int SessionSeed = Random.Shared.Next();
 
     public Task<PathCalculationResult> CalculateToPosition(Vector3 destination, float arrivalRange) =>
@@ -257,7 +257,7 @@ public class PathCalculator
                 }
                 else
                 {
-                    // Rewriting to an off-mesh wait centre replans forever (Eternal Watch sits under the platform).
+                    // Going for a wait spot off the mesh plans forever (Eternal Watch), so keep the planned route.
                     logger.Debug(
                         "CE approach off-mesh at {Approach:F0} — keeping planned path toward {Goal:F0}",
                         approach,
@@ -266,7 +266,7 @@ public class PathCalculator
             }
             catch (Exception ex)
             {
-                // The vnav snap can throw mid-rewrite; keep the planned route instead of failing it.
+                // vnavmesh can throw here; keep the planned route instead of failing.
                 logger.Warning(
                     ex,
                     "CE approach rewrite failed — keeping planned path toward {Goal:F0}",
@@ -274,7 +274,7 @@ public class PathCalculator
             }
         }
 
-        // MTR knows no ground near some FATE centres (A Delicate Balance), so every 5 y landing failed and the FATE was skipped.
+        // MTR finds no ground at some FATE centres (A Delicate Balance); without a wider second try the FATE is skipped.
         if (goal.GoalType is FateGoal && potPrepositionStandOff == null
             && resolvedSteps.FindLastIndex(step => step.PathStepData is Pathfind) is var last and >= 0
             && resolvedSteps[last].PathStepData is Pathfind travel)

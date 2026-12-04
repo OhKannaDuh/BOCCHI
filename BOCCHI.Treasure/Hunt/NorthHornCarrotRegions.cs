@@ -35,7 +35,7 @@ internal static class NorthHornCarrotRegions
         float x = position.X;
         float z = position.Z;
 
-        // Checked first so the far-west ridge test below cannot swallow northern pads.
+        // Must come first, or the far-west check below takes the northern spots.
         if (z < -300f)
         {
             return x < -200f
@@ -43,13 +43,12 @@ internal static class NorthHornCarrotRegions
                 : NorthHornCarrotRegion.Northeast;
         }
 
-        // Kept apart from Northwest: merged, the region spanned ~1800 yalms and peel-off wandered all of it.
+        // Keep separate from Northwest; merged, the hunt wandered 1800 yalms.
         if (x < -400f)
         {
             return NorthHornCarrotRegion.West;
         }
 
-        // East coast above the camp belt.
         if (x > 500f && z < -200f)
         {
             return NorthHornCarrotRegion.Northeast;

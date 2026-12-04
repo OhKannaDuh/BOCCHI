@@ -61,7 +61,7 @@ public class PathfindingHandler
 
     private const int MaxFailedRouteSteps = 2;
 
-    // A plan is always rebuilt after a failed step, so an unreachable goal would otherwise be retried forever.
+    // A failed route is planned again, so without this count an unreachable goal is tried forever.
     private int failedRouteSteps;
 
     public override void Enter()
@@ -249,7 +249,7 @@ public class PathfindingHandler
 
             if (step.PathStepData is Pathfind)
             {
-                // A route started while Return is still casting sets off from where Return was cast.
+                // A route started while Return is still casting begins from the old place.
                 if (memory.TryRemember<ReturningStateMemory>(out ReturningStateMemory _))
                 {
                     return;

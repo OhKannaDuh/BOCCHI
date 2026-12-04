@@ -58,13 +58,13 @@ public class StackingHandler
             return FarmerPhase.Waiting;
         }
 
-        // The gathered pack is already chasing you; walking to the furthest one only ran the pack back across the spot.
+        // Don't walk to the furthest mob; the pack is already chasing you and ran back across the spot.
         if (farmer.StackPoint is not { } destination)
         {
             return FarmerPhase.Fighting;
         }
 
-        // Go ignores an unchanged target, even after that route failed.
+        // Cancel first: Go ignores the same target, even after that route failed.
         if (!trip.IsRunning)
         {
             trip.Cancel();

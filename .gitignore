@@ -9,23 +9,21 @@ node_modules/
 Thumbs.db
 .DS_Store
 
-# Build outputs — project folders only (do not use **/bin; that hits package bins)
+# Not **/bin: it also matches the package folders
 BOCCHI*/[Bb]in/
 BOCCHI*/[Oo]bj/
 Ocelot/Ocelot*/[Bb]in/
 Ocelot/Ocelot*/[Oo]bj/
-# Keep tracked release helpers under /bin and Ocelot/bin
+# The release scripts in bin must stay tracked
 !/bin/
 !/bin/**
 !Ocelot/bin/
 !Ocelot/bin/**
 
-# Worker local state
 cloudflare/coffer-api/.wrangler/
 cloudflare/coffer-api/node_modules/
 cloudflare/coffer-api/dist/
 
-# Legacy monolith / orphan paths
 /BOCCHI/Modules/
 /BOCCHI/Chains/
 /BOCCHI/Data/EventData.cs

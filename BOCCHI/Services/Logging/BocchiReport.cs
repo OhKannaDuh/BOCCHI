@@ -57,7 +57,7 @@ public sealed class BocchiReport
                 Environment.UserName,
             ];
 
-            // Reading dalamud.log can take a moment; the game thread only gathers what it must.
+            // Reading dalamud.log on the game thread would freeze the game.
             Task.Run(() => Write(header, bocchiLog, combatPlugin, contentId == 0 ? null : contentId.ToString(CultureInfo.InvariantCulture), hidden));
         }
         catch

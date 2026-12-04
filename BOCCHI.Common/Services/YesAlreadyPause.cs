@@ -5,7 +5,7 @@ namespace BOCCHI.Common.Services;
 
 public sealed class YesAlreadyPause(IDalamudPluginInterface plugin, ILogger<YesAlreadyPause> logger) : IDisposable
 {
-    // YesAlready answers nothing while any name is in this shared set; it only lives in memory, so it can't outlast the game.
+    // YesAlready does nothing while any name is in this set. It isn't saved, so it can't outlast the game.
     private const string StopRequestsKey = "YesAlready.StopRequests";
 
     private const string Requester = "BOCCHI";

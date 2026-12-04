@@ -60,7 +60,7 @@ public class CriticalEncounterContext
             return false;
         }
 
-        // The event id alone once read CE 45 from about 640y away; taking part means being at the arena or sign-up.
+        // Check the distance too: the event id alone reported CE 45 from 640 y away.
         if (Math.Min(player.Position.Distance2D(ce.Position), player.Position.Distance2D(ce.RegistrationCenter)) > MaxParticipationDistance)
         {
             return false;

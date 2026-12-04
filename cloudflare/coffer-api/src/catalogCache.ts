@@ -1,4 +1,3 @@
-/** Isolate + Cache API for public accepted-catalog GETs (coffers / carrots / pot-chests). */
 
 export const CATALOG_CACHE_TTL_SECONDS = 300;
 
@@ -15,7 +14,7 @@ function memoryKey(kind: CatalogKind, territoryId: string | null): string {
   return `${kind}:${territoryId ?? ""}`;
 }
 
-/** Stable synthetic URL — Cache API keys are Request URLs. */
+// The Cache API only takes URLs as keys, so this one is made up.
 function catalogCacheRequest(kind: CatalogKind, territoryId: string | null): Request {
   const url = new URL(`https://bocchi-catalog.internal/${kind}`);
   if (territoryId !== null) {
@@ -89,7 +88,6 @@ export async function writeCatalogCache(
   await caches.default.put(catalogCacheRequest(kind, catalogTerritory(requestUrl)), response.clone());
 }
 
-/** Store a catalog JSON body in isolate memory (Cache API write can run in waitUntil). */
 export function rememberCatalogPayload(
   kind: CatalogKind,
   requestUrl: URL,
@@ -98,7 +96,6 @@ export function rememberCatalogPayload(
   writeMemoryCatalog(kind, catalogTerritory(requestUrl), JSON.stringify(payload));
 }
 
-/** Drop cached catalogs after a pad is newly accepted or an admin review. */
 export async function invalidateAcceptedCatalogCaches(): Promise<void> {
   memoryCatalogs.clear();
   const territories: Array<string | null> = [null, "1252", "1346"];

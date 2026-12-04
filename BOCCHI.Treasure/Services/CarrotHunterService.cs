@@ -65,7 +65,7 @@ public sealed class CarrotHunterService
 
     private const int FortuneCarrotUseMaxAttempts = 3;
 
-    // A carrot or bunny chest that can never be reached or used would otherwise hold the hunt on one spot forever.
+    // Without a limit, a carrot or chest that can't be reached holds the hunt forever.
     private static readonly TimeSpan PadWorkLimit = TimeSpan.FromSeconds(90);
 
     private TimeSpan? padWorkSince;
@@ -88,7 +88,7 @@ public sealed class CarrotHunterService
 
     private readonly HashSet<ulong> usedLiveCarrotIdsAtPad = [];
 
-    // Without this a carrot the hunt gave up on is picked again through every neighbouring spot.
+    // Without this, a carrot the hunt gave up on is picked again from every nearby spot.
     private readonly HashSet<ulong> gaveUpLiveCarrotIds = [];
 
     private readonly List<CarrotData> tour = [];
@@ -282,7 +282,7 @@ public sealed class CarrotHunterService
             return;
         }
 
-        // You may be back at base camp now; the old walk and the half-done spot no longer apply.
+        // You may be at base camp now, so the old route no longer fits.
         if (wasDown)
         {
             wasDown = false;
@@ -556,7 +556,7 @@ public sealed class CarrotHunterService
             return;
         }
 
-        // Never UseItem from outside range: the call can succeed while the game rejects the use.
+        // Only use it in range: the call can succeed while the game refuses it.
         if (dist > HuntDistances.UseRadius)
         {
             ClearHop();
@@ -936,7 +936,7 @@ public sealed class CarrotHunterService
         List<AethernetData> aetherytes,
         AethernetData main)
     {
-        // A fixed region order dropped a carrot spotted in a later region, so the hunt switched to it again every 8 s.
+        // A fixed region order made the hunt switch back to the same carrot every 8 s.
         IEnumerable<NorthHornCarrotRegion> order = remaining.FirstOrDefault(c => c.Id == preferStartId) is { } preferred
             ? LiveDivert.StartingAt(NorthHornCarrotRegions.TourOrder, NorthHornCarrotRegions.Classify(preferred.Position))
             : NorthHornCarrotRegions.TourOrder;
@@ -1466,7 +1466,7 @@ public sealed class CarrotHunterService
 
         vnav.Stop();
 
-        // The last carrot was just used: stopping here skipped "Cast Return after hunt".
+        // Don't stop right away here, or "Cast Return after hunt" is skipped.
         if (!treasureConfig.CarrotHuntScoutWithoutItem && !InventoryItemAssist.Has(FortuneCarrotItemId))
         {
             BocchiChat.PrintError(chat, uiConfig, OutOfCarrotsMessage);
@@ -1559,7 +1559,7 @@ public sealed class CarrotHunterService
             return false;
         }
 
-        // Fortune Carrot use requires being on foot (chests do not).
+        // A Fortune Carrot can only be used on foot.
         if (!DismountAssist.TryDismount(conditions))
         {
             return false;
@@ -1642,7 +1642,7 @@ public sealed class CarrotHunterService
         hide.Clear();
         ClearCurrent();
         stopwatch.Reset();
-        // Stopping mid-Return or mid-teleport must cancel that chain, or it still carries you off afterwards.
+        // Cancel a running Return or teleport too, or it still carries you off afterwards.
         SoftStopMovementForPause();
         ninjaHide.RestorePreviousGearsetIfNeeded();
         pandoraAutoOpen.Release();

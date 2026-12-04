@@ -66,7 +66,7 @@ public class SupportJobChanger
                     "SupportJobChanger::CheckCurrentJob"
                 )
                 .Then(_ => PublicContentOccultCrescent.ChangeSupportJob((byte)id), "SupportJobChanger::Change")
-                // The job status looked up by name never matched Phantom Dancer, so every switch to it "timed out".
+                // Compare ids: looking the job up by name never matched Phantom Dancer.
                 .WaitUntil(
                     _ => ValueTask.FromResult(supportJobs.TryGetCurrent(out SupportJob now) && now.Id == id),
                     TimeSpan.FromSeconds(5),

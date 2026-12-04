@@ -44,7 +44,7 @@ public class WaitingForForkedTowerHandler
 
     private const float ArrivalHeight = 10f;
 
-    // Generous so walking over to the reliquary to offer ciphers does not drag us back.
+    // Large enough that walking to the reliquary doesn't pull you back.
     private const float LeashRadius = 25f;
 
     public override StatePriority GetScore()

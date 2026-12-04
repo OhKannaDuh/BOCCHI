@@ -38,7 +38,6 @@ public sealed class CarrotLocationSyncService
 
     private (ushort Territory, ushort Catalog, object Accepted, bool Shared, IReadOnlyList<CarrotData> Pads)? huntPads;
 
-    // The carrot hunt asks many times per frame; merging baked and shared pads each time was the cost.
     public IReadOnlyList<CarrotData> GetHuntPads(IZone zone)
     {
         lock (padsGate)

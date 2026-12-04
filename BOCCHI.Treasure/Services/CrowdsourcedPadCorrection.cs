@@ -8,7 +8,7 @@ public static class CrowdsourcedPadCorrection
 
     public const float MaxCorrectionSq = MaxCorrection * MaxCorrection;
 
-    // A shared spot replaces the built-in one only when that built-in spot is the closest to it, so two nearby spots never collapse into one.
+    // Only the closest built-in spot may move, or two nearby spots merge into one.
     public static List<T> CorrectBaked<T>(
         IReadOnlyList<T> baked,
         IReadOnlyList<Vector3> remote,

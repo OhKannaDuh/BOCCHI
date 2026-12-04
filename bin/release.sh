@@ -56,7 +56,6 @@ if [ -z "$PROJECT" ]; then
   exit 1
 fi
 
-# Directory.Build.props sets Platforms=x64 → output under bin/x64/Release/
 ZIP_PATH="$PROJECT/bin/x64/Release/$PROJECT/latest.zip"
 ZIP_PATH_FALLBACK="$PROJECT/bin/Release/$PROJECT/latest.zip"
 CSPROJ="$PROJECT/$PROJECT.csproj"
@@ -158,7 +157,6 @@ else
     echo "No manifest changes to commit."
 fi
 
-# --- Discord message ---------------------------------------------------------
 
 cd "$PLUGINS_DIR/discord-message-generator"
 npm install

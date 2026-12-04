@@ -126,8 +126,7 @@ public class SouthHorn
         new(43, new(-351.222f, 5f, -607.909f)), // "With Extreme Prejudice"
         new(44, new(460.949f, 97f, -362.86f)), // "Noise Complaint"
         new(45, new(71.964f, 20f, -544.904f)), // "Cursed Concern"
-        // Eternal Watch — stand on the platform (Y~122). Y~1.22 is under the mesh (poly 0) and
-        // made Illegal Mode cancel/replan forever when the elevated MapRange (~560y) was rejected.
+        // Eternal Watch: stand on the platform (Y 122). Ground level is under the mesh and made Illegal Mode plan forever.
         new(46, new(860.536f, 122f, 169.893f),
             StandRadius: 8f, CombatRadius: 28f),
         new(47, new(-570.087f, 97f, -160.04f)) // "Flame of Dusk"

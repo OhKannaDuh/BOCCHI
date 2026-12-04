@@ -16,7 +16,7 @@ public sealed class Mp3SoundPlayer(IDalamudPluginInterface plugin, IPluginLog lo
 
     private bool copiedOldSounds;
 
-    // Added sounds live in the settings folder: a plugin update replaces the install folder and took them with it.
+    // Added sounds go in the settings folder; a plugin update replaces the install folder and deleted them.
     public string SoundsDirectory
     {
         get
@@ -65,7 +65,6 @@ public sealed class Mp3SoundPlayer(IDalamudPluginInterface plugin, IPluginLog lo
 
     private DateTime cachedSoundsUtc;
 
-    // Drawn every frame while the setting is visible; the folder only changes when you drop a file in.
     public IReadOnlyList<string> ListSounds()
     {
         if (cachedSounds != null && DateTime.UtcNow - cachedSoundsUtc < TimeSpan.FromSeconds(2))

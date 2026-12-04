@@ -124,7 +124,7 @@ public sealed unsafe class CombatPathfindCancelService
             return false;
         }
 
-        // Only BOCCHI's own trip to a goal is cancelled; other walks (yours, other plugins', the pot chest search) are left alone.
+        // Only cancel BOCCHI's own trip, not your own walking or another plugin's.
         if (!memory.TryRemember<GoalMemory>(out GoalMemory _) && !memory.TryRemember<GoalPathStepMemory>(out GoalPathStepMemory _))
         {
             return false;

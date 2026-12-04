@@ -37,7 +37,7 @@ public sealed class FarmerPullAssist(
 
     private static readonly Action Trajectory = new(ActionType.Action, 36934);
 
-    // A pull lands a moment after the cast; trying again meanwhile spent Tomahawk, Provoke and the gap closer on one mob.
+    // A pull takes a moment to land; trying again at once spent every pull on one mob.
     private static readonly TimeSpan PullSettle = TimeSpan.FromSeconds(2.5);
 
     private ulong lastPulledId;

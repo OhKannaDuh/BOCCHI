@@ -43,7 +43,7 @@ public abstract class BaseHandler
             return BuffState.ChoosingBuffToApply;
         }
 
-        // Don't gate on CanCast — mounted at crystal with a blocked dismount soft-locks.
+        // Don't check CanCast here: mounted at the crystal, it gets stuck.
         if (DismountAssist.TryDismount(conditions))
         {
             return null;

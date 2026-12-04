@@ -58,7 +58,7 @@ public class IdleHandler(
     {
         base.Exit(next);
 
-        // Keep the latch for Returning, or it scores Never next tick and the Return never fires.
+        // Returning needs this memory; without it the Return never happens.
         if (next != AutomatorState.Returning)
         {
             memory.Forget<IdleStateMemory>();

@@ -1,4 +1,3 @@
-/** Isolate + Cache API for pot-cycle GET hits (not misses). */
 
 export const POT_HIT_CACHE_TTL_SECONDS = 20;
 

@@ -295,7 +295,7 @@ public static class NavigationApproach
                       + Random.Shared.NextSingle()
                       * (NavigationConstants.PotPrepositionMaxRadius - NavigationConstants.PotPrepositionMinRadius);
 
-        // A random angle sent a short step outside the ring across the pot (and onto a mount); stay on your side.
+        // Stay on your own side: a random angle sent you across the pot.
         float towardYou = dist > 0.1f ? MathF.Atan2(from.Z - potCenter.Z, from.X - potCenter.X) : Random.Shared.NextSingle() * MathF.PI * 2f;
         float angle = towardYou + (Random.Shared.NextSingle() - 0.5f) * (MathF.PI / 3f);
 

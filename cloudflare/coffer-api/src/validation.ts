@@ -51,15 +51,13 @@ export interface PotCycleRequest {
 const MAX_STRING_LENGTH = 128;
 const UTC_TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?(?:Z|\+00:00)$/;
 export const INSTANCE_KEY_PATTERN = /^[0-9A-Fa-f]{64}$/;
-/** South Horn (1252) and North Horn (1346). */
+// South Horn, North Horn
 export const OCCULT_CRESCENT_TERRITORY_IDS = new Set([1252, 1346]);
-/** Persistent / Pleading pots (SH) and Daylight / Pot of Bother (NH). */
+// Persistent Pots, Pleading Pots, Daylight Pottery, In a Pot of Bother
 const OCCULT_POT_FATE_IDS = new Set([1976, 1977, 2072, 2073]);
-/** OccultObjectType.Carrot */
 export const CARROT_OBJECT_BASE_ID = 2010139;
-/** Only return pot anchors newer than this (seconds). */
 export const POT_CYCLE_MAX_AGE_SECONDS = 45 * 60;
-/** Clients send the game's FATE start time (server clock), so only clock jitter can be ahead. */
+// Clients send the game's server time, so only a small clock difference can be in the future.
 const POT_CYCLE_MAX_FUTURE_SECONDS = 60;
 
 function isFiniteNumber(value: unknown): value is number {
@@ -161,7 +159,7 @@ export function validateObservation(value: unknown): string | null {
   }
 
   const observation = value as Partial<CofferObservationRequest>;
-  // BOCCHI accepts any positive coffer BaseId in OC (silver/bronze hunt + pot-reveal).
+  // Any positive id: pot chests use other ids than normal coffers.
   if (!isIntegerInRange(observation.dataId, 1, 4_294_967_295)) {
     return "Invalid dataId.";
   }

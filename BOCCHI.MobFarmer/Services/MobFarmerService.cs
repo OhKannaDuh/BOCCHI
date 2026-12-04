@@ -78,7 +78,7 @@ public class MobFarmerService
                 return false;
             }
 
-            // Never yield mid-pull — the yielded mode doesn't fight, so we'd stand there and get hit.
+            // Never hand over mid-pull: the other mode doesn't fight, so you stand there and get hit.
             if (scanner.InCombat.Any() || conditions[ConditionFlag.InCombat])
             {
                 return false;
@@ -225,7 +225,7 @@ public class MobFarmerService
             logger.Info("Mob Farmer: combat plugin is loaded now — starting the rotation");
         }
 
-        // Outside the fight the rotation only runs to tag a mob, or it spends cooldowns before the pack is stacked.
+        // Outside the fight the rotation may only tag a mob, or it spends cooldowns before the pack is together.
         if (Phase == FarmerPhase.Fighting)
         {
             gatheringAiOn = false;

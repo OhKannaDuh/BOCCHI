@@ -8,7 +8,7 @@ public static class LiveDivert
     public static bool MayReturnTo(uint spot, IReadOnlySet<uint> left, IReadOnlySet<uint> done) =>
         !left.Contains(spot) || done.Contains(spot);
 
-    // The spot the hunt switched to must stay first whatever the rebuild filters, or it switches again on the next check.
+    // The coffer the hunt switched to must stay first, or it switches again on the next check.
     public static List<uint> RouteStart(IEnumerable<uint> live, uint? divertTarget, Func<uint, bool>? keep = null)
     {
         List<uint> start = keep == null ? [.. live] : live.Where(keep).ToList();
