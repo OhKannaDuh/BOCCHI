@@ -57,7 +57,5 @@ namespace BOCCHI.MobFarmer.Services
         void Toggle();
 
         void SetSuspended(bool suspended, FarmerYieldReason reason = FarmerYieldReason.None);
-
-        void Render();
     }
 }

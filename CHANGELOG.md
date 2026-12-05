@@ -1,12 +1,9 @@
-# 4.4.0.11
+# 4.4.0.12
 
 ### New
-- Mob Farmer: "Stay near the farm spot" can be turned off, so it carries on from where the last fight ended
+- New look for BOCCHI's windows. Config has a side menu, clearer sections and a (?) next to settings with an explanation
+- The main window shows what BOCCHI is doing on every tab, with a Stop button
+- The main window can be minimized to just the status
 
-### Fixes
-- Completionist Mode no longer repeats From Times Bygone when you already have its field note
-- BOCCHI uses Return again when a long trip starts right after a fight, for example from Mob Farmer to a pot
-- Mob Farmer pulls nearby enemies first instead of running past them
-- Treasure Hunt and Carrot Hunt now count on the Stonemarsh shard when they plan a South Horn route
-- Travelling to a survey point from the Completionist list now takes you to the right spot
-- Treasure Hunt no longer mixes up two coffers that are close together
+### Changed
+- BOCCHI always uses its own colours now; the "Use BOCCHI theme" option is gone

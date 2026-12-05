@@ -161,16 +161,6 @@ public class MobFarmerService
         combat.Prepare();
     }
 
-    public void Render()
-    {
-        if (!Running)
-        {
-            return;
-        }
-
-        StateMachine.Render();
-    }
-
     public void Update()
     {
         scanner.Update();

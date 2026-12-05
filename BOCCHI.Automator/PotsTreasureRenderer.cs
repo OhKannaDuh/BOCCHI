@@ -9,7 +9,6 @@ using BOCCHI.Common.UI;
 using BOCCHI.Treasure;
 using BOCCHI.Treasure.Services;
 using Dalamud.Bindings.ImGui;
-using Ocelot.Extensions;
 using Ocelot.Services.Translation;
 using Ocelot.Windows;
 
@@ -105,10 +104,6 @@ public class PotsTreasureRenderer
         }
 
         ImGui.Spacing();
-        BocchiUi.LabelledValue(
-            translator.T(".automation.pots_treasure.phase"),
-            translator.T($".automation.pots_treasure.phases.{PotsTreasure.Phase.ToString().ToSnakeCase()}"));
-
         if (PotsTreasure.Phase == PotsTreasurePhase.HuntingCarrots)
         {
             BocchiUi.LabelledValue(translator.T(".treasure.fortune_carrots"), carrotHunter.FortuneCarrotsRemaining.ToString());

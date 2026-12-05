@@ -16,10 +16,8 @@ public static class BocchiUi
     public static readonly Vector4 Header = OcelotUi.Header;
     public static readonly Vector4 Muted = OcelotTheme.Slate;
     public static readonly Vector4 Good = new(0.55f, 0.92f, 0.62f, 1f);
+    public static readonly Vector4 Warn = new(0.96f, 0.77f, 0.26f, 1f);
     public static readonly Vector4 Bad = new(0.98f, 0.52f, 0.52f, 1f);
-
-    private static readonly Vector4 PanelBg = OcelotTheme.PanelBg;
-    private static readonly Vector4 PanelBorder = OcelotTheme.PanelBorder;
 
     private static readonly Vector4 ChipOkBg = new(0.14f, 0.32f, 0.20f, 0.95f);
     private static readonly Vector4 ChipWarnBg = new(0.38f, 0.28f, 0.08f, 0.95f);
@@ -34,7 +32,6 @@ public static class BocchiUi
 
     public const float PanelPadX = 12f;
     public const float PanelPadY = 10f;
-    public const float PanelRounding = 5f;
     public const float FieldFrameRounding = 4f;
 
     private static readonly Stack<float> PanelStack = new();
@@ -73,13 +70,6 @@ public static class BocchiUi
         ImGui.Dummy(new Vector2(0, 4));
     }
 
-    public static void EndStickyHeader()
-    {
-        ImGui.Dummy(new Vector2(0, 2));
-        ImGui.Separator();
-        ImGui.Dummy(new Vector2(0, 6));
-    }
-
     public static bool BeginPanel(string id)
     {
         ImGui.PushID(id);
@@ -115,8 +105,7 @@ public static class BocchiUi
 
         ImDrawListPtr drawList = ImGui.GetWindowDrawList();
         drawList.ChannelsSetCurrent(0);
-        drawList.AddRectFilled(min, max, ImGui.ColorConvertFloat4ToU32(PanelBg), PanelRounding);
-        drawList.AddRect(min, max, ImGui.ColorConvertFloat4ToU32(PanelBorder), PanelRounding);
+        OcelotWidgets.DrawCard(min, max, OcelotTheme.Control);
         drawList.ChannelsMerge();
 
         ImGui.PopID();

@@ -53,7 +53,11 @@ public class MainRenderer
 
     private bool showCompletionist;
 
+    private MainWindowSection openTab = MainWindowSection.Automation;
+
     public string? ConfigGroup { get; private set; }
+
+    public bool Minimized { get; set; }
 
     private List<IDynamicRenderer> OrderedRenderers =>
         (renderers ??= services.GetServices<IDynamicRenderer>())
@@ -72,13 +76,20 @@ public class MainRenderer
             return;
         }
 
-        List<IDynamicRenderer> all = OrderedRenderers;
-
-        statusBar.Render();
-        DrawTrackerLine(all.Where(r => r.Section == MainWindowSection.Trackers).ToList());
-        BocchiUi.EndStickyHeader();
-
+        bool completionistTab = openTab == MainWindowSection.Automation && showCompletionist;
+        statusBar.Render(Minimized, completionistTab ? MainWindowSection.Completionist : openTab);
         FollowRunningMode();
+        if (Minimized)
+        {
+            openTab = pendingTab ?? openTab;
+            ConfigGroup = Tabs.First(t => t.Tab == openTab).ConfigGroup;
+            return;
+        }
+
+        List<IDynamicRenderer> all = OrderedRenderers;
+        statusBar.RenderActions();
+        DrawTrackerLine(all.Where(r => r.Section == MainWindowSection.Trackers).ToList());
+        ImGui.Spacing();
 
         using var tabBar = ImRaii.TabBar("##bocchi_main_tabs");
         if (!tabBar.Success)
@@ -112,6 +123,7 @@ public class MainRenderer
                 continue;
             }
 
+            openTab = tab;
             ConfigGroup = configGroup;
             DrawTabBody(tab, tabRenderers);
         }
@@ -176,16 +188,11 @@ public class MainRenderer
             bool hasCompletionist = tabRenderers.Any(r => r.Section == MainWindowSection.Completionist);
             if (hasNormal && hasCompletionist)
             {
-                if (ImGui.RadioButton(translator.T(".sections.automation_normal"), !showCompletionist))
-                {
-                    showCompletionist = false;
-                }
-
-                ImGui.SameLine(0f, 16f);
-                if (ImGui.RadioButton(GetSectionTitle(MainWindowSection.Completionist), showCompletionist))
-                {
-                    showCompletionist = true;
-                }
+                showCompletionist = OcelotWidgets.Switch(
+                    "automation_kind",
+                    showCompletionist ? 1 : 0,
+                    translator.T(".sections.automation_normal"),
+                    GetSectionTitle(MainWindowSection.Completionist)) == 1;
             }
 
             MainWindowSection shown = hasCompletionist && (showCompletionist || !hasNormal)
@@ -219,7 +226,7 @@ public class MainRenderer
     private void DrawQuickSettings(MainWindowSection tab)
     {
         if (!QuickSettings.Tabs.TryGetValue(tab, out (Type Config, string Property)[]? fields)
-            || !ImGui.CollapsingHeader($"{translator.T(".quick_settings")}###quick_settings_{tab}", ImGuiTreeNodeFlags.DefaultOpen))
+            || !OcelotWidgets.SectionHeader(translator.T(".quick_settings"), $"quick_settings_{tab}"))
         {
             return;
         }

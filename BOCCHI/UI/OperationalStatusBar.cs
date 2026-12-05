@@ -3,6 +3,7 @@ using BOCCHI.Automator.Services;
 using BOCCHI.Buff.Services;
 using BOCCHI.Common;
 using BOCCHI.Common.Config;
+using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;
@@ -13,10 +14,12 @@ using BOCCHI.Treasure;
 using BOCCHI.Treasure.Services;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Plugin.Services;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
+using Ocelot.UI;
 using Ocelot.Windows;
 
 namespace BOCCHI.UI;
@@ -67,173 +70,255 @@ public class OperationalStatusBar
 
     public bool HuntMoving => (StandaloneTreasureHuntActive && !hunter.Paused) || (CarrotHuntActive && !carrotHunter.Paused);
 
-    public void Render()
+    private sealed record Mode(
+        string Label,
+        string? Detail,
+        MainWindowSection Section,
+        string StopLabel,
+        Action Stop,
+        bool Paused = false);
+
+    public void Render(bool minimized, MainWindowSection openTab)
     {
-        bool shopping =
-            Automator.SuspendedForShopping
-            || (Farmer.Running && Farmer.Suspended && Farmer.YieldReason == FarmerYieldReason.Shopping);
+        List<Mode> modes = RunningModes();
+        Mode? main = modes.FirstOrDefault();
+        OcelotWidgets.TitleBarPill(
+            translator.T(".title"),
+            main?.Label ?? translator.T(".status.idle"),
+            main == null ? BocchiUi.Muted : main.Paused ? BocchiUi.Warn : BocchiUi.Good);
 
-        bool anyMode = IllegalModeActive || CompletionistActive || PotsTreasureActive || MobFarmerActive
-                       || StandaloneTreasureHuntActive || CarrotHuntActive || shopping;
-
-        List<string> runningParts = [];
-
-        if (!anyMode)
+        if (main != null)
         {
-            BocchiUi.DrawStatusChip(translator.T(".status.idle"), BocchiUi.StatusChipKind.Muted);
+            DrawStatusCard(modes, main, minimized);
         }
-        else
+        else if (minimized)
         {
-            bool first = true;
-            void Chip(
-                string label,
-                string? detail,
-                MainWindowSection section,
-                BocchiUi.StatusChipKind kind = BocchiUi.StatusChipKind.Ok)
-            {
-                string text = string.IsNullOrEmpty(detail) ? label : $"{label}: {detail}";
-                if (!first)
-                {
-                    SameLineIfFits(ChipWidth(text), 6f);
-                }
-
-                first = false;
-                if (BocchiUi.DrawStatusChip(text, kind))
-                {
-                    ExpandSectionRequest = section;
-                }
-
-                if (ImGui.IsItemHovered())
-                {
-                    ImGui.SetTooltip(translator.T(".status.click_section"));
-                }
-
-                runningParts.Add(string.IsNullOrEmpty(detail) ? label : $"{label} → {detail}");
-            }
-
-            if (IllegalModeActive)
-            {
-                Chip(
-                    translator.T(".status.automator"),
-                    IllegalModeDetail(),
-                    MainWindowSection.Automation);
-            }
-
-            if (CompletionistActive)
-            {
-                Chip(
-                    translator.T(".status.completionist"),
-                    IllegalModeDetail(),
-                    MainWindowSection.Completionist);
-            }
-
-            if (PotsTreasureActive)
-            {
-                string phase = translator.T(
-                    $".automation.pots_treasure.phases.{PotsTreasure.Phase.ToString().ToSnakeCase()}");
-                string? detail = PotsTreasure.Paused
-                    ? translator.T(".automation.pots_treasure.paused")
-                    : phase;
-                if (!PotsTreasure.Paused
-                    && PotsTreasure.Phase == PotsTreasurePhase.Hunting
-                    && hunter.Running
-                    && (hunter.StepCount > 0 || hunter.WaitingForSafeWindow))
-                {
-                    detail = $"{phase} · {TreasureHuntStatusUi.FormatProgress(hunter, translator)}";
-                }
-
-                Chip(
-                    translator.T(".status.pots_treasure"),
-                    detail,
-                    MainWindowSection.PotsTreasure,
-                    PotsTreasure.Paused ? BocchiUi.StatusChipKind.Warn : BocchiUi.StatusChipKind.Ok);
-            }
-
-            if (MobFarmerActive)
-            {
-                string detail = Farmer.Suspended
-                    ? translator.T($".automation.mob_farmer.yield_reasons.{Farmer.YieldReason.ToString().ToSnakeCase()}")
-                    : translator.T($"state_machines.farmer_phase.{Farmer.Phase.ToString().ToSnakeCase()}.label");
-                if (!Farmer.Suspended && Farmer.CurrentSpotName is { } spot)
-                {
-                    detail = $"{detail} · {spot}";
-                }
-
-                Chip(
-                    translator.T(".status.mob_farmer"),
-                    detail,
-                    MainWindowSection.MobFarmer,
-                    Farmer.Suspended ? BocchiUi.StatusChipKind.Warn : BocchiUi.StatusChipKind.Ok);
-            }
-
-            if (StandaloneTreasureHuntActive
-                && !(hunter.Paused && (hunter.ManagedByIllegalModeFiller || hunter.ManagedByMobFarmer)))
-            {
-                Chip(
-                    translator.T(".status.treasure_hunt"),
-                    TreasureHuntStatusUi.FormatProgress(hunter, translator),
-                    MainWindowSection.Treasure);
-            }
-
-            if (CarrotHuntActive)
-            {
-                Chip(
-                    translator.T(".status.carrot_hunt"),
-                    translator.T($".treasure.carrot_hunt_phases.{carrotHunter.Phase.ToString().ToSnakeCase()}"),
-                    MainWindowSection.Treasure);
-            }
-
-            if (shopping)
-            {
-                if (!first)
-                {
-                    SameLineIfFits(ChipWidth(translator.T(".status.shopping_paused")), 6f);
-                }
-
-                first = false;
-                BocchiUi.DrawStatusChip(translator.T(".status.shopping_paused"), BocchiUi.StatusChipKind.Warn);
-                runningParts.Add(translator.T(".status.shopping_paused"));
-            }
+            DrawStart(openTab);
         }
+    }
 
-        string? potChip = PotTimerUi.FormatCompact(potCycle, zones, translator);
-        if (potChip != null)
+    public void RenderActions()
+    {
+        bool drawn = uiConfig.ShowBuffSection;
+        if (drawn)
         {
-            SameLineIfFits(ChipWidth(potChip), 10f);
-            BocchiUi.DrawStatusChip(potChip, BocchiUi.StatusChipKind.Muted);
-        }
-
-        if (uiConfig.ShowBuffSection)
-        {
-            SameLineIfFits(BuffActionWidth(), 10f);
             DrawBuffAction();
         }
 
-        if (runningParts.Count > 0)
+        if (PotTimerUi.FormatCompact(potCycle, zones, translator) is { } pots)
         {
-            ImGui.Spacing();
-            BocchiUi.MutedText($"{translator.T(".status.whats_running")}: {string.Join(" · ", runningParts)}");
-        }
-
-        bool showGoalRows = IllegalModeActive
-                            || CompletionistActive
-                            || (PotsTreasureActive && PotsTreasure.Phase == PotsTreasurePhase.DoingPots);
-        if (showGoalRows)
-        {
-            ImGui.Spacing();
-            if (memory.TryRemember<GoalMemory>(out GoalMemory goalMemory))
+            if (drawn)
             {
-                BocchiUi.MutedText(
-                    $"{translator.T(".status.goal")}: {GoalFormatHelper.Describe(goalMemory.Goal, translator, data)}");
+                SameLineIfFits(ChipWidth(pots), 10f);
             }
 
-            if (memory.TryRemember<PotChestFarmMemory>(out PotChestFarmMemory potFarm))
+            BocchiUi.DrawStatusChip(pots, BocchiUi.StatusChipKind.Muted);
+        }
+    }
+
+    private void DrawStatusCard(List<Mode> modes, Mode main, bool minimized)
+    {
+        if (!BocchiUi.BeginPanel("status"))
+        {
+            return;
+        }
+
+        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X - BocchiUi.PanelPadX);
+
+        bool showGoal = IllegalModeActive
+                        || CompletionistActive
+                        || (PotsTreasureActive && PotsTreasure.Phase == PotsTreasurePhase.DoingPots);
+        if (showGoal && memory.TryRemember<GoalMemory>(out GoalMemory goal))
+        {
+            ImGui.TextUnformatted(GoalFormatHelper.Describe(goal.Goal, translator, data));
+        }
+
+        foreach (Mode mode in modes)
+        {
+            string text = string.IsNullOrEmpty(mode.Detail) ? mode.Label
+                : mode == main ? mode.Detail
+                : $"{mode.Label}: {mode.Detail}";
+            ImGui.TextColored(mode.Paused ? BocchiUi.Warn : OcelotTheme.GoldBright, text);
+            if (minimized)
             {
-                string fateName = GoalFormatHelper.FateName(data, potFarm.FateId.Value);
-                BocchiUi.MutedText(
-                    $"{translator.T(".status.chests")}: {potFarm.RemainingChests}/{potFarm.TotalChests} ({fateName})");
+                continue;
+            }
+
+            if (ImGui.IsItemClicked())
+            {
+                ExpandSectionRequest = mode.Section;
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                ImGui.SetTooltip(translator.T(".status.click_section"));
             }
         }
+
+        if (Automator.SuspendedForShopping && !IllegalModeActive && !CompletionistActive)
+        {
+            ImGui.TextColored(BocchiUi.Warn, translator.T(".status.shopping_paused"));
+        }
+
+        if (showGoal)
+        {
+            DrawRouteAndChests();
+        }
+
+        ImGui.PopTextWrapPos();
+        ImGui.Spacing();
+        if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Stop, translator.T(main.StopLabel)))
+        {
+            main.Stop();
+        }
+
+        BocchiUi.EndPanel();
+    }
+
+    private void DrawRouteAndChests()
+    {
+        if (memory.TryRemember<GoalPathStepMemory>(out GoalPathStepMemory path) && path.PathSteps.Count > 0)
+        {
+            BocchiUi.MutedText(string.Join("  →  ", path.PathSteps.Select(DescribePathStep)));
+        }
+
+        if (memory.TryRemember<PotChestFarmMemory>(out PotChestFarmMemory potFarm))
+        {
+            BocchiUi.MutedText($"{translator.T(".status.chests")}: {GoalFormatHelper.FateName(data, potFarm.FateId.Value)}");
+            if (potFarm.TotalChests > 0)
+            {
+                BocchiUi.DrawPercentBar(
+                    1f - (potFarm.RemainingChests / (float)potFarm.TotalChests),
+                    Math.Min(220f, ImGui.GetContentRegionAvail().X),
+                    $"{potFarm.RemainingChests}/{potFarm.TotalChests}");
+            }
+        }
+    }
+
+    private string DescribePathStep(IPathStep step) => step.PathStepData switch
+    {
+        Pathfind => translator.T(".status.path_step_walk"),
+        Return => translator.T(".status.path_step_return"),
+        _ => step.Describe(),
+    };
+
+    private void DrawStart(MainWindowSection section)
+    {
+        (string label, Action start) = section switch
+        {
+            MainWindowSection.Completionist => (".completionist.enable", Automator.ToggleCompletionist),
+            MainWindowSection.PotsTreasure => (".automation.pots_treasure.start", () => PotsTreasure.Toggle()),
+            MainWindowSection.MobFarmer => (".automation.mob_farmer.start", Farmer.Toggle),
+            MainWindowSection.Treasure => (".treasure.start_hunt", hunter.Toggle),
+            _ => (".automation.automator.enable", (Action)Automator.Toggle),
+        };
+
+        bool ready = section != MainWindowSection.Treasure || (hunter.IsVnavAvailable && hunter.IsVnavReady);
+        using (ImRaii.Disabled(!ready))
+        {
+            if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Play, translator.T(label)))
+            {
+                start();
+            }
+        }
+    }
+
+    private List<Mode> RunningModes()
+    {
+        List<Mode> modes = [];
+        if (IllegalModeActive)
+        {
+            modes.Add(new Mode(
+                translator.T(".status.automator"),
+                IllegalModeDetail(),
+                MainWindowSection.Automation,
+                ".automation.automator.disable",
+                Automator.Toggle));
+        }
+
+        if (CompletionistActive)
+        {
+            modes.Add(new Mode(
+                translator.T(".status.completionist"),
+                IllegalModeDetail(),
+                MainWindowSection.Completionist,
+                ".completionist.disable",
+                Automator.ToggleCompletionist));
+        }
+
+        if (PotsTreasureActive)
+        {
+            modes.Add(new Mode(
+                translator.T(".status.pots_treasure"),
+                PotsTreasureDetail(),
+                MainWindowSection.PotsTreasure,
+                ".automation.pots_treasure.stop",
+                () => PotsTreasure.Toggle(),
+                PotsTreasure.Paused));
+        }
+
+        if (MobFarmerActive)
+        {
+            modes.Add(new Mode(
+                translator.T(".status.mob_farmer"),
+                MobFarmerDetail(),
+                MainWindowSection.MobFarmer,
+                ".automation.mob_farmer.stop",
+                Farmer.Toggle,
+                Farmer.Suspended));
+        }
+
+        if (StandaloneTreasureHuntActive
+            && !(hunter.Paused && (hunter.ManagedByIllegalModeFiller || hunter.ManagedByMobFarmer)))
+        {
+            modes.Add(new Mode(
+                translator.T(".status.treasure_hunt"),
+                TreasureHuntStatusUi.FormatProgress(hunter, translator),
+                MainWindowSection.Treasure,
+                ".treasure.stop_hunt",
+                hunter.Toggle,
+                hunter.Paused));
+        }
+
+        if (CarrotHuntActive)
+        {
+            modes.Add(new Mode(
+                translator.T(".status.carrot_hunt"),
+                translator.T($".treasure.carrot_hunt_phases.{carrotHunter.Phase.ToString().ToSnakeCase()}"),
+                MainWindowSection.Treasure,
+                ".treasure.stop_carrot_hunt",
+                carrotHunter.Toggle,
+                carrotHunter.Paused));
+        }
+
+        return modes;
+    }
+
+    private string PotsTreasureDetail()
+    {
+        if (PotsTreasure.Paused)
+        {
+            return translator.T(".automation.pots_treasure.paused");
+        }
+
+        string phase = translator.T($".automation.pots_treasure.phases.{PotsTreasure.Phase.ToString().ToSnakeCase()}");
+        return PotsTreasure.Phase == PotsTreasurePhase.Hunting
+               && hunter.Running
+               && (hunter.StepCount > 0 || hunter.WaitingForSafeWindow)
+            ? $"{phase} · {TreasureHuntStatusUi.FormatProgress(hunter, translator)}"
+            : phase;
+    }
+
+    private string MobFarmerDetail()
+    {
+        if (Farmer.Suspended)
+        {
+            return translator.T($".automation.mob_farmer.yield_reasons.{Farmer.YieldReason.ToString().ToSnakeCase()}");
+        }
+
+        string phase = translator.T($"state_machines.farmer_phase.{Farmer.Phase.ToString().ToSnakeCase()}.label");
+        return Farmer.CurrentSpotName is { } spot ? $"{phase} · {spot}" : phase;
     }
 
     // ImGui never wraps SameLine, so the last chips and the buff button clipped at the window edge.
@@ -249,15 +334,6 @@ public class OperationalStatusBar
 
     private static float ChipWidth(string text) => ImGui.CalcTextSize(text).X + 20f;
 
-    private float BuffActionWidth()
-    {
-        string label = buffRunner.IsRunning
-            ? translator.T(".buffs.stop_button")
-            : translator.T(".buffs.apply_button");
-        float width = ImGui.GetFontSize() + 6f + ImGui.CalcTextSize(label).X + (ImGui.GetStyle().FramePadding.X * 2f);
-        return buffRunner.IsRunning ? width + 8f + ChipWidth(translator.T(".buffs.applying")) : width;
-    }
-
     private void DrawBuffAction()
     {
         bool canStart = buffRunner.CanStart;
@@ -268,14 +344,7 @@ public class OperationalStatusBar
 
         using (ImRaii.Disabled(!canStart && !running))
         {
-            using (ImRaii.PushFont(UiBuilder.IconFont))
-            {
-                ImGui.AlignTextToFramePadding();
-                ImGui.TextUnformatted(FontAwesomeIcon.Flask.ToIconString());
-            }
-
-            ImGui.SameLine(0f, 6f);
-            if (ImGui.SmallButton($"{label}##buffs_action"))
+            if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Flask, label))
             {
                 if (running)
                 {
