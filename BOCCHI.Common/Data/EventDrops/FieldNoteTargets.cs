@@ -43,6 +43,7 @@ public static class FieldNoteTargets
         Survey(24, new(-635.07f, 203f, 717.95f)), // Brazier
 
         // Forked Tower: Blood (checklist only)
+        new(26, "forked_tower_blood", true, MonsterNote.DemonTablet, [], []),
         new(27, "forked_tower_blood", true, MonsterNote.DeadStars, [], []),
         new(28, "forked_tower_blood", true, MonsterNote.MarbleDragon, [], []),
         new(29, "forked_tower_blood", true, MonsterNote.Magitaur, [], []),

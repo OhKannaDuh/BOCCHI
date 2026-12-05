@@ -103,7 +103,7 @@ public class GatheringHandler
         // Closest to you dragged the pack across the circle; closest to the spot ran past nearby mobs.
         Vector3 spot = farmer.StartingPoint;
         List<IBattleNpc> ordered = notInCombat
-            .OrderBy(o => spot.Distance2D(o.Position) + player.Position.Distance2D(o.Position))
+            .OrderBy(o => MobFarmerRules.PullOrder(player.Position.Distance2D(o.Position), spot.Distance2D(o.Position)))
             .ToList();
         IBattleNpc current = ordered[0];
         Vector3? nextPos = ordered.Count > 1

@@ -32,6 +32,9 @@ public class MobFarmerConfig : IAutoConfig
     [FarmSpotList(Order = 6, Section = "spots")]
     public List<FarmSpot> Spots { get; set; } = [];
 
+    [Checkbox(Order = 7, Section = "spots")]
+    public bool StayAtFarmSpot { get; set; } = true;
+
     [JsonIgnore]
     public float ClaimedSpotSeconds => 8f;
 
@@ -61,12 +64,6 @@ public class MobFarmerConfig : IAutoConfig
 
     [Checkbox(Order = 16, Section = "pulls")]
     public bool UseGapCloser { get; set; } = false;
-
-    [JsonIgnore]
-    public bool ReturnToStartInWaitingPhase => false;
-
-    [JsonIgnore]
-    public float MinEuclideanDistanceToReturnHome => 200f;
 
     [Checkbox(Order = 19, Section = "buffs")]
     public bool ApplyBattleBell { get; set; } = false;

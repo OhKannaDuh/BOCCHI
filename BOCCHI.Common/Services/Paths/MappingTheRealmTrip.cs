@@ -159,7 +159,7 @@ public sealed class MappingTheRealmTrip(
 
     private bool ShouldReturnFirst(Vector3 destination) =>
         !conditions[ConditionFlag.InCombat]
-        && OccultReturn.CanCast()
+        && OccultReturn.CanCastSoon()
         && MappingTheRealmRoute.ShouldReturnFirst(ECommonsPlayer.Position, destination, zones.GetZone().GetStartingPosition());
 
     private void StartRoute() =>

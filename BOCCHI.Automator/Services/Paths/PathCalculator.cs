@@ -8,6 +8,7 @@ using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Treasure.Services;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using Ocelot.Extensions;
@@ -26,6 +27,7 @@ public class PathCalculator
     IFateContext fateContext,
     AutomatorConfig config,
     IFramework framework,
+    ICondition conditions,
     CriticalEncounterGeometry geometry,
     IVNavmeshIpc vnav,
     ILogger<PathCalculator> logger
@@ -309,7 +311,7 @@ public class PathCalculator
 
     // Action state is only safe to read on the framework thread.
     private bool IsReturnPreferredNow() =>
-        framework.IsInFrameworkUpdateThread && OccultReturn.CanCast();
+        framework.IsInFrameworkUpdateThread && !conditions[ConditionFlag.InCombat] && OccultReturn.CanCastSoon();
 
     private bool TryResolveCriticalEncounterPathfindTarget(
         Vector3 approach,

@@ -18,7 +18,7 @@ public static class PhantomBuffs
 
     public static ushort BattlesClangor { get; private set; } = 4252;
 
-    public static ushort RingingRespite { get; private set; } = 4253;
+    public static ushort RingingRespite { get; private set; } = 4257;
 
     public static ushort QuickerStep { get; private set; } = 4799;
 

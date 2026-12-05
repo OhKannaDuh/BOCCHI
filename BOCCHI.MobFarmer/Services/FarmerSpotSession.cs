@@ -26,7 +26,7 @@ public sealed class FarmerSpotSession(
 
     public Vector3 Origin { get; private set; }
 
-    public Vector3? StackPoint => Current?.StackPoint;
+    public Vector3? StackPoint => config.StayAtFarmSpot ? Current?.StackPoint : null;
 
     public string? Name => Current?.Name;
 
@@ -57,6 +57,14 @@ public sealed class FarmerSpotSession(
 
     public void MarkArrived() => NeedsApproach = false;
 
+    public void FollowPlayer()
+    {
+        if (!config.StayAtFarmSpot && !NeedsApproach)
+        {
+            Origin = player.Position;
+        }
+    }
+
     public void RequireApproachIfAway()
     {
         if (Origin != Vector3.Zero && player.Position.Distance2D(Origin) > 8f)
@@ -67,7 +75,7 @@ public sealed class FarmerSpotSession(
 
     public bool TickClaimed(IMobScanner scanner)
     {
-        if (Current == null || config.Spots.Count == 0)
+        if (!config.StayAtFarmSpot || Current == null || config.Spots.Count == 0)
         {
             contestedSinceUtc = null;
             return false;

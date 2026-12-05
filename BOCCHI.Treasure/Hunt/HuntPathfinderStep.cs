@@ -22,7 +22,7 @@ public enum HuntAethernet : uint
     TheWanderersHaven = 4928,
     CrystallizedCaverns = 4929,
     Eldergrowth = 4930,
-    Stonemarsh = 4942,
+    Stonemarsh = 4947,
 
     // North Horn
     NorthHornBaseCamp = 5571,

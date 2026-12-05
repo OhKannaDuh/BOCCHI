@@ -49,7 +49,8 @@ public class SouthHorn
 
     private static readonly AethernetData Stonemarsh = new()
     {
-        Id = 4942,
+        // PlaceName 4947; 4942 is the area, not the shard.
+        Id = 4947,
         BaseId = 2014744,
         Position = new(-384.12f, 99.20f, 281.42f),
         Destination = new(-384f, 97.2f, 278.1f),

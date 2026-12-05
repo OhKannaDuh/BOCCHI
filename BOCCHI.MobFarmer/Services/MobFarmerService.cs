@@ -55,7 +55,7 @@ public class MobFarmerService
 
     public FarmerYieldReason YieldReason { get; private set; }
 
-    public Vector3 StartingPoint { get; private set; }
+    public Vector3 StartingPoint => spots.Origin;
 
     public Vector3? StackPoint => spots.StackPoint;
 
@@ -123,7 +123,6 @@ public class MobFarmerService
         }
 
         spots.Begin();
-        StartingPoint = spots.Origin;
         combat.Prepare();
         loggedPhase = Phase;
         logger.Info("Mob Farmer started at {Spot}", spots.Name ?? "where you are standing");
@@ -249,9 +248,14 @@ public class MobFarmerService
             logger.Debug("Mob Farmer: rotation off until the fight");
         }
 
+        // Only between pulls: moving the area during a pull drifts it until early pulls give up the chase.
+        if (Phase is FarmerPhase.Waiting or FarmerPhase.Buffing)
+        {
+            spots.FollowPlayer();
+        }
+
         if (Phase == FarmerPhase.Waiting && spots.TickClaimed(scanner))
         {
-            StartingPoint = spots.Origin;
             pathfinder.Stop();
             logger.Info("Mob Farmer: spot claimed by other players — moving to {Spot}", spots.Name ?? "the next spot");
         }

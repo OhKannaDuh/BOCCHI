@@ -164,7 +164,7 @@ public class NorthHorn
     public override List<Vector3> GetAuthoredKnowledgeCrystalCenters() =>
     [
         // Forked Tower: Magic — first knowledge crystal (manual buff inside the tower).
-        new(-893f, 780f, -981.803f),
+        new(-893f, -981.803f, 780f),
     ];
 
     public override TreasureRoutePolicy GetTreasureRoutePolicy() =>

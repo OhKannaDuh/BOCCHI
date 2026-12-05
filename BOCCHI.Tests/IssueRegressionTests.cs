@@ -215,6 +215,12 @@ public class IssueRegressionTests
     }
 
     [Fact]
+    public void MobFarmerPullsTheNearEnemyOnTheWayToTheSpot()
+    {
+        Assert.True(MobFarmerRules.PullOrder(fromYou: 5, fromSpot: 45) < MobFarmerRules.PullOrder(fromYou: 45, fromSpot: 5));
+    }
+
+    [Fact]
     public void AnEnemyMobFarmerGaveUpOnIsTriedAgainLater()
     {
         SkipList skips = new(TimeSpan.FromMinutes(5));

@@ -300,6 +300,26 @@ public class GameBehaviourTests
         Assert.Same(north, session.Current);
     }
 
+    [Theory]
+    [InlineData(true, 0f)]
+    [InlineData(false, 100f)]
+    public void MobFarmerFollowsYouOnlyWhenItMayLeaveTheSpot(bool stay, float expectedX)
+    {
+        System.Numerics.Vector3 at = System.Numerics.Vector3.Zero;
+        FarmerSpotSession session = new(
+            new MobFarmerConfig { StayAtFarmSpot = stay },
+            StandIn.For<IPlayer>(p => p.Answers("Position", _ => at)),
+            StandIn.For<IObjectTable>(),
+            StandIn.For<IPartyList>(),
+            StandIn.For<IClientState>());
+        session.Begin();
+
+        at = new(100f, 0f, 0f);
+        session.FollowPlayer();
+
+        Assert.Equal(expectedX, session.Origin.X);
+    }
+
     private static MobFarmerService Farmer(RecordingCombat combat, Func<FarmerPhase> phase)
     {
         IStateMachine<FarmerPhase> machine = StandIn.For<IStateMachine<FarmerPhase>>(m => m.Answers("State", _ => phase()));

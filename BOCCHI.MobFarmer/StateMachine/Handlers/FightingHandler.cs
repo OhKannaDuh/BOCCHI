@@ -1,7 +1,6 @@
 using BOCCHI.Common.Data.SupportJobs;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Services.Paths;
 using BOCCHI.Common.Targeting;
 using BOCCHI.MobFarmer.Data;
 using BOCCHI.MobFarmer.Services;
@@ -10,7 +9,6 @@ using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
 using Ocelot.Extensions;
-using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 using Ocelot.States.Flow;
@@ -22,26 +20,18 @@ public class FightingHandler
 (
     MobFarmerConfig config,
     AutomatorConfig automatorConfig,
-    MappingTheRealmTrips trips,
-    IMobFarmer farmer,
     IFarmerCombatController combat,
     IMobScanner scanner,
     ITargetManager targets,
     ICondition conditions,
     IPathfinder pathfinder,
-    IPlayer player,
-    ILogger<FightingHandler> logger
+    IPlayer player
 ) : FlowStateHandler<FarmerPhase>(FarmerPhase.Fighting)
 {
-    private const float HomeArriveRange = 2f;
-
-    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::Home", widenTo: 0f);
-
     public override void Enter()
     {
         base.Enter();
         // Stop walking first: BossMod can't dodge while vnavmesh moves you.
-        trip.Cancel();
         pathfinder.Stop();
         combat.EnableFighting();
     }
@@ -50,7 +40,6 @@ public class FightingHandler
     {
         PhantomJobChangeGate.NoteCombatEnded();
         combat.Disable();
-        trip.Cancel();
         base.Exit(next);
     }
 
@@ -62,7 +51,6 @@ public class FightingHandler
 
         if (anyInCombat || conditions[ConditionFlag.InCombat])
         {
-            trip.Cancel();
             combat.EnableFighting();
             if (DismountAssist.TryDismount(conditions))
             {
@@ -91,25 +79,6 @@ public class FightingHandler
 
         combat.Disable();
 
-        bool shouldReturnHome = config.ReturnToStartInWaitingPhase
-                                && player.Position.Distance2D(farmer.StartingPoint) >= config.MinEuclideanDistanceToReturnHome;
-
-        if (shouldReturnHome)
-        {
-            float homeDistance = player.Position.Distance2D(farmer.StartingPoint);
-
-            if (trip.Failed)
-            {
-                logger.Info("Mob Farmer: could not return home — resuming from here");
-                trip.Cancel();
-                return FarmerPhase.Waiting;
-            }
-
-            trip.Go(farmer.StartingPoint, HomeArriveRange);
-            return homeDistance <= HomeArriveRange ? FarmerPhase.Waiting : null;
-        }
-
-        trip.Cancel();
         pathfinder.Stop();
         return FarmerPhase.Waiting;
     }

@@ -40,6 +40,10 @@
       "set_stack": "Set stack point here",
       "min_fight": "Min enemies to fight (0 = default)"
     },
+    "stay_at_farm_spot": {
+      "label": "Stay near the farm spot",
+      "tooltip": "Keep pulling around the farm spot. When this is off, BOCCHI starts at the spot and then carries on with the enemies closest to where the last fight ended. Stack points are not used then."
+    },
     "apply_battle_bell": {
       "label": "Use Battle Bell",
       "tooltip": "Before each pull, switch to Geomancer, use Battle Bell, then switch back."
