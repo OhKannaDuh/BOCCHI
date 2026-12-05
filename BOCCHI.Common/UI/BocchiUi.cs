@@ -105,7 +105,7 @@ public static class BocchiUi
 
         ImDrawListPtr drawList = ImGui.GetWindowDrawList();
         drawList.ChannelsSetCurrent(0);
-        OcelotWidgets.DrawCard(min, max, OcelotTheme.Control);
+        OcelotWidgets.DrawCard(min, max, OcelotTheme.PanelBorder);
         drawList.ChannelsMerge();
 
         ImGui.PopID();

@@ -117,6 +117,7 @@ public class MainRenderer
                 continue;
             }
 
+            OcelotWidgets.TabUnderline();
             using var body = ImRaii.Child($"##bocchi_tab_body_{tab}", new Vector2(0, -1), false);
             if (!body.Success)
             {
