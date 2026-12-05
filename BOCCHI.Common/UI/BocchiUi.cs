@@ -144,8 +144,9 @@ public static class BocchiUi
         ImGui.PushStyleColor(ImGuiCol.Text, fg);
         ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 11f);
         ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(10f, 3f));
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
         bool clicked = ImGui.SmallButton(label);
-        ImGui.PopStyleVar(2);
+        ImGui.PopStyleVar(3);
         ImGui.PopStyleColor(4);
         return clicked;
     }

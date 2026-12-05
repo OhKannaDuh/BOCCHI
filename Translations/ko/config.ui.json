@@ -12,10 +12,6 @@
     "open_on_occult_crescent_entry": {
       "label": "초승달 섬 입장 시 BOCCHI 열기"
     },
-    "use_bocchi_theme": {
-      "label": "BOCCHI 테마 사용",
-      "tooltip": "BOCCHI 창을 네이비와 골드 색상으로 표시합니다. 끄면 Dalamud 색상을 사용합니다."
-    },
     "show_experience_tracker": {
       "label": "경험치 추적기 표시"
     },

@@ -1,3 +1,4 @@
+using Dalamud.Interface;
 using Newtonsoft.Json;
 using BOCCHI.Common.Config.Fields;
 using Ocelot.Config;
@@ -6,7 +7,7 @@ using Ocelot.Config.Fields;
 namespace BOCCHI.Common.Config;
 
 [Serializable]
-[ConfigGroup("treasure", GroupOrder = 20)]
+[ConfigGroup("treasure", GroupOrder = 20, Heading = "activities", Icon = FontAwesomeIcon.Gem)]
 public class TreasureConfig : IAutoConfig
 {
     [Checkbox(Order = 0, Section = "shared_maps")]

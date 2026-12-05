@@ -1,10 +1,11 @@
-﻿using Ocelot.Config;
+﻿using Dalamud.Interface;
+using Ocelot.Config;
 using Ocelot.Config.Fields;
 
 namespace BOCCHI.Common.Config;
 
 [Serializable]
-[ConfigGroup("automation", GroupOrder = 0, Order = 4)]
+[ConfigGroup("automation", GroupOrder = 0, Order = 4, Icon = FontAwesomeIcon.Flask)]
 public class BuffConfig : IAutoConfig
 {
     [Checkbox(Order = 0)]

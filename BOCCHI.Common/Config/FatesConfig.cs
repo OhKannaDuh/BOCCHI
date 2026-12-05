@@ -1,5 +1,6 @@
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Config.Fields;
+using Dalamud.Interface;
 using Newtonsoft.Json;
 using Ocelot.Config;
 using Ocelot.Config.Fields;
@@ -7,7 +8,7 @@ using Ocelot.Config.Fields;
 namespace BOCCHI.Common.Config;
 
 [Serializable]
-[ConfigGroup("automation", GroupOrder = 0, Order = 2)]
+[ConfigGroup("automation", GroupOrder = 0, Order = 2, Icon = FontAwesomeIcon.Dragon)]
 public class FatesConfig : IAutoConfig
 {
     [IntRange(0, 100, Order = 0, Section = "skip")]

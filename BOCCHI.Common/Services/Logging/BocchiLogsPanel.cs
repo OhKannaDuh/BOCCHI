@@ -14,7 +14,7 @@ public sealed class BocchiLogsPanel
 
     private BocchiLogLevel minLevel = BocchiLogLevel.Debug;
 
-    public void Draw(ITranslator translator, string idSuffix = "")
+    public void Draw(ITranslator translator, string idSuffix = "", float spaceBelow = 4f)
     {
         ImGui.SetNextItemWidth(220f);
         ImGui.InputTextWithHint($"##bocchi_log_search{idSuffix}", translator.T(".search_hint"), ref searchFilter, 256);
@@ -59,7 +59,7 @@ public sealed class BocchiLogsPanel
 
         ImGui.Spacing();
 
-        float tableHeight = Math.Max(ImGui.GetContentRegionAvail().Y - 4f, 200f);
+        float tableHeight = Math.Max(ImGui.GetContentRegionAvail().Y - spaceBelow, 200f);
         ImGuiTableFlags flags = ImGuiTableFlags.RowBg
                                 | ImGuiTableFlags.Borders
                                 | ImGuiTableFlags.ScrollY

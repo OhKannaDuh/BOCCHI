@@ -8,6 +8,7 @@ using Ocelot.Extensions;
 using Ocelot.Rotation.Services;
 using Ocelot.Services.PlayerState;
 using Ocelot.Services.Translation;
+using Ocelot.UI;
 
 namespace BOCCHI.Common.Config.Renderers;
 
@@ -60,10 +61,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
                 changed = true;
             }
 
-            if (ImGui.IsItemHovered())
-            {
-                Ocelot.Extensions.PropertyInfoExtensions.DrawWrappedTooltip(translator.T($"{fieldKey}.tooltip"));
-            }
+            OcelotUi.HelpMarker(_ => translator.T($"{fieldKey}.tooltip"));
 
             bool byRole = config.BossModMaxDistanceByRole;
             if (Checkbox(translator, "max_distance_by_role", ref byRole))
@@ -208,9 +206,9 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
     private static void Tooltip(ITranslator translator, string key)
     {
         string tooltipKey = $"{MovementKey}.{key}.tooltip";
-        if (translator.Has(tooltipKey) && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        if (translator.Has(tooltipKey))
         {
-            Ocelot.Extensions.PropertyInfoExtensions.DrawWrappedTooltip(translator.T(tooltipKey));
+            OcelotUi.HelpMarker(_ => translator.T(tooltipKey));
         }
     }
 

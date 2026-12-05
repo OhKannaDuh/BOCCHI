@@ -22,6 +22,10 @@
         <None Include="Sounds\**\*">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
+        <None Include="..\assets\icon.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>icon.png</Link>
+        </None>
         <EmbeddedResource Include="..\CHANGELOG.md">
             <LogicalName>BOCCHI.CHANGELOG.md</LogicalName>
         </EmbeddedResource>

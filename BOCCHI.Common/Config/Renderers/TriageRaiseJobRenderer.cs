@@ -29,13 +29,12 @@ public sealed class TriageRaiseJobRenderer : IFieldRenderer<TriageRaiseJobAttrib
         BocchiUi.PushFieldStyle();
         try
         {
+            ImGui.BeginGroup();
             if (ImGui.RadioButton(translator.T(ChemistKey), value == TriageRaiseJobPreference.PhantomChemist))
             {
                 value = TriageRaiseJobPreference.PhantomChemist;
                 changed = true;
             }
-
-            prop.Tooltip(owner, translator);
 
             ImGui.SameLine();
             if (ImGui.RadioButton(translator.T(WhiteMageKey), value == TriageRaiseJobPreference.PhantomWhiteMage))
@@ -44,6 +43,7 @@ public sealed class TriageRaiseJobRenderer : IFieldRenderer<TriageRaiseJobAttrib
                 changed = true;
             }
 
+            ImGui.EndGroup();
             prop.Tooltip(owner, translator);
         }
         finally

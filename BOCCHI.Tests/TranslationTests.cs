@@ -82,9 +82,9 @@ public class TranslationTests
             }
 
             ConfigGroupAttribute? group = config.GetCustomAttribute<ConfigGroupAttribute>();
-            if (group != null && !Texts.Value["en"].ContainsKey($"config_group.{group.Key}.label"))
+            if (group != null && !Texts.Value["en"].ContainsKey($"config_group.{group.Heading ?? group.Key}.label"))
             {
-                missing.Add($"config_group.{group.Key}.label");
+                missing.Add($"config_group.{group.Heading ?? group.Key}.label");
             }
 
             foreach (PropertyInfo property in config.GetProperties(BindingFlags.Instance | BindingFlags.Public))

@@ -1,6 +1,7 @@
 using System.Reflection;
 using BOCCHI.Common.Config.Fields;
 using BOCCHI.Common.Services.Logging;
+using Dalamud.Bindings.ImGui;
 using Ocelot.Config.Renderers;
 using Ocelot.Services.Translation;
 
@@ -14,7 +15,7 @@ public sealed class LogsViewerRenderer(BocchiLogsPanel panel) : IFieldRenderer<L
     public bool Render(object target, PropertyInfo prop, LogsViewerAttribute attr, Type owner, ITranslator translator)
     {
         scoped ??= translator.WithScope("windows.logs");
-        panel.Draw(scoped, idSuffix: "_config");
+        panel.Draw(scoped, idSuffix: "_config", spaceBelow: ImGui.GetFrameHeight());
         return false;
     }
 }

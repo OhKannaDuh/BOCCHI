@@ -12,10 +12,6 @@
     "open_on_occult_crescent_entry": {
       "label": "进入新月岛时打开 BOCCHI"
     },
-    "use_bocchi_theme": {
-      "label": "使用 BOCCHI 主题",
-      "tooltip": "以深蓝和金色显示 BOCCHI 的窗口。关闭后使用 Dalamud 的配色。"
-    },
     "show_experience_tracker": {
       "label": "显示经验值统计"
     },

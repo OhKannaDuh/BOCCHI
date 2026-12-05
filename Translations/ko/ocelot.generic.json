@@ -10,5 +10,8 @@
   "no": "아니오",
   "state": "상태",
   "substate": "상세",
-  "search_settings": "설정 검색..."
+  "search_settings": "설정 검색...",
+  "no_settings_found": "설정을 찾을 수 없습니다",
+  "collapse_menu": "메뉴 접기",
+  "expand_menu": "메뉴 펼치기"
 }

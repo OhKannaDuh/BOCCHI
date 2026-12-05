@@ -1,4 +1,10 @@
 {
+  "activities": {
+    "label": "活动"
+  },
+  "plugin": {
+    "label": "插件"
+  },
   "automation": {
     "label": "违规模式"
   },

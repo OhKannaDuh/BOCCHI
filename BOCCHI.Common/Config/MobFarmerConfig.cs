@@ -1,3 +1,4 @@
+using Dalamud.Interface;
 using Newtonsoft.Json;
 using BOCCHI.Common.Config.Fields;
 using BOCCHI.Common.Data.Mobs;
@@ -8,7 +9,7 @@ using Ocelot.Config.Fields;
 namespace BOCCHI.Common.Config;
 
 [Serializable]
-[ConfigGroup("mob_farmer", GroupOrder = 19)]
+[ConfigGroup("mob_farmer", GroupOrder = 19, Heading = "activities", Icon = FontAwesomeIcon.Crosshairs)]
 public class MobFarmerConfig : IAutoConfig
 {
     [MobMultiSelect(Order = 0, Section = "targets")]

@@ -1,4 +1,5 @@
 using BOCCHI.Common.Config.Fields;
+using Dalamud.Interface;
 using Newtonsoft.Json;
 using Ocelot.Config;
 using Ocelot.Config.Fields;
@@ -6,7 +7,7 @@ using Ocelot.Config.Fields;
 namespace BOCCHI.Common.Config;
 
 [Serializable]
-[ConfigGroup("automation", GroupOrder = 0, Order = 0)]
+[ConfigGroup("automation", GroupOrder = 0, Order = 0, Icon = FontAwesomeIcon.SlidersH)]
 public class AutomatorConfig : IAutoConfig
 {
     [Checkbox(Order = 0, Section = "activities")]

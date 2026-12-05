@@ -10,5 +10,8 @@
   "no": "否",
   "state": "状态",
   "substate": "详情",
-  "search_settings": "搜索设置..."
+  "search_settings": "搜索设置...",
+  "no_settings_found": "未找到设置",
+  "collapse_menu": "收起菜单",
+  "expand_menu": "展开菜单"
 }

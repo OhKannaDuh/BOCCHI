@@ -1,4 +1,10 @@
 {
+  "activities": {
+    "label": "활동"
+  },
+  "plugin": {
+    "label": "플러그인"
+  },
   "automation": {
     "label": "자동 모드"
   },

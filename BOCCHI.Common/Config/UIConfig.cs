@@ -1,8 +1,8 @@
+using Dalamud.Interface;
 using Newtonsoft.Json;
 using Ocelot.Config;
 using Ocelot.Config.Fields;
 using Ocelot.Config.Renderers.Enum;
-using Ocelot.UI;
 
 namespace BOCCHI.Common.Config;
 
@@ -40,7 +40,7 @@ public class UILanguageDisplay : IEnumDisplay<UILanguage>
 }
 
 [Serializable]
-[ConfigGroup("ux", GroupOrder = 30, Order = 0)]
+[ConfigGroup("ux", GroupOrder = 30, Heading = "plugin", Icon = FontAwesomeIcon.Desktop)]
 public class UIConfig : IAutoConfig
 {
     [EnumSelectDisplay<UILanguage, UILanguageDisplay>(Order = 0, Section = "general")]
@@ -48,13 +48,6 @@ public class UIConfig : IAutoConfig
 
     [Checkbox(Order = 1, Section = "general")]
     public bool OpenOnOccultCrescentEntry { get; set; } = false;
-
-    [Checkbox(Order = 1, Section = "general")]
-    public bool UseBocchiTheme
-    {
-        get => OcelotTheme.Enabled;
-        set => OcelotTheme.Enabled = value;
-    }
 
     [Checkbox(Order = 3, Section = "trackers")]
     public bool ShowExperienceTracker { get; set; } = true;

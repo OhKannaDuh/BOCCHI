@@ -1,10 +1,11 @@
+using Dalamud.Interface;
 using Ocelot.Config;
 using Ocelot.Config.Fields;
 
 namespace BOCCHI.Common.Config;
 
 [Serializable]
-[ConfigGroup("automation", GroupOrder = 0, Order = 1)]
+[ConfigGroup("automation", GroupOrder = 0, Order = 1, Icon = FontAwesomeIcon.Clock)]
 public class PotsConfig : IAutoConfig
 {
     [IntRange(0, 15, Order = 0)]

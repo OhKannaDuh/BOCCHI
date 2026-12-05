@@ -1,4 +1,10 @@
 {
+  "activities": {
+    "label": "Activities"
+  },
+  "plugin": {
+    "label": "Plugin"
+  },
   "automation": {
     "label": "Illegal Mode"
   },

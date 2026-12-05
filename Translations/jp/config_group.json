@@ -1,4 +1,10 @@
 {
+  "activities": {
+    "label": "アクティビティ"
+  },
+  "plugin": {
+    "label": "プラグイン"
+  },
   "automation": {
     "label": "不正モード"
   },

@@ -7,11 +7,10 @@ using BOCCHI.Common.Services.Logging;
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Treasure.Hunt;
 using Ocelot.Ipc.MappingTheRealm;
+using Ocelot.Config;
 using Ocelot.Chain;
 using Ocelot.Chain.Middleware.Step;
-using Newtonsoft.Json;
 using Ocelot.Services.Pathfinding;
-using Ocelot.UI;
 using Xunit;
 
 namespace BOCCHI.Tests;
@@ -280,21 +279,24 @@ public class DecisionTests
     }
 
     [Fact]
-    public void TheThemeSettingSurvivesSaveAndLoad()
+    public void SearchingSettingsListsPagesAndTheCardsThatMatch()
     {
-        try
-        {
-            string saved = JsonConvert.SerializeObject(new UIConfig { UseBocchiTheme = false });
-            OcelotTheme.Enabled = true;
+        (string, int?, string)[] index =
+        [
+            ("General", null, "General"),
+            ("General", 2, "Stop after Return"),
+            ("General", 6, "Return to camp if not raised"),
+            ("Buffs", null, "Buffs"),
+            ("Buffs", 0, "Automate buffs"),
+        ];
 
-            JsonConvert.DeserializeObject<UIConfig>(saved);
+        Dictionary<string, (int Hits, HashSet<int>? Cards)> found = ConfigRenderer.Match(index, "return");
+        Assert.Equal(["General"], found.Keys);
+        Assert.Equal(2, found["General"].Hits);
+        Assert.Equal([2, 6], found["General"].Cards!);
 
-            Assert.False(OcelotTheme.Enabled);
-        }
-        finally
-        {
-            OcelotTheme.Enabled = true;
-        }
+        Assert.Null(ConfigRenderer.Match(index, "buffs")["Buffs"].Cards);
+        Assert.Empty(ConfigRenderer.Match(index, "nothing like this"));
     }
 
     [Fact]

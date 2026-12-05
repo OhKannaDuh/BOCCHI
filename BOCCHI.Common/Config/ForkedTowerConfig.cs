@@ -1,3 +1,4 @@
+using Dalamud.Interface;
 using Newtonsoft.Json;
 using Ocelot.Config;
 using Ocelot.Config.Fields;
@@ -5,7 +6,7 @@ using Ocelot.Config.Fields;
 namespace BOCCHI.Common.Config;
 
 [Serializable]
-[ConfigGroup("forked_tower", GroupOrder = 50)]
+[ConfigGroup("forked_tower", GroupOrder = 22, Heading = "activities", Icon = FontAwesomeIcon.ChessRook)]
 public class ForkedTowerConfig : IAutoConfig
 {
     [Checkbox(Order = 0)]

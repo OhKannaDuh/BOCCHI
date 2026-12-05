@@ -15,6 +15,7 @@ using Ocelot.Rotation.Services;
 using Ocelot.Services.PluginStatus;
 using Ocelot.Services.Translation;
 using Ocelot.Services.WindowManager;
+using Ocelot.UI;
 using Ocelot.Windows;
 using System.Numerics;
 
@@ -232,7 +233,7 @@ public class MainRenderer
         ITranslator root = services.GetRequiredService<ITranslator>();
         float labelWidth = fields.Max(f => f.Config.GetProperty(f.Property) is { } p ? ImGui.CalcTextSize(p.Label(f.Config, root)).X : 0f);
         float available = ImGui.GetContentRegionAvail().X;
-        ImGui.PushItemWidth(MathF.Max(available * 0.35f, available - labelWidth - ImGui.GetStyle().ItemInnerSpacing.X - 24f));
+        ImGui.PushItemWidth(MathF.Max(available * 0.35f, available - labelWidth - ImGui.GetStyle().ItemInnerSpacing.X - OcelotUi.HelpMarkerWidth - 24f));
 
         foreach ((Type configType, string property) in fields)
         {
