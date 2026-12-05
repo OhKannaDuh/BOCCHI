@@ -1,4 +1,4 @@
-# 4.4.0.12
+# 4.4.1.0
 
 ### New
 - New look for BOCCHI's windows. Config has a side menu, clearer sections and a (?) next to settings with an explanation
