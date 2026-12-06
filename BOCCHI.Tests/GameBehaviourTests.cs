@@ -17,6 +17,7 @@ using BOCCHI.Common.Services;
 using BOCCHI.Fates.Services;
 using BOCCHI.MobFarmer.Data;
 using BOCCHI.MobFarmer.Services;
+using BOCCHI.Treasure.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Fates;
 using Dalamud.Game.ClientState.Objects.SubKinds;
@@ -203,9 +204,20 @@ public class GameBehaviourTests
     public void ReturnIsUsedForLongTripsAwayFromCampButNotForMidRangeWalks()
     {
         Vector3 from = new(-100, 70, 0);
+        Vector3[] shards = [new(-650, 70, 350)];
 
-        Assert.True(PathCalculator.ShouldReturnFirst(from, new(-700, 70, 400), Camp, preferReturn: true));
-        Assert.False(PathCalculator.ShouldReturnFirst(from, from + new Vector3(150, 0, 0), Camp, preferReturn: true));
+        Assert.True(PathCalculator.ShouldReturnFirst(from, new(-700, 70, 400), Camp, preferReturn: true, shards));
+        Assert.False(PathCalculator.ShouldReturnFirst(from, new(-700, 70, 400), Camp, preferReturn: true));
+        Assert.False(PathCalculator.ShouldReturnFirst(from, from + new Vector3(150, 0, 0), Camp, preferReturn: true, shards));
+    }
+
+    [Fact]
+    public void ReturnIsNotUsedWhenCampAndShardsAreNoCloserToTheGoal()
+    {
+        Vector3 northHornCamp = new(880, 260, 880);
+        Vector3[] shards = [new(-13, 3, -40)];
+
+        Assert.False(PathCalculator.ShouldReturnFirst(new(807, 61, -562), new(510, 17, -30), northHornCamp, preferReturn: true, shards));
     }
 
     [Fact]
@@ -236,7 +248,7 @@ public class GameBehaviourTests
         Assert.Equal(0f, scorer.Score(LiveFate(2073)).Value);
     }
 
-    private static InCombatHandler CombatHandler(AutomatorMemory memory, Func<bool> inCombat, CriticalEncounterId? insideCe = null, CriticalEncounter? startableCe = null) =>
+    private static InCombatHandler CombatHandler(AutomatorMemory memory, Func<bool> inCombat, CriticalEncounterId? insideCe = null, CriticalEncounter? startableCe = null, bool fillerHuntRunning = false) =>
         new(
             StandIn.For<IObjectTable>(o => o.Answers("LocalPlayer", StandIn.For<IPlayerCharacter>())),
             StandIn.For<ICondition>(c => c.Answers("get_Item", args => args[0] is ConditionFlag.InCombat && inCombat())),
@@ -247,7 +259,22 @@ public class GameBehaviourTests
             null!,
             new TreasureConfig(),
             StandIn.For<IStartableCriticalEncounterFinder>(f => f.Answers("FindStartable", startableCe)),
+            StandIn.For<ITreasureHunter>(h => h
+                .Answers("get_ManagedByIllegalModeFiller", fillerHuntRunning)
+                .Answers("get_Running", fillerHuntRunning)
+                .Answers("get_Paused", false)),
             new QuietLog<InCombatHandler>());
+
+    [Fact]
+    public void TheTreasureHuntTriesToOutrunBeforeIllegalModeFights()
+    {
+        AutomatorMemory memory = new();
+
+        Assert.Equal(StatePriority.Never, CombatHandler(memory, () => true, fillerHuntRunning: true).GetScore());
+
+        memory.TryAdd<TreasureHuntSelfDefenceMemory>();
+        Assert.NotEqual(StatePriority.Never, CombatHandler(memory, () => true, fillerHuntRunning: false).GetScore());
+    }
 
     [Fact]
     public void LeavingAFateMidFightForACeIsNotHeldBackByTheFight()

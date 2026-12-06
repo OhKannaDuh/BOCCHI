@@ -61,6 +61,9 @@ public sealed class CarrotHunterService
 
     private static readonly TimeSpan BunnySpawnTimeout = TimeSpan.FromSeconds(20);
 
+    // A second carrot can appear on the same spot a moment after the chest is opened.
+    private static readonly TimeSpan SecondCarrotWait = TimeSpan.FromSeconds(5);
+
     private static readonly TimeSpan FortuneCarrotUseConfirmTimeout = TimeSpan.FromSeconds(2.5);
 
     private const int FortuneCarrotUseMaxAttempts = 3;
@@ -102,6 +105,8 @@ public sealed class CarrotHunterService
     private Vector3 currentTargetPosition;
 
     private DateTime waitingForBunnySince = DateTime.MinValue;
+
+    private DateTime secondCarrotWaitUntil = DateTime.MinValue;
 
     private bool itemUseIssued;
 
@@ -772,6 +777,7 @@ public sealed class CarrotHunterService
         fortuneCarrotCountAtIssue = -1;
         fortuneCarrotUseAttempts = 0;
         waitingForBunnySince = DateTime.MinValue;
+        secondCarrotWaitUntil = DateTime.MinValue;
         padWorkSince = null;
         ClearEmptyPadCandidate();
         usedLiveCarrotIdsAtPad.Clear();
@@ -1424,6 +1430,7 @@ public sealed class CarrotHunterService
             Carrot? next = FindUnusedLiveCarrotNear(authored, HuntDistances.SamePadRecheckRadiusSq);
             if (next != null)
             {
+                secondCarrotWaitUntil = DateTime.MinValue;
                 currentLiveCarrotId = next.GameObjectId;
                 currentTargetPosition = next.GetPosition();
                 log.Debug(
@@ -1432,8 +1439,20 @@ public sealed class CarrotHunterService
                 Phase = CarrotHuntPhase.Pathing;
                 return;
             }
+
+            if (secondCarrotWaitUntil == DateTime.MinValue)
+            {
+                secondCarrotWaitUntil = DateTime.UtcNow + SecondCarrotWait;
+                log.Debug("Carrot hunt: waiting at authored {Id} in case a second carrot appears", authored.Id);
+            }
+
+            if (DateTime.UtcNow < secondCarrotWaitUntil)
+            {
+                return;
+            }
         }
 
+        secondCarrotWaitUntil = DateTime.MinValue;
         CompleteCurrentAuthored();
     }
 

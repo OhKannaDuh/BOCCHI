@@ -26,6 +26,7 @@ public class InCombatHandler
     AutoRotationController autoRotation,
     TreasureConfig treasureConfig,
     IStartableCriticalEncounterFinder startableCriticalEncounters,
+    ITreasureHunter hunter,
     ILogger<InCombatHandler> logger
 ) : ScoreStateHandler<AutomatorState, StatePriority>(AutomatorState.InCombat)
 {
@@ -64,6 +65,12 @@ public class InCombatHandler
         // Pot chest farming decides for itself whether to fight.
         if (memory.TryRemember<PotChestFarmMemory>(out PotChestFarmMemory _)
             || memory.TryRemember<PendingPotChestFarmMemory>(out PendingPotChestFarmMemory _))
+        {
+            return StatePriority.Never;
+        }
+
+        // Without Treasure Sight Illegal Mode runs beside the hunt; fighting here skipped the hunt's 10 s outrun rule.
+        if (hunter.ManagedByIllegalModeFiller && hunter.Running && !hunter.Paused)
         {
             return StatePriority.Never;
         }

@@ -1,9 +1,10 @@
-# 4.4.1.0
-
-### New
-- New look for BOCCHI's windows. Config has a side menu, clearer sections and a (?) next to settings with an explanation
-- The main window shows what BOCCHI is doing on every tab, with a Stop button
-- The main window can be minimized to just the status
+# 4.4.1.1
 
 ### Changed
-- BOCCHI always uses its own colours now; the "Use BOCCHI theme" option is gone
+- Treasure Hunt uses Return for long trips when that is quicker, like Carrot Hunt
+- Carrot Hunt waits a few seconds after opening a chest, in case a second carrot appears on the same spot
+
+### Fixed
+- Illegal Mode's treasure hunt tries to outrun attackers first again, even without Treasure Sight
+- Pot treasure walks right up to each spot again, so it no longer gives up next to the chest and starts over
+- BOCCHI no longer uses Return when riding there is quicker

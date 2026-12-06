@@ -1,3 +1,4 @@
+using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.Zones;
 using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
@@ -36,10 +37,18 @@ public static class MappingTheRealmRoute
 
     private const float ArrivalTolerance = 1.5f;
 
-    public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp) =>
+    // Return, the load and a shard hop take about as long as riding this far.
+    private const float ReturnCost = 150f;
+
+    // Returning without this check made a 608 y ride into a 1016 y trip (Eye to Eye from a North Horn CE).
+    public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp, IEnumerable<Vector3>? shards = null) =>
         camp is { } at
         && from.Distance2D(goal) >= ShardFreeDistance
-        && from.Distance2D(at) > NavigationConstants.CampRadius;
+        && from.Distance2D(at) > NavigationConstants.CampRadius
+        && (shards ?? []).Append(at).Min(hub => hub.Distance2D(goal)) + ReturnCost < from.Distance2D(goal);
+
+    public static IEnumerable<Vector3> UnlockedShards(IZone zone) =>
+        zone.GetAetherytes().Where(a => zone.IsUsableAethernetDestination(a.Id)).Select(a => a.Position);
 
     // Not PointOnFloor first: it can return ground far outside its box, and pot trips ended up to 11 y off.
     public static Vector3 AreaTarget(Vector3 destination, IVNavmeshIpc vnav, IPathfinder pathfinder) =>

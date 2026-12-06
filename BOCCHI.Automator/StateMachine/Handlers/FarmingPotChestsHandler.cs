@@ -93,6 +93,10 @@ public class FarmingPotChestsHandler
 
     private bool defendingInCombat;
 
+    private Vector3? walkInTarget;
+
+    private DateTimeOffset walkInSince;
+
     private readonly OutrunTimer outrun = new();
 
     public override StatePriority GetScore()
@@ -115,6 +119,7 @@ public class FarmingPotChestsHandler
         StopWalking();
         activeChain = null;
         outrun.Reset();
+        walkInTarget = null;
         pandoraAutoOpen.Hold();
         hide.Clear();
 
@@ -576,6 +581,12 @@ public class FarmingPotChestsHandler
             return;
         }
 
+        if (WalkingIn(pathable, distance))
+        {
+            farm.SettledAtUtc = DateTimeOffset.MinValue;
+            return;
+        }
+
         // Only stop a running trip: stopping a finished one forgets that it arrived, and it starts over.
         if (trip.IsRunning)
         {
@@ -616,6 +627,36 @@ public class FarmingPotChestsHandler
 
     // MTR may stop further out than asked; that is as close as it gets.
     private bool ArrivedNear(Vector3 target) => trip.Arrived && trip.Target.Distance2D(target) <= 2f;
+
+    // A retried trip can stop up to 15 y out, and the chest only appears from close by: walk the rest once.
+    private bool WalkingIn(Vector3 pathable, float distance)
+    {
+        if (distance <= OpenTreasureCofferChain.MaxOpenAttemptDistance)
+        {
+            return false;
+        }
+
+        if (walkInTarget?.Distance2D(pathable) is not <= 2f)
+        {
+            walkInTarget = pathable;
+            walkInSince = DateTimeOffset.UtcNow;
+            pathfinder.PathfindAndMoveTo(new(pathable));
+            return true;
+        }
+
+        TimeSpan walking = DateTimeOffset.UtcNow - walkInSince;
+        if (walking < TimeSpan.FromSeconds(1) || (!pathfinder.IsIdle() && walking < TimeSpan.FromSeconds(10)))
+        {
+            return true;
+        }
+
+        if (!pathfinder.IsIdle())
+        {
+            pathfinder.Stop();
+        }
+
+        return false;
+    }
 
     // MTR ignores a second request for the same spot, so open from where the trip stopped if that is in reach.
     private bool CloseEnoughToOpen(Vector3 coffer)
@@ -809,6 +850,11 @@ public class FarmingPotChestsHandler
                     SkipCurrentBlindChest(farm, chestPosition, "no navmesh at blind chest");
                 }
 
+                return;
+            }
+
+            if (WalkingIn(pathable, distance))
+            {
                 return;
             }
 
