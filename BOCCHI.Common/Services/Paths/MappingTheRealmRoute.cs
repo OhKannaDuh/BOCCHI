@@ -37,7 +37,6 @@ public static class MappingTheRealmRoute
 
     private const float ArrivalTolerance = 1.5f;
 
-    // Return, the load and a shard hop take about as long as riding this far.
     private const float ReturnCost = 150f;
 
     // Returning without this check made a 608 y ride into a 1016 y trip (Eye to Eye from a North Horn CE).

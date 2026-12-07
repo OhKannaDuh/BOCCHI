@@ -6,6 +6,7 @@ using BOCCHI.Automator.Data;
 using BOCCHI.Automator.Services;
 using BOCCHI.Automator.Services.Goals;
 using BOCCHI.Automator.Services.Paths;
+using BOCCHI.Automator.Services.PotTreasure;
 using BOCCHI.Automator.StateMachine.Handlers;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Fates;
@@ -21,6 +22,7 @@ using BOCCHI.Treasure.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Fates;
 using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Plugin.Services;
 using Ocelot.Extensions;
@@ -264,6 +266,22 @@ public class GameBehaviourTests
                 .Answers("get_Running", fillerHuntRunning)
                 .Answers("get_Paused", false)),
             new QuietLog<InCombatHandler>());
+
+    [Fact]
+    public void OnlyAChestOwnedByAnotherNearbyPlayerIsSkipped()
+    {
+        IPlayerCharacter me = StandIn.For<IPlayerCharacter>(p => p.Answers("get_EntityId", 1u));
+        IPlayerCharacter other = StandIn.For<IPlayerCharacter>(p => p.Answers("get_EntityId", 2u));
+        IObjectTable objects = StandIn.For<IObjectTable>(o => o
+            .Answers("get_LocalPlayer", me)
+            .Answers("SearchById", args => (ulong)args[0]! switch { 1 => me, 2 => other, _ => null }));
+        IGameObject ChestOwnedBy(uint owner) => StandIn.For<IGameObject>(c => c.Answers("get_OwnerId", owner));
+
+        Assert.True(PotTreasureIds.IsOtherPlayersChest(ChestOwnedBy(2), objects));
+        Assert.False(PotTreasureIds.IsOtherPlayersChest(ChestOwnedBy(1), objects));
+        Assert.False(PotTreasureIds.IsOtherPlayersChest(ChestOwnedBy(0xE0000000), objects));
+        Assert.False(PotTreasureIds.IsOtherPlayersChest(ChestOwnedBy(0), objects));
+    }
 
     [Fact]
     public void TheTreasureHuntTriesToOutrunBeforeIllegalModeFights()

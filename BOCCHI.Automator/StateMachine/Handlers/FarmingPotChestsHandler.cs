@@ -628,7 +628,7 @@ public class FarmingPotChestsHandler
     // MTR may stop further out than asked; that is as close as it gets.
     private bool ArrivedNear(Vector3 target) => trip.Arrived && trip.Target.Distance2D(target) <= 2f;
 
-    // A retried trip can stop up to 15 y out, and the chest only appears from close by: walk the rest once.
+    // A retried trip can stop up to 15 y out, and the chest only appears from close by.
     private bool WalkingIn(Vector3 pathable, float distance)
     {
         if (distance <= OpenTreasureCofferChain.MaxOpenAttemptDistance)
@@ -1391,6 +1391,16 @@ public class FarmingPotChestsHandler
 
             if (PotTreasureIds.RevealCofferBaseIds.Contains(obj.BaseId))
             {
+                if (PotTreasureIds.IsOtherPlayersChest(obj, objects))
+                {
+                    if (EzThrottler.Throttle("PotChestFarm::OtherPlayersChest", 30000))
+                    {
+                        logger.Debug("Pot treasure: ignoring another player's chest at {Pos:F0}", obj.Position);
+                    }
+
+                    continue;
+                }
+
                 if (PotTreasureFilter.IsOnAuthoredPotSpot(obj.Position, authoredSpots, foreignSpots))
                 {
                     tickReveals.Add(obj);

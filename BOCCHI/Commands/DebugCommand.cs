@@ -435,9 +435,17 @@ public unsafe class DebugCommand
                 $"  {obj.BaseId}  {obj.ObjectKind}  \"{obj.Name.TextValue}\"  {dist:0.#}y"
                 + (obj.ObjectKind == DalamudObjectKind.Treasure
                     ? $"  targetable={obj.IsTargetable}  {ClassifyReveal(obj, potSpots, huntSpots)}"
+                    : string.Empty)
+                + (PotTreasureIds.RevealCofferBaseIds.Contains(obj.BaseId)
+                    ? $"  owner={ChestOwner(obj)}"
                     : string.Empty));
         }
     }
+
+    private string ChestOwner(IGameObject chest) =>
+        chest.OwnerId == objects.LocalPlayer?.EntityId ? "you"
+        : objects.SearchById(chest.OwnerId) is { } owner ? $"{owner.Name.TextValue} ({owner.ObjectKind})"
+        : $"0x{chest.OwnerId:X8}";
 
     private static string ClassifyReveal(IGameObject obj, List<Vector3> potSpots, List<Vector3> huntSpots)
     {
