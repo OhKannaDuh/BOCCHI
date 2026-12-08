@@ -1,7 +1,6 @@
 using BOCCHI.Automator.Data;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.CriticalEncounters;
-using BOCCHI.Common.Data.OccultCrescent;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;
 using BOCCHI.Treasure.Services;

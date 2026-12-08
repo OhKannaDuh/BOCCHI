@@ -4,7 +4,6 @@ using BOCCHI.Buff;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Config.Fields;
 using BOCCHI.Common.Config.Renderers;
-using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.Mobs;
 using BOCCHI.Common.Data.SupportJobs;
 using BOCCHI.Common.Data.Zones;
@@ -48,11 +47,10 @@ using BOCCHI.Services.Logging;
 using BOCCHI.Common.Services.Logging;
 using BOCCHI.Debug;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Ocelot.Lifecycle;
 
 namespace BOCCHI;
 
-public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : OcelotPlugin(plugin, logger)
+public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : OcelotPlugin(plugin)
 {
     // Copies, because using the constructor parameters directly gives warning CS9107.
     private readonly IPluginLog logger = logger;

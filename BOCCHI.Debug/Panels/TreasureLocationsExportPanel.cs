@@ -1,5 +1,4 @@
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Treasure.Hunt;
 using BOCCHI.Treasure.Services;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Plugin;
@@ -127,7 +126,7 @@ public sealed class TreasureLocationsExportPanel
         {
             try
             {
-                List<RoutePad> pads = BuildRoutePads(zone, treasures, authored);
+                List<RoutePad> pads = BuildRoutePads(treasures, authored);
                 if (pads.Count == 0)
                 {
                     throw new InvalidOperationException("No pads with positions to route.");
@@ -259,7 +258,6 @@ public sealed class TreasureLocationsExportPanel
     }
 
     private static List<RoutePad> BuildRoutePads(
-        IZone zone,
         List<LayoutTreasure> layout,
         List<TreasureData> authored)
     {

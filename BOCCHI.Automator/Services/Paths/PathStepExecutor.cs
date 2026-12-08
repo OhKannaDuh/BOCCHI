@@ -2,12 +2,8 @@ using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services.Paths;
-using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using Ocelot.Chain;
-using Ocelot.Chain.Extensions;
-using Ocelot.Chain.Recipes;
-using Ocelot.Extensions;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Logger;
@@ -34,7 +30,7 @@ public class PathStepExecutor
         {
             Pathfind travel => BuildPathfindChain(travel.destination, travel.range, travel.RetryRange),
 
-            Return _ => ReturnToBaseCamp.Append(
+            Return => ReturnToBaseCamp.Append(
                 chains.Create($"{PathStepSoftStop.Prefix}Return"),
                 zones,
                 conditions,

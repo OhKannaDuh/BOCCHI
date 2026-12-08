@@ -6,10 +6,8 @@ using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
-using Ocelot.Actions;
 using Ocelot.Extensions;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Pathfinding.Extensions;
 using Ocelot.Services.PlayerState;
 
 namespace BOCCHI.Automator.StateMachine.Handlers;

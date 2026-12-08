@@ -1,7 +1,6 @@
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Aethernet;
-using BOCCHI.Common.Data.OccultCrescent;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Ipc.Knightshopper;
@@ -9,7 +8,6 @@ using BOCCHI.Common.Services;
 using BOCCHI.MobFarmer.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
-using Ocelot.Chain;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
 using Ocelot.Services.Logger;

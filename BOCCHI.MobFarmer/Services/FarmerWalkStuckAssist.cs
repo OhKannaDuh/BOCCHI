@@ -1,4 +1,3 @@
-using BOCCHI.Common.Data.Zones;
 using Ocelot.Extensions;
 using Ocelot.Services.Pathfinding;
 using System.Numerics;
@@ -107,7 +106,4 @@ public sealed class FarmerWalkStuckAssist
 
         return Recovery.None;
     }
-
-    public static Vector3 LateralNudge(Vector3 from, Vector3 goal) =>
-        PathfindingNudge.LateralFrom(from, goal);
 }

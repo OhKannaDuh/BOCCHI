@@ -2,7 +2,6 @@ using BOCCHI.Common.Config.Fields;
 using Dalamud.Interface;
 using Newtonsoft.Json;
 using Ocelot.Config;
-using Ocelot.Config.Fields;
 
 namespace BOCCHI.Common.Config;
 

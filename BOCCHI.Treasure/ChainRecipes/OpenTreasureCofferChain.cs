@@ -11,7 +11,6 @@ using Ocelot.Chain.Middleware.Chain;
 using Ocelot.Chain.Middleware.Step;
 using Ocelot.Extensions;
 using Ocelot.Services.PlayerState;
-using BOCCHI.Treasure.Services;
 using System.Numerics;
 using DalamudObjectKind = Dalamud.Game.ClientState.Objects.Enums.ObjectKind;
 using TreasureFlags = FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure.TreasureFlags;
@@ -185,7 +184,7 @@ public class OpenTreasureCofferChain
                 unsafe
                 {
                     var obj = (GameObject*)(void*)o.Address;
-                    return (CsObjectKind)obj->ObjectKind == CsObjectKind.Treasure;
+                    return obj->ObjectKind == CsObjectKind.Treasure;
                 }
             })
             .OrderBy(o => player.Position.Distance2D(o.Position))

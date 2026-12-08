@@ -1,5 +1,4 @@
 using BOCCHI.Common.Data.Aethernet;
-using BOCCHI.Common.Data.CriticalEncounters;
 using BOCCHI.Common.Data.KnowledgeCrystals;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Plugin.Services;

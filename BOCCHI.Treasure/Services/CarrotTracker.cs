@@ -1,7 +1,6 @@
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data;
 using BOCCHI.Common.Data.Zones;
-using BOCCHI.Common.Services;
 using BOCCHI.Treasure.Data;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Plugin.Services;

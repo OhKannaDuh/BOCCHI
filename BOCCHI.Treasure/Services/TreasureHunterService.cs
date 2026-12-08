@@ -8,22 +8,18 @@ using BOCCHI.Common.Services;
 using BOCCHI.Treasure.ChainRecipes;
 using BOCCHI.Treasure.Data;
 using BOCCHI.Treasure.Hunt;
-using BOCCHI.Treasure.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
-using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using Ocelot.Chain;
-using Ocelot.Chain.Extensions;
 using Ocelot.Config;
 using Ocelot.Extensions;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
-using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 using Ocelot.Services.Translation;
@@ -1496,7 +1492,7 @@ public class TreasureHunterService
 
     // Unopened first: an opened coffer still lying there would make the hunt skip the new one.
     private IGameObject? FindCoffer(uint nodeId) =>
-        tickTreasures.Where(o => o.BaseId == nodeId).MinBy(o => OpenTreasureCofferChain.IsOpenedOrLooted(o));
+        tickTreasures.Where(o => o.BaseId == nodeId).MinBy(OpenTreasureCofferChain.IsOpenedOrLooted);
 
     private bool IsUnsafeTreasureWindow()
     {

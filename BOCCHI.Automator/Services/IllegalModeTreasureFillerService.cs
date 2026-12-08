@@ -149,7 +149,7 @@ public class IllegalModeTreasureFillerService
     {
         if (TriageSession.IsActive(memory))
         {
-            PauseHuntForYield("triage");
+            PauseHuntForYield();
             return;
         }
 
@@ -164,13 +164,13 @@ public class IllegalModeTreasureFillerService
         }
         if (ShouldDeferToPotChestFarm())
         {
-            PauseHuntForYield("pot chest farm");
+            PauseHuntForYield();
             return;
         }
 
         if (ShouldYieldHuntForImminentPot())
         {
-            PauseHuntForYield("pot");
+            PauseHuntForYield();
             if (EzThrottler.Throttle("IllegalModeMapHuntYieldPot", 60000))
             {
                 logger.Info(
@@ -195,7 +195,7 @@ public class IllegalModeTreasureFillerService
         {
             if (ShouldPauseForCurrentActivity())
             {
-                PauseHuntForYield("activity");
+                PauseHuntForYield();
                 return;
             }
 
@@ -217,7 +217,7 @@ public class IllegalModeTreasureFillerService
             return;
         }
 
-        bool startableMatch = HasStartableYieldTarget(out string kind);
+        bool startableMatch = HasStartableYieldTarget(out _);
         if (hunter.Paused && !startableMatch)
         {
             EnterHuntPhase(fromSurvey: false);
@@ -298,7 +298,7 @@ public class IllegalModeTreasureFillerService
             return false;
         }
 
-        PauseHuntForYield(kind);
+        PauseHuntForYield();
         if (EzThrottler.Throttle("IllegalModeMapHuntYield", 60000))
         {
             logger.Info("Illegal Mode: pausing treasure hunt — {Kind} available", kind);
@@ -319,7 +319,7 @@ public class IllegalModeTreasureFillerService
                 logger.Info("Illegal Mode: pausing treasure hunt — you are down");
             }
 
-            PauseHuntForYield("death");
+            PauseHuntForYield();
             return true;
         }
 
@@ -344,7 +344,7 @@ public class IllegalModeTreasureFillerService
                 KnowledgeThreat.TryGetPlayerForayLevel(objects)?.ToString() ?? "?");
         }
 
-        PauseHuntForYield("combat");
+        PauseHuntForYield();
         return true;
     }
 
@@ -359,7 +359,7 @@ public class IllegalModeTreasureFillerService
         memory.Forget<TreasureHuntSelfDefenceMemory>();
     }
 
-    private void PauseHuntForYield(string reason)
+    private void PauseHuntForYield()
     {
         if (!hunter.Paused)
         {
@@ -744,7 +744,7 @@ public class IllegalModeTreasureFillerService
     {
         if (ShouldDeferToPotChestFarm())
         {
-            PauseHuntForYield("pot chest farm");
+            PauseHuntForYield();
             return;
         }
 

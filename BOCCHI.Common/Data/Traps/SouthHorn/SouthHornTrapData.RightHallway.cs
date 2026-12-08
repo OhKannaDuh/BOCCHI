@@ -1,6 +1,4 @@
 using System.Numerics;
-using BOCCHI.Common.Data;
-using BOCCHI.Common.Data.Traps;
 
 namespace BOCCHI.Common.Data.Traps.SouthHorn;
 

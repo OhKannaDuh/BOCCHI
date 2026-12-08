@@ -57,7 +57,7 @@ public static unsafe class OccultCrescentHelper
         }
 
         ref AgentTelepotTownData data = ref *agent->Data;
-        int count = Math.Min((int)data.AetheryteCount, data.Entries.Length);
+        int count = Math.Min(data.AetheryteCount, data.Entries.Length);
         for (var i = 0; i < count; i++)
         {
             AgentTelepotTownData.AetheryteEntry entry = data.Entries[i];
@@ -83,7 +83,7 @@ public static unsafe class OccultCrescentHelper
         }
 
         ref AgentTelepotTownData data = ref *agent->Data;
-        int count = Math.Min((int)data.AetheryteCount, data.Entries.Length);
+        int count = Math.Min(data.AetheryteCount, data.Entries.Length);
         for (var i = 0; i < count; i++)
         {
             AgentTelepotTownData.AetheryteEntry entry = data.Entries[i];

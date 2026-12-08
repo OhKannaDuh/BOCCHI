@@ -4,7 +4,6 @@ using BOCCHI.Common.Services;
 using BOCCHI.Common.Services.Data;
 using BOCCHI.CriticalEncounters.Data;
 using Dalamud.Plugin.Services;
-using ECommons;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
@@ -83,8 +82,6 @@ public class CriticalEncounterRepository
 
         return data.GetAll().FirstOrDefault(e => e.Id.Value == forkedTowerId);
     }
-
-    public bool HasCriticalEncounter(CriticalEncounterId id) => data.ContainsKey(id);
 
     public unsafe void Update()
     {

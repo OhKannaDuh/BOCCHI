@@ -1,6 +1,5 @@
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Buff.Data;
-using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.KnowledgeCrystals;
 using BOCCHI.Common.Data.StateMemory;
@@ -12,7 +11,6 @@ using Ocelot.Extensions;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 using Ocelot.States.Flow;
-using System.Numerics;
 
 namespace BOCCHI.Buff.StateMachine.Handlers;
 

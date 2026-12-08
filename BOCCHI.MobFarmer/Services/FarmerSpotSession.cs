@@ -1,6 +1,5 @@
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.MobFarmer;
-using BOCCHI.Common.Extensions;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Plugin.Services;
 using Ocelot.Extensions;

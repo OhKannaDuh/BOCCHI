@@ -14,7 +14,6 @@ using Dalamud.Plugin.Services;
 using Ocelot.Extensions;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Logger;
-using Ocelot.Services.Pathfinding;
 using System.Numerics;
 
 namespace BOCCHI.Automator.Services.Paths;
@@ -35,43 +34,6 @@ public class PathCalculator
 {
     // One seed per session: you keep your spot in a CE when the route is planned again, and players don't share one.
     private static readonly int SessionSeed = Random.Shared.Next();
-
-    public Task<PathCalculationResult> CalculateToPosition(Vector3 destination, float arrivalRange) =>
-        Task.FromResult(CalculateToPositionCore(destination, arrivalRange));
-
-    private PathCalculationResult CalculateToPositionCore(Vector3 destination, float arrivalRange)
-    {
-        if (objects.LocalPlayer is not { } player)
-        {
-            return PathCalculationResult.NoTravelNeeded();
-        }
-
-        Vector3 from = player.Position;
-        OccultCrescentHelper.SnapshotAethernetUnlocks();
-
-        IZone zone = zones.GetZone();
-        if (!zone.IsOccultCrescentZone())
-        {
-            return PathCalculationResult.NoTravelNeeded();
-        }
-
-        bool preferReturn = IsReturnPreferredNow();
-        float distance = from.Distance2D(destination);
-        if (distance <= arrivalRange)
-        {
-            return PathCalculationResult.NoTravelNeeded();
-        }
-
-        List<PathStep> steps = Plan(from, destination, zone.GetStartingPosition(), preferReturn, shards: MappingTheRealmRoute.UnlockedShards(zone));
-
-        logger.Debug(
-            "Position path planned: {Count} step(s) toward {Pos:F0} ({Dist:F0}y)",
-            steps.Count,
-            destination,
-            distance);
-
-        return PathCalculationResult.Planned(steps);
-    }
 
     public Task<PathCalculationResult> Calculate(IGoal goal)
     {

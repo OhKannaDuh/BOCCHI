@@ -1,5 +1,4 @@
 using BOCCHI.Common.Data.OccultCrescent;
-using BOCCHI.Common.Services;
 
 namespace BOCCHI.Common.Data.SupportJobs;
 

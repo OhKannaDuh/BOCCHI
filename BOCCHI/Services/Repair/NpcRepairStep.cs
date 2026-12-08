@@ -1,5 +1,4 @@
 using BOCCHI.Common.Services.Paths;
-using System.Numerics;
 using BOCCHI.Common.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
@@ -12,7 +11,6 @@ using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
 using Ocelot.Chain.Middleware.Step;
 using Ocelot.Extensions;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.PlayerState;
 
 namespace BOCCHI.Services.Repair;

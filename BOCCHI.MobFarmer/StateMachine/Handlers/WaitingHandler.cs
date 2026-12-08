@@ -1,5 +1,4 @@
 using BOCCHI.Common.Config;
-using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.MobFarmer.Data;
 using BOCCHI.MobFarmer.Services;
@@ -7,10 +6,8 @@ using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using Ocelot.Extensions;
 using Ocelot.Services.Logger;
-using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 using Ocelot.States.Flow;
-using System.Numerics;
 
 namespace BOCCHI.MobFarmer.StateMachine.Handlers;
 

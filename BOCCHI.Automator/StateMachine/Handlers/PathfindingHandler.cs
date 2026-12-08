@@ -2,8 +2,6 @@ using BOCCHI.Automator.Data;
 using BOCCHI.Automator.Services;
 using BOCCHI.Common;
 using BOCCHI.Common.Config;
-using BOCCHI.Common.Data.Fates;
-using BOCCHI.Common.Data.Goals;
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
@@ -16,13 +14,11 @@ using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using Ocelot.Actions;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Chain;
-using Ocelot.Extensions;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.Translation;
 using Ocelot.States.Score;
 using Ocelot.Windows;
-using System.Numerics;
 
 namespace BOCCHI.Automator.StateMachine.Handlers;
 
@@ -117,7 +113,7 @@ public class PathfindingHandler
 
     public override void Handle()
     {
-        if (objects.LocalPlayer is not { } player)
+        if (objects.LocalPlayer is null)
         {
             return;
         }

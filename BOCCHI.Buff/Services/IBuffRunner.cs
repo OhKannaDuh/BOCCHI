@@ -1,5 +1,3 @@
-using BOCCHI.Buff.Data;
-
 namespace BOCCHI.Buff.Services;
 
 public interface IBuffRunner

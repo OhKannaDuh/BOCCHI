@@ -62,7 +62,7 @@ public static class MobPickerHelper
             .Where(m => MobData.MatchesSearch(m, searchFilter, data, northHornLabel))
             .ToList();
 
-        int selectedShown = selectedMobs.Count(m => selectableMobs.Contains(m));
+        int selectedShown = selectedMobs.Count(selectableMobs.Contains);
         ui.LabelledValue(selectedLabel, string.Format(shownFormat, selectedShown, selectableMobs.Count));
 
         if (selectableMobs.Count == 0)

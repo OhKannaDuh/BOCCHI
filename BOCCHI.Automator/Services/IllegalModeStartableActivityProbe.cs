@@ -1,7 +1,6 @@
 using BOCCHI.Automator.Data;
 using BOCCHI.Automator.Services.Goals;
 using BOCCHI.Common.Config;
-using BOCCHI.Common.Data.Fates;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;
 

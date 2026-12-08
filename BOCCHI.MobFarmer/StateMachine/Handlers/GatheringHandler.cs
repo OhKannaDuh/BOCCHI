@@ -4,7 +4,6 @@ using BOCCHI.Common.Extensions;
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.MobFarmer.Data;
 using BOCCHI.MobFarmer.Services;
-using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
@@ -224,7 +223,7 @@ public class GatheringHandler
                     "Mob Farmer: stuck approaching {Name} — nudging sideways",
                     current.Name.TextValue);
                 trip.Cancel();
-                IssuePath(FarmerWalkStuckAssist.LateralNudge(player.Position, current.Position));
+                IssuePath(PathfindingNudge.LateralFrom(player.Position, current.Position));
                 return true;
 
             case FarmerWalkStuckAssist.Recovery.RepathGoal:

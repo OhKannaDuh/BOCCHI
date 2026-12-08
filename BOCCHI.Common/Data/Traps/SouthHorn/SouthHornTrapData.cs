@@ -1,6 +1,4 @@
-﻿using BOCCHI.Common.Data.Traps;
-
-namespace BOCCHI.Common.Data.Traps.SouthHorn;
+﻿namespace BOCCHI.Common.Data.Traps.SouthHorn;
 
 public static partial class SouthHornTrapData
 {

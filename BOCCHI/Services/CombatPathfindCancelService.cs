@@ -1,6 +1,5 @@
 using BOCCHI.Automator.Services;
 using BOCCHI.Common.Data.OccultCrescent;
-using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;

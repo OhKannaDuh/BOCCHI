@@ -1,5 +1,3 @@
-using BOCCHI.Common.Data.Traps;
-
 namespace BOCCHI.Common.Data.Traps.NorthHorn;
 
 public static partial class NorthHornTrapData
