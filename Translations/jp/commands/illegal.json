@@ -1,3 +1,4 @@
 {
-  "help": "on、off、toggle で不正モードを操作。何も付けないとウィンドウを開く"
+  "help": "on、off、toggle で不正モードを操作。何も付けないとウィンドウを開く",
+  "usage": "使い方: /bocchi illegal [on|off|toggle]"
 }

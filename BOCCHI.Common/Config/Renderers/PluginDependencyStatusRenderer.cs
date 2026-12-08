@@ -31,8 +31,6 @@ public sealed class PluginDependencyStatusRenderer(
 {
     private const string StatusKey = "config.dependencies.fields.status";
 
-    private static readonly CombatAutorotationDisplay CombatDisplay = new();
-
     public bool Render(object target, PropertyInfo prop, PluginDependencyStatusAttribute attr, Type owner, ITranslator translator)
     {
         BocchiUi.MutedWrapped(T(translator, "intro"));
@@ -40,7 +38,7 @@ public sealed class PluginDependencyStatusRenderer(
 
         BocchiUi.SectionTitle(T(translator, "required"));
         ImGui.Spacing();
-        Draw("Travel (vnavmesh)", DependencyPlugins.VNavmesh, translator, VnavStatus);
+        Draw(T(translator, "vnavmesh_name"), DependencyPlugins.VNavmesh, translator, VnavStatus);
         Draw("MappingTheRealm", DependencyPlugins.MappingTheRealm, translator, (_, t) => IpcStatus(mtr.IsAvailable, t));
 
         ImGui.Spacing();
@@ -55,7 +53,7 @@ public sealed class PluginDependencyStatusRenderer(
         ImGui.Spacing();
         if (automator.CombatAutorotation.UsesCombatAutomation())
         {
-            BocchiUi.MutedWrapped(string.Format(T(translator, "using"), CombatDisplay.Display(automator.CombatAutorotation)));
+            BocchiUi.MutedWrapped(string.Format(T(translator, "using"), CombatAutorotationDisplay.Label(translator, automator.CombatAutorotation)));
         }
 
         BocchiUi.MutedWrapped(OptionalIntro(translator));

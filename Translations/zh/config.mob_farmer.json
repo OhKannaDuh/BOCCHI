@@ -118,7 +118,8 @@
       "zone_filter": "区域",
       "zone_all": "全部区域",
       "zone_south_horn": "新月岛南部",
-      "zone_north_horn": "新月岛北部"
+      "zone_north_horn": "新月岛北部",
+      "shown": "显示 {0} / {1}"
     }
   }
 }

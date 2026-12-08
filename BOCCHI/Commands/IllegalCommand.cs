@@ -14,6 +14,8 @@ public class IllegalCommand
     ITranslator<IllegalCommand> translator
 ) : OcelotCommand(translator)
 {
+    private readonly ITranslator<IllegalCommand> translator = translator;
+
     public override string Command => "illegal";
 
     public override List<string> Aliases => [];
@@ -46,7 +48,7 @@ public class IllegalCommand
                 automator.Toggle();
                 break;
             default:
-                chat.PrintError("Usage: /bocchi illegal [on|off|toggle]");
+                chat.PrintError(translator.T(".usage"));
                 break;
         }
     }

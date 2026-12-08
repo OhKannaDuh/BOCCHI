@@ -1,3 +1,6 @@
 {
-  "help": "Start or stop a buff run"
+  "help": "Start or stop a buff run",
+  "stopped": "Stopped the buff run.",
+  "queued": "Buff run started.",
+  "cannot_start": "Can't start the buff run right now."
 }

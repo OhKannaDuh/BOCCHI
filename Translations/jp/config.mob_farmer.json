@@ -118,7 +118,8 @@
       "zone_filter": "ゾーン",
       "zone_all": "すべてのゾーン",
       "zone_south_horn": "南征編",
-      "zone_north_horn": "北征編"
+      "zone_north_horn": "北征編",
+      "shown": "{0} / {1} 件を表示"
     }
   }
 }

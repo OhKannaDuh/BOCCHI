@@ -1,3 +1,6 @@
 {
-  "help": "fate、ce、pot: 一番近いものへテレポ"
+  "help": "fate、ce、pot: 一番近いものへテレポ",
+  "usage": "使い方: /bocchi tp [fate|ce|pot]",
+  "nothing_found": "移動できる FATE や CE がありません。",
+  "travelling": "移動中…"
 }

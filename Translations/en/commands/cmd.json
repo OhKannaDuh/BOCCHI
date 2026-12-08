@@ -1,3 +1,11 @@
 {
-  "help": "flag-active-ce, flag-active-fate or flag-active-non-pot-fate: flag it on the map"
+  "help": "flag-active-ce, flag-active-fate or flag-active-non-pot-fate: flag it on the map",
+  "usage": "Usage: /bocchi cmd flag-active-ce | flag-active-fate | flag-active-non-pot-fate",
+  "map_unavailable": "The map isn't available right now.",
+  "unknown_argument": "Unknown option. Try flag-active-ce, flag-active-fate or flag-active-non-pot-fate.",
+  "flagged_ce": "Flagged CE: {name}",
+  "no_ce": "No CE is open for registration.",
+  "flagged_fate": "Flagged FATE: {name}",
+  "no_non_pot_fate": "No FATE without a pot found.",
+  "no_fate": "No FATE found."
 }

@@ -39,7 +39,14 @@
     },
     "combat_autorotation": {
       "label": "전투 로테이션",
-      "tooltip": "돌발, 비상 조우, 몹 파머에서 대신 싸워 주는 플러그인입니다. 이동 중에는 꺼집니다.\n없음: 직접 싸웁니다."
+      "tooltip": "돌발, 비상 조우, 몹 파머에서 대신 싸워 주는 플러그인입니다. 이동 중에는 꺼집니다.\n없음: 직접 싸웁니다.",
+      "options": {
+        "none": "없음",
+        "wrath_combo": "Wrath Combo + BOCCHI AI",
+        "rotation_solver_reborn": "Rotation Solver Reborn + BOCCHI AI",
+        "boss_mod": "BossMod 로테이션",
+        "boss_mod_reborn": "BossMod Reborn 로테이션"
+      }
     },
     "disabled_wrath_occult_options": {
       "label": "Wrath Combo가 써도 되는 서포트 잡 액션",
@@ -161,7 +168,12 @@
     },
     "auto_repair_method": {
       "label": "수리 방법",
-      "tooltip": "자가 수리: 직접 장비를 수리합니다. 제작 직업 레벨과 암흑물질이 필요합니다.\n수리공: 베이스캠프의 수리공을 이용합니다. 없으면 직접 수리합니다.\n수리공 우선: 가까이에 수리공이 있으면 이용하고, 없으면 직접 수리합니다.\n수리에 실패하면 잠시 건너뛰고 계속합니다."
+      "tooltip": "자가 수리: 직접 장비를 수리합니다. 제작 직업 레벨과 암흑물질이 필요합니다.\n수리공: 베이스캠프의 수리공을 이용합니다. 없으면 직접 수리합니다.\n수리공 우선: 가까이에 수리공이 있으면 이용하고, 없으면 직접 수리합니다.\n수리에 실패하면 잠시 건너뛰고 계속합니다.",
+      "options": {
+        "self_repair": "자가 수리",
+        "mender_npc": "수리공",
+        "prefer_mender": "수리공 우선"
+      }
     },
     "enable_automatic_treasure_hunt_during_illegal_mode": {
       "label": "자동 모드 자동 보물 찾기",

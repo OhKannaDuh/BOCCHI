@@ -118,6 +118,60 @@ public class TranslationTests
         Assert.Empty(missing);
     }
 
+    [Theory]
+    [InlineData("en", "en")]
+    [InlineData("ja", "jp")]
+    [InlineData("ko", "ko")]
+    [InlineData("zh", "zh")]
+    [InlineData("tw", "tw")]
+    [InlineData("de", "de")]
+    [InlineData("fr", "fr")]
+    [InlineData("es", "en")]
+    public void AutomaticFollowsDalamudsLanguage(string dalamud, string expected)
+    {
+        Assert.Equal(expected, UILanguage.Automatic.TranslationCode(dalamud));
+    }
+
+    [Fact]
+    public void KeysBuiltAtRuntimeExistInEnglish()
+    {
+        IEnumerable<string> keys = Enum.GetValues<CombatAutorotation>()
+            .Select(v => $"config.automator.fields.combat_autorotation.options.{v.ToString().ToSnakeCase()}")
+            .Concat(Enum.GetValues<AutoRepairMethod>()
+                .Select(v => $"config.automator.fields.auto_repair_method.options.{v.ToString().ToSnakeCase()}"))
+            .Concat(Enum.GetValues<BOCCHI.Treasure.Data.CofferType>()
+                .Select(v => $"windows.main.treasure.coffer_names.{v.ToString().ToSnakeCase()}"))
+            .Concat(new[] { "already_applying", "not_in_occult_crescent", "no_knowledge_crystal", "outside_buff_circle" }
+                .Select(r => $"windows.main.buffs.disabled.{r}"))
+            .Concat(new[] { "needs_plugin", "wrong_fork", "no_boss_mod" }
+                .Select(k => $"windows.main.automation.combat_setup.{k}"));
+
+        Assert.Empty(keys.Where(k => !Texts.Value["en"].ContainsKey(k)));
+    }
+
+    [Fact]
+    public void EveryMessageOfTheDayHasAText()
+    {
+        int count = (int)typeof(BOCCHI.Services.MOTD.MessageOfTheDayService)
+            .GetField("MessageCount", BindingFlags.NonPublic | BindingFlags.Static)!
+            .GetRawConstantValue()!;
+
+        Assert.Equal(count, Texts.Value["en"].Keys.Count(k => k.StartsWith("motd.lines.", StringComparison.Ordinal)));
+        Assert.All(Enumerable.Range(1, count), i => Assert.True(Texts.Value["en"].ContainsKey($"motd.lines.{i}")));
+    }
+
+    [Fact]
+    public void EveryPickableLanguageMapsToItsOwnFolder()
+    {
+        string[] codes = Enum.GetValues<UILanguage>()
+            .Where(l => l != UILanguage.Automatic)
+            .Select(l => l.TranslationCode("en"))
+            .ToArray();
+
+        Assert.Equal(codes.Length, codes.Distinct().Count());
+        Assert.All(Languages, l => Assert.Contains(l, codes));
+    }
+
     private static List<string> Holes(string text) =>
         Placeholder.Matches(text).Select(m => m.Value).OrderBy(v => v, StringComparer.Ordinal).ToList();
 

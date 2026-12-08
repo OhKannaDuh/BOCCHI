@@ -29,7 +29,8 @@
       "repo_exists": "{plugin} 저장소가 이미 추가되어 있습니다.",
       "repo_failed": "{plugin} 저장소를 추가하지 못했습니다. 자세한 내용은 /xllog를 입력하세요.",
       "installed": "{plugin}을(를) 설치했습니다.",
-      "install_failed": "{plugin}을(를) 설치하지 못했습니다. 플러그인 설치 창을 확인하거나 /xllog를 입력하세요."
+      "install_failed": "{plugin}을(를) 설치하지 못했습니다. 플러그인 설치 창을 확인하거나 /xllog를 입력하세요.",
+      "vnavmesh_name": "이동 (vnavmesh)"
     }
   }
 }

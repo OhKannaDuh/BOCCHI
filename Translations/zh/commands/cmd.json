@@ -1,3 +1,11 @@
 {
-  "help": "flag-active-ce、flag-active-fate 或 flag-active-non-pot-fate：在地图上标记"
+  "help": "flag-active-ce、flag-active-fate 或 flag-active-non-pot-fate：在地图上标记",
+  "usage": "用法：/bocchi cmd flag-active-ce | flag-active-fate | flag-active-non-pot-fate",
+  "map_unavailable": "现在无法使用地图。",
+  "unknown_argument": "未知选项。请使用 flag-active-ce、flag-active-fate 或 flag-active-non-pot-fate。",
+  "flagged_ce": "已标记紧急遭遇战：{name}",
+  "no_ce": "没有正在报名的紧急遭遇战。",
+  "flagged_fate": "已标记危命任务：{name}",
+  "no_non_pot_fate": "没有魔法罐以外的危命任务。",
+  "no_fate": "没有危命任务。"
 }

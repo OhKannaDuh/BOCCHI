@@ -35,8 +35,6 @@ public sealed class BocchiLogDiagnostics
     IMappingTheRealmIpc mtr
 ) : IBocchiLogDiagnostics
 {
-    private static readonly CombatAutorotationDisplay CombatDisplay = new();
-
     private IAutomator? automator;
 
     private IMobFarmer? farmer;
@@ -51,7 +49,7 @@ public sealed class BocchiLogDiagnostics
         sb.AppendLine($"BOCCHI {ChangelogText.CurrentPluginVersion}");
         string? rotationPlugin = automatorConfig.CombatAutorotation.RequiredPlugin();
         string rotationMissing = rotationPlugin != null && !pluginStatus.IsLoaded(rotationPlugin) ? " (not loaded)" : string.Empty;
-        sb.AppendLine($"Rotation: {CombatDisplay.Display(automatorConfig.CombatAutorotation)}{rotationMissing}");
+        sb.AppendLine($"Rotation: {automatorConfig.CombatAutorotation}{rotationMissing}");
 
         string wrath = Status("WrathCombo");
         string bossMod = Status("BossMod");

@@ -39,7 +39,14 @@
     },
     "combat_autorotation": {
       "label": "Combat rotation",
-      "tooltip": "The plugin that fights for you in FATEs, Critical Encounters and Mob Farmer. It is switched off while you travel.\nNone: you fight yourself."
+      "tooltip": "The plugin that fights for you in FATEs, Critical Encounters and Mob Farmer. It is switched off while you travel.\nNone: you fight yourself.",
+      "options": {
+        "none": "None",
+        "wrath_combo": "Wrath Combo + BOCCHI AI",
+        "rotation_solver_reborn": "Rotation Solver Reborn + BOCCHI AI",
+        "boss_mod": "BossMod rotation",
+        "boss_mod_reborn": "BossMod Reborn rotation"
+      }
     },
     "disabled_wrath_occult_options": {
       "label": "Phantom job actions Wrath Combo may use",
@@ -161,7 +168,12 @@
     },
     "auto_repair_method": {
       "label": "Repair method",
-      "tooltip": "Self-repair: repair your own gear. Needs crafter levels and dark matter.\nMender: use the mender at base camp. If none is found, BOCCHI repairs itself.\nPrefer mender: use the mender when one is close, otherwise repair yourself.\nIf a repair fails, BOCCHI skips it for a while and carries on."
+      "tooltip": "Self-repair: repair your own gear. Needs crafter levels and dark matter.\nMender: use the mender at base camp. If none is found, BOCCHI repairs itself.\nPrefer mender: use the mender when one is close, otherwise repair yourself.\nIf a repair fails, BOCCHI skips it for a while and carries on.",
+      "options": {
+        "self_repair": "Self-repair",
+        "mender_npc": "Mender",
+        "prefer_mender": "Prefer mender"
+      }
     },
     "enable_automatic_treasure_hunt_during_illegal_mode": {
       "label": "Auto treasure hunt in Illegal Mode",

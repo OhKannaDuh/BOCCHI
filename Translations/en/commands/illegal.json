@@ -1,3 +1,4 @@
 {
-  "help": "on, off or toggle Illegal Mode; without an option it opens the window"
+  "help": "on, off or toggle Illegal Mode; without an option it opens the window",
+  "usage": "Usage: /bocchi illegal [on|off|toggle]"
 }

@@ -30,7 +30,7 @@ public class DisabledCriticalEncounterIdsRenderer(IZoneProvider zones, IDataMana
             id =>
             {
                 string name = sheet.GetRow(id).Name.ToString();
-                return string.IsNullOrWhiteSpace(name) ? $"Critical Encounter #{id}" : name;
+                return string.IsNullOrWhiteSpace(name) ? translator.T("windows.main.world.critical_encounters.unnamed", ("id", id)) : name;
             });
     }
 }

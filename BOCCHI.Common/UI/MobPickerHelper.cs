@@ -16,6 +16,7 @@ public static class MobPickerHelper
         ref int zoneFilterIndex,
         string searchHint,
         string selectedLabel,
+        string shownFormat,
         string zoneFilterLabel,
         string allZonesLabel,
         string southHornLabel,
@@ -58,11 +59,11 @@ public static class MobPickerHelper
 
         string searchFilter = search;
         List<Mob> selectableMobs = MobData.GetSelectableMobs(zoneFilter)
-            .Where(m => MobData.MatchesSearch(m, searchFilter, data))
+            .Where(m => MobData.MatchesSearch(m, searchFilter, data, northHornLabel))
             .ToList();
 
         int selectedShown = selectedMobs.Count(m => selectableMobs.Contains(m));
-        ui.LabelledValue(selectedLabel, $"{selectedShown} / {selectableMobs.Count} shown");
+        ui.LabelledValue(selectedLabel, string.Format(shownFormat, selectedShown, selectableMobs.Count));
 
         if (selectableMobs.Count == 0)
         {
@@ -80,7 +81,7 @@ public static class MobPickerHelper
         foreach(Mob mob in selectableMobs)
         {
             bool isSelected = selectedMobs.Contains(mob);
-            if (!ImGui.Checkbox($"{MobData.GetDisplayName(mob, data)}###mob_{(uint)mob}", ref isSelected))
+            if (!ImGui.Checkbox($"{MobData.GetDisplayName(mob, data, northHornLabel)}###mob_{(uint)mob}", ref isSelected))
             {
                 continue;
             }

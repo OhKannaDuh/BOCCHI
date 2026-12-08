@@ -118,7 +118,8 @@
       "zone_filter": "지역",
       "zone_all": "전체 지역",
       "zone_south_horn": "남부",
-      "zone_north_horn": "북부"
+      "zone_north_horn": "북부",
+      "shown": "{0} / {1} 표시"
     }
   }
 }

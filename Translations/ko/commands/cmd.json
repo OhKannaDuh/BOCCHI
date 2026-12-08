@@ -1,3 +1,11 @@
 {
-  "help": "flag-active-ce, flag-active-fate, flag-active-non-pot-fate: 지도에 깃발 표시"
+  "help": "flag-active-ce, flag-active-fate, flag-active-non-pot-fate: 지도에 깃발 표시",
+  "usage": "사용법: /bocchi cmd flag-active-ce | flag-active-fate | flag-active-non-pot-fate",
+  "map_unavailable": "지금은 지도를 쓸 수 없습니다.",
+  "unknown_argument": "알 수 없는 옵션입니다. flag-active-ce, flag-active-fate, flag-active-non-pot-fate 중 하나를 쓰세요.",
+  "flagged_ce": "비상 조우에 깃발 표시: {name}",
+  "no_ce": "등록 중인 비상 조우가 없습니다.",
+  "flagged_fate": "돌발에 깃발 표시: {name}",
+  "no_non_pot_fate": "항아리가 아닌 돌발이 없습니다.",
+  "no_fate": "돌발이 없습니다."
 }

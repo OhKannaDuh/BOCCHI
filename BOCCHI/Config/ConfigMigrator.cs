@@ -53,7 +53,8 @@ public class ConfigMigrator(IDalamudPluginInterface plugin, IPluginLog logger)
             new ConfigMigratorV22ToV23(),
             new ConfigMigratorV23ToV24(),
             new ConfigMigratorV24ToV25(),
-            new ConfigMigratorV25ToV26()
+            new ConfigMigratorV25ToV26(),
+            new ConfigMigratorV26ToV27()
         ]);
 
         int version = config["Version"]?.Value<int>() ?? 1;

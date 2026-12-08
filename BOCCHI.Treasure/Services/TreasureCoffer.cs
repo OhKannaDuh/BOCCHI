@@ -105,15 +105,5 @@ namespace BOCCHI.Treasure.Services
                 var _ => TreasureColors.Unknown
             };
         }
-
-        public string GetName()
-        {
-            return GetCofferType() switch
-            {
-                CofferType.Bronze => "Bronze Treasure Coffer",
-                CofferType.Silver => "Silver Treasure Coffer",
-                var _ => "Unknown Treasure Coffer"
-            };
-        }
     }
 }

@@ -1,3 +1,6 @@
 {
-  "help": "fate, ce, pot: 가장 가까운 곳으로 순간이동"
+  "help": "fate, ce, pot: 가장 가까운 곳으로 순간이동",
+  "usage": "사용법: /bocchi tp [fate|ce|pot]",
+  "nothing_found": "이동할 돌발이나 비상 조우가 없습니다.",
+  "travelling": "이동 중…"
 }

@@ -47,6 +47,7 @@ public class MobMultiSelectRenderer(IZoneProvider zones, IDataManager data, IUIS
         string fieldKey = prop.GetFieldLabelKey(owner);
         string searchHintKey = fieldKey.Replace(".label", ".search_hint", StringComparison.Ordinal);
         string selectedKey = fieldKey.Replace(".label", ".selected", StringComparison.Ordinal);
+        string shownKey = fieldKey.Replace(".label", ".shown", StringComparison.Ordinal);
         string zoneFilterKey = fieldKey.Replace(".label", ".zone_filter", StringComparison.Ordinal);
         string allZonesKey = fieldKey.Replace(".label", ".zone_all", StringComparison.Ordinal);
         string southHornKey = fieldKey.Replace(".label", ".zone_south_horn", StringComparison.Ordinal);
@@ -63,6 +64,7 @@ public class MobMultiSelectRenderer(IZoneProvider zones, IDataManager data, IUIS
                 ref zoneFilterIndex,
                 translator.T(searchHintKey),
                 translator.T(selectedKey),
+                translator.T(shownKey),
                 translator.T(zoneFilterKey),
                 translator.T(allZonesKey),
                 translator.T(southHornKey),

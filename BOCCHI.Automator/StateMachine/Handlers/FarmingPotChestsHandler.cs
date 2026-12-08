@@ -1391,11 +1391,11 @@ public class FarmingPotChestsHandler
 
             if (PotTreasureIds.RevealCofferBaseIds.Contains(obj.BaseId))
             {
-                if (PotTreasureIds.IsOtherPlayersChest(obj, objects))
+                if (!PotTreasureIds.IsNearOwnReveal(obj.Position, hints.OwnRevealAt, RevealSearchRadius))
                 {
                     if (EzThrottler.Throttle("PotChestFarm::OtherPlayersChest", 30000))
                     {
-                        logger.Debug("Pot treasure: ignoring another player's chest at {Pos:F0}", obj.Position);
+                        logger.Debug("Pot treasure: ignoring a chest at {Pos:F0} that is not ours (no reveal message there)", obj.Position);
                     }
 
                     continue;

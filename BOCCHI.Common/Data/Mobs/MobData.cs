@@ -124,24 +124,24 @@ public static class MobData
         return false;
     }
 
-    public static string GetDisplayName(Mob mob, IDataManager data)
+    public static string GetDisplayName(Mob mob, IDataManager data, string northHornLabel)
     {
         if (NameCache.TryGetValue(mob, out string? cached))
         {
-            return FormatDisplayName(mob, cached);
+            return FormatDisplayName(mob, cached, northHornLabel);
         }
 
         if (data.GetExcelSheet<BNpcName>().TryGetRow((uint)mob, out BNpcName row))
         {
             string titleCase = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(row.Singular.ToString().ToLower());
             NameCache[mob] = titleCase;
-            return FormatDisplayName(mob, titleCase);
+            return FormatDisplayName(mob, titleCase, northHornLabel);
         }
 
         return mob.ToString();
     }
 
-    public static bool MatchesSearch(Mob mob, string search, IDataManager data)
+    public static bool MatchesSearch(Mob mob, string search, IDataManager data, string northHornLabel)
     {
         if (string.IsNullOrWhiteSpace(search))
         {
@@ -149,19 +149,19 @@ public static class MobData
         }
 
         StringComparison comparison = StringComparison.OrdinalIgnoreCase;
-        string displayName = GetDisplayName(mob, data);
+        string displayName = GetDisplayName(mob, data, northHornLabel);
 
         return displayName.Contains(search, comparison)
                || mob.ToString().Contains(search, comparison)
                || ((uint)mob).ToString().Contains(search, comparison);
     }
 
-    private static string FormatDisplayName(Mob mob, string baseName)
+    private static string FormatDisplayName(Mob mob, string baseName, string northHornLabel)
     {
         // Sheet Singular is already "crescent taurus" / "crescent aetherscab" — don't double-suffix.
         if (GetZone(mob) == ZoneId.NorthHorn)
         {
-            return $"{baseName} (North Horn)";
+            return $"{baseName} ({northHornLabel})";
         }
 
         return baseName;

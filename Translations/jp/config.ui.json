@@ -7,7 +7,11 @@
   },
   "fields": {
     "language": {
-      "label": "言語"
+      "label": "言語",
+      "tooltip": "「自動」は Dalamud の言語を使います。韓国語と中国語は、Dalamud 自体をその言語にするとこの一覧に出ます。",
+      "options": {
+        "automatic": "自動"
+      }
     },
     "open_on_occult_crescent_entry": {
       "label": "クレセントアイル入場時に BOCCHI を開く"

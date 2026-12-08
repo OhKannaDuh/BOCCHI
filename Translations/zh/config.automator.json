@@ -39,7 +39,14 @@
     },
     "combat_autorotation": {
       "label": "战斗循环",
-      "tooltip": "在危命、紧急遭遇战和刷怪中替你战斗的插件。赶路时会关闭。\n无：自己战斗。"
+      "tooltip": "在危命、紧急遭遇战和刷怪中替你战斗的插件。赶路时会关闭。\n无：自己战斗。",
+      "options": {
+        "none": "无",
+        "wrath_combo": "Wrath Combo + BOCCHI AI",
+        "rotation_solver_reborn": "Rotation Solver Reborn + BOCCHI AI",
+        "boss_mod": "BossMod 循环",
+        "boss_mod_reborn": "BossMod Reborn 循环"
+      }
     },
     "disabled_wrath_occult_options": {
       "label": "允许 Wrath Combo 使用的辅助职业技能",
@@ -161,7 +168,12 @@
     },
     "auto_repair_method": {
       "label": "修理方式",
-      "tooltip": "自行修理：自己修理装备。需要生产职业等级和暗物质。\n修理工：找营地的修理工。找不到时 BOCCHI 会自行修理。\n优先修理工：附近有修理工就找他，否则自行修理。\n修理失败时，BOCCHI 会暂时跳过并继续。"
+      "tooltip": "自行修理：自己修理装备。需要生产职业等级和暗物质。\n修理工：找营地的修理工。找不到时 BOCCHI 会自行修理。\n优先修理工：附近有修理工就找他，否则自行修理。\n修理失败时，BOCCHI 会暂时跳过并继续。",
+      "options": {
+        "self_repair": "自行修理",
+        "mender_npc": "修理工",
+        "prefer_mender": "优先修理工"
+      }
     },
     "enable_automatic_treasure_hunt_during_illegal_mode": {
       "label": "违规模式中自动寻宝",

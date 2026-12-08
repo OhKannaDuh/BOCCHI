@@ -1,3 +1,6 @@
 {
-  "help": "fate, ce or pot: teleport toward the nearest one"
+  "help": "fate, ce or pot: teleport toward the nearest one",
+  "usage": "Usage: /bocchi tp [fate|ce|pot]",
+  "nothing_found": "No FATE or CE to travel to.",
+  "travelling": "Travelling…"
 }

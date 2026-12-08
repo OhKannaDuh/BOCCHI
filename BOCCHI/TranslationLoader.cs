@@ -1,16 +1,16 @@
 using BOCCHI.Common.Config;
+using Dalamud.Plugin;
 using Ocelot.Lifecycle;
 using Ocelot.Services.Translation;
 
 namespace BOCCHI;
 
-public class TranslationLoader(ITranslationRepository translations, UIConfig config) : IOnStart, IOnUpdate
+public class TranslationLoader(ITranslationRepository translations, UIConfig config, IDalamudPluginInterface plugin) : IOnStart, IOnUpdate
 {
     private string? activeLanguage;
 
     public void OnStart()
     {
-        EnsureLanguageLoaded(config.Language.TranslationCode());
         ApplyConfiguredLanguage();
     }
 
@@ -21,7 +21,7 @@ public class TranslationLoader(ITranslationRepository translations, UIConfig con
 
     private void ApplyConfiguredLanguage()
     {
-        string language = config.Language.TranslationCode();
+        string language = config.Language.TranslationCode(plugin.UiLanguage);
         EnsureLanguageLoaded(language);
         if (language == activeLanguage && translations.CurrentLanguage == language)
         {

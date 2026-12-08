@@ -7,7 +7,11 @@
   },
   "fields": {
     "language": {
-      "label": "Language"
+      "label": "Language",
+      "tooltip": "Automatic uses Dalamud's language. Korean and Chinese appear in this list when Dalamud itself is set to them.",
+      "options": {
+        "automatic": "Automatic"
+      }
     },
     "open_on_occult_crescent_entry": {
       "label": "Open BOCCHI on Occult Crescent entry"

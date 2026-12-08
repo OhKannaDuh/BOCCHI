@@ -1,4 +1,6 @@
 using Ocelot.Config.Renderers.Enum;
+using Ocelot.Extensions;
+using Ocelot.Services.Translation;
 
 namespace BOCCHI.Common.Config;
 
@@ -11,12 +13,8 @@ public enum AutoRepairMethod
     PreferMender = 2,
 }
 
-public sealed class AutoRepairMethodDisplay : IEnumDisplay<AutoRepairMethod>
+public sealed class AutoRepairMethodDisplay(ITranslator<AutoRepairMethodDisplay> translator) : IEnumDisplay<AutoRepairMethod>
 {
-    public string Display(AutoRepairMethod value) => value switch
-    {
-        AutoRepairMethod.MenderNpc => "Mender NPC",
-        AutoRepairMethod.PreferMender => "Prefer mender NPC",
-        _ => "Self-repair",
-    };
+    public string Display(AutoRepairMethod value) =>
+        translator.T($"config.automator.fields.auto_repair_method.options.{value.ToString().ToSnakeCase()}");
 }

@@ -1,3 +1,11 @@
 {
-  "help": "flag-active-ce、flag-active-fate、flag-active-non-pot-fate: マップにフラグを立てる"
+  "help": "flag-active-ce、flag-active-fate、flag-active-non-pot-fate: マップにフラグを立てる",
+  "usage": "使い方: /bocchi cmd flag-active-ce | flag-active-fate | flag-active-non-pot-fate",
+  "map_unavailable": "今はマップを使えません。",
+  "unknown_argument": "不明なオプションです。flag-active-ce、flag-active-fate、flag-active-non-pot-fate のどれかを使ってください。",
+  "flagged_ce": "CE にフラグを立てました: {name}",
+  "no_ce": "受付中の CE はありません。",
+  "flagged_fate": "FATE にフラグを立てました: {name}",
+  "no_non_pot_fate": "ポット以外の FATE はありません。",
+  "no_fate": "FATE はありません。"
 }

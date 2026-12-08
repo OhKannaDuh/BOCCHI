@@ -161,28 +161,28 @@ public class BuffRunner
     {
         if (IsRunning)
         {
-            return "Buffs are already being applied.";
+            return "already_applying";
         }
 
         if (memory.TryRemember<ApplyingBuffsMemory>(out ApplyingBuffsMemory _))
         {
-            return "Buffs are already being applied.";
+            return "already_applying";
         }
 
         IZone zone = zones.GetZone();
         if (!zone.IsOccultCrescentZone())
         {
-            return "Not in a supported Occult Crescent zone.";
+            return "not_in_occult_crescent";
         }
 
         if (!zone.HasNearbyKnowledgeCrystals())
         {
-            return "You must be near a knowledge crystal.";
+            return "no_knowledge_crystal";
         }
 
         if (requireInCastRange && !zone.IsInBuffCastRange(player.Position))
         {
-            return "Stand in the buff circle at the knowledge crystal.";
+            return "outside_buff_circle";
         }
 
         return null;

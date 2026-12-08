@@ -79,7 +79,13 @@
     "stop_button": "バフ付与を停止",
     "apply_tooltip": "設定したバフを今すぐ付与します。先にナレッジクリスタルの円内に立ってください。",
     "stop_tooltip": "バフ付与を止めます",
-    "applying": "付与中…"
+    "applying": "付与中…",
+    "disabled": {
+      "already_applying": "すでにバフを付与しています。",
+      "not_in_occult_crescent": "クレセントアイルでのみ使えます。",
+      "no_knowledge_crystal": "先にナレッジクリスタルへ行ってください。",
+      "outside_buff_circle": "ナレッジクリスタルの円の中に立ってください。"
+    }
   },
   "completionist": {
     "enable": "コンプリーショニストモードを開始",
@@ -184,6 +190,11 @@
         "hunting_carrots": "キャロットハント",
         "doing_pots": "マジックポット"
       }
+    },
+    "combat_setup": {
+      "needs_plugin": "[BOCCHI] 戦闘ローテーションには {plugin} が必要ですが、読み込まれていません。",
+      "wrong_fork": "[BOCCHI] 戦闘ローテーションは {wanted} に設定されていますが、読み込まれているのは {loaded} だけです。",
+      "no_boss_mod": "[BOCCHI] BossMod も BossMod Reborn も無いと、戦闘中にターゲットを選んだり移動したりするものがありません。ローテーションは自分でターゲットした敵だけを攻撃します。"
     }
   },
   "event_drops": {
@@ -206,7 +217,8 @@
       "state_warmup": "まもなく開始",
       "state_battle": "進行中",
       "registering": "受付中",
-      "warmup": "まもなく開始"
+      "warmup": "まもなく開始",
+      "unnamed": "クリティカルエンカウント #{id}"
     }
   },
   "treasure": {
@@ -257,6 +269,17 @@
       "opening_bunny": "バニーチェスト開封中",
       "returning": "ベースキャンプへデジョン中"
     },
-    "active_compact": "銅 {0}/{1}  ·  銀 {2}/{3}"
-  }
+    "active_compact": "銅 {0}/{1}  ·  銀 {2}/{3}",
+    "carrot_hunt_finished": "[BOCCHI] キャロットハントが終わりました。",
+    "carrot_hunt_out_of_carrots": "[BOCCHI] フォーチュンキャロットが無くなったため、キャロットハントを止めました。",
+    "carrot_hunt_needs_travel": "[BOCCHI] キャロットハントにはこのエリアのナビメッシュの準備が必要です。",
+    "carrot_hunt_no_carrots": "[BOCCHI] フォーチュンキャロットを持っていません。",
+    "carrot_hunt_no_locations": "[BOCCHI] このエリアのニンジンの場所がありません。",
+    "coffer_names": {
+      "bronze": "銅の宝箱",
+      "silver": "銀の宝箱",
+      "unknown": "不明な宝箱"
+    }
+  },
+  "go_to": "{title} へ移動"
 }

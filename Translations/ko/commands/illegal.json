@@ -1,3 +1,4 @@
 {
-  "help": "on, off, toggle로 자동 모드 조작. 옵션 없이 쓰면 창 열기"
+  "help": "on, off, toggle로 자동 모드 조작. 옵션 없이 쓰면 창 열기",
+  "usage": "사용법: /bocchi illegal [on|off|toggle]"
 }

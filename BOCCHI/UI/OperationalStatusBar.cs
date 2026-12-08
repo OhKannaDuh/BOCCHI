@@ -369,7 +369,9 @@ public class OperationalStatusBar
             }
             else
             {
-                ImGui.SetTooltip(buffRunner.DisabledReason ?? translator.T(".buffs.apply_tooltip"));
+                ImGui.SetTooltip(buffRunner.DisabledReason is { } reason
+                    ? translator.T($".buffs.disabled.{reason}")
+                    : translator.T(".buffs.apply_tooltip"));
             }
         }
 

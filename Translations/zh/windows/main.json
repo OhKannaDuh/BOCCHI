@@ -79,7 +79,13 @@
     "stop_button": "停止增益",
     "apply_tooltip": "立即附加已设置的增益。请先站在知识水晶圈内。",
     "stop_tooltip": "停止附加增益",
-    "applying": "正在附加……"
+    "applying": "正在附加……",
+    "disabled": {
+      "already_applying": "已经在上增益了。",
+      "not_in_occult_crescent": "只能在新月岛使用。",
+      "no_knowledge_crystal": "请先前往知识水晶。",
+      "outside_buff_circle": "请站在知识水晶的圈内。"
+    }
   },
   "completionist": {
     "enable": "开始收集者模式",
@@ -184,6 +190,11 @@
         "hunting_carrots": "胡萝卜狩猎",
         "doing_pots": "魔法罐"
       }
+    },
+    "combat_setup": {
+      "needs_plugin": "[BOCCHI] 战斗循环需要 {plugin}，但该插件未加载。",
+      "wrong_fork": "[BOCCHI] 战斗循环设为 {wanted}，但只加载了 {loaded}。",
+      "no_boss_mod": "[BOCCHI] 没有 BossMod 或 BossMod Reborn 时，战斗中没有任何东西会帮你选目标或移动，循环只会攻击你自己选中的目标。"
     }
   },
   "event_drops": {
@@ -206,7 +217,8 @@
       "state_warmup": "即将开始",
       "state_battle": "进行中",
       "registering": "可报名",
-      "warmup": "即将开始"
+      "warmup": "即将开始",
+      "unnamed": "紧急遭遇战 #{id}"
     }
   },
   "treasure": {
@@ -257,6 +269,17 @@
       "opening_bunny": "开启兔子宝箱",
       "returning": "返回调查队营地"
     },
-    "active_compact": "青铜 {0}/{1}  ·  白银 {2}/{3}"
-  }
+    "active_compact": "青铜 {0}/{1}  ·  白银 {2}/{3}",
+    "carrot_hunt_finished": "[BOCCHI] 胡萝卜狩猎已完成。",
+    "carrot_hunt_out_of_carrots": "[BOCCHI] 幸运胡萝卜用完了，胡萝卜狩猎已停止。",
+    "carrot_hunt_needs_travel": "[BOCCHI] 胡萝卜狩猎需要此区域的寻路就绪。",
+    "carrot_hunt_no_carrots": "[BOCCHI] 你没有幸运胡萝卜。",
+    "carrot_hunt_no_locations": "[BOCCHI] 此区域没有已知的胡萝卜位置。",
+    "coffer_names": {
+      "bronze": "青铜宝箱",
+      "silver": "白银宝箱",
+      "unknown": "未知宝箱"
+    }
+  },
+  "go_to": "前往 {title}"
 }

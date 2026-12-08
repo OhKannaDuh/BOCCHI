@@ -2,12 +2,16 @@ using System.Numerics;
 using Dalamud.Game.Chat;
 using Dalamud.Plugin.Services;
 using Ocelot.Lifecycle;
+using Ocelot.Services.Logger;
 using Ocelot.Services.PlayerState;
 
 namespace BOCCHI.Automator.Services.PotTreasure;
 
-public sealed class PotTreasureHintTracker(IChatGui chat, IPlayer player) : IOnStart, IOnStop
+public sealed class PotTreasureHintTracker(IChatGui chat, IPlayer player, ILogger<PotTreasureHintTracker> logger) : IOnStart, IOnStop
 {
+    // Kept across Arm: a farm restarted mid-pot would otherwise ignore the chest it already revealed.
+    private static readonly TimeSpan OwnRevealLifetime = TimeSpan.FromMinutes(10);
+
     private readonly object gate = new();
 
     private bool armed;
@@ -15,6 +19,21 @@ public sealed class PotTreasureHintTracker(IChatGui chat, IPlayer player) : IOnS
     private int revision;
 
     private PotTreasureHintEvent? lastEvent;
+
+    private Vector3? ownRevealAt;
+
+    private DateTimeOffset ownRevealUtc;
+
+    public Vector3? OwnRevealAt
+    {
+        get
+        {
+            lock (gate)
+            {
+                return DateTimeOffset.UtcNow - ownRevealUtc < OwnRevealLifetime ? ownRevealAt : null;
+            }
+        }
+    }
 
     public int Revision
     {
@@ -76,8 +95,20 @@ public sealed class PotTreasureHintTracker(IChatGui chat, IPlayer player) : IOnS
             return;
         }
 
+        if (parsed.Kind == PotTreasureHintKind.CofferReveal)
+        {
+            logger.Debug("Pot treasure: your coffer was revealed near {Pos:F0}", parsed.Origin.GetValueOrDefault());
+        }
+
         lock (gate)
         {
+            // Blind sweeps and fights disarm the tracker, and a missed reveal leaves your own chest ignored.
+            if (parsed.Kind == PotTreasureHintKind.CofferReveal)
+            {
+                ownRevealAt = parsed.Origin;
+                ownRevealUtc = DateTimeOffset.UtcNow;
+            }
+
             if (!armed)
             {
                 return;
@@ -100,6 +131,7 @@ public sealed class PotTreasureHintTracker(IChatGui chat, IPlayer player) : IOnS
             {
                 Kind = PotTreasureHintKind.CofferReveal,
                 LogMessageId = id,
+                Origin = playerPosition,
             };
             return true;
         }

@@ -29,7 +29,8 @@
       "repo_exists": "{plugin} 的仓库已添加。",
       "repo_failed": "无法添加 {plugin} 的仓库。输入 /xllog 查看详情。",
       "installed": "已安装 {plugin}。",
-      "install_failed": "无法安装 {plugin}。请检查插件安装器，或输入 /xllog 查看详情。"
+      "install_failed": "无法安装 {plugin}。请检查插件安装器，或输入 /xllog 查看详情。",
+      "vnavmesh_name": "寻路 (vnavmesh)"
     }
   }
 }

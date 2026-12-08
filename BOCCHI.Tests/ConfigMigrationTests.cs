@@ -129,4 +129,18 @@ public class ConfigMigrationTests
         Assert.Null(migrated["MovementConfig"]);
         Assert.Null(migrated["CombatMovementConfig"]);
     }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 2)]
+    [InlineData(2, 3)]
+    [InlineData(3, 4)]
+    public void LanguageMovesToTheNewNumbersAndEnglishBecomesAutomatic(int old, int expected)
+    {
+        JObject config = JObject.Parse($$"""{ "Version": 26, "UIConfig": { "Language": {{old}} } }""");
+
+        JObject migrated = new ConfigMigratorV26ToV27().Migrate(config);
+
+        Assert.Equal(expected, migrated.SelectToken("UIConfig.Language")!.Value<int>());
+    }
 }

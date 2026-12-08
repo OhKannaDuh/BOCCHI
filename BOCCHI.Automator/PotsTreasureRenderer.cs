@@ -169,13 +169,14 @@ public class PotsTreasureRenderer
         ZoneId zoneId = zone.ZoneId;
         foreach (Fate fate in potFates)
         {
-            string details = $"{fate.State} {fate.Progress}% · #{fate.Id.Value}";
+            string details = $"{FateStateText.For(translator, fate)} {fate.Progress}% · #{fate.Id.Value}";
             if (fate.TimeRemainingSeconds > 0)
             {
                 details += $" · {TimeSpan.FromSeconds(fate.TimeRemainingSeconds):mm\\:ss}";
             }
 
             ActivitySnapshotRenderer.RenderCompactWithActions(
+                translator,
                 navigation,
                 fate.Name,
                 details,

@@ -7,6 +7,8 @@ namespace BOCCHI.Commands;
 
 public class BuffCommand(IBuffRunner buffs, IChatGui chat, ITranslator<BuffCommand> translator) : OcelotCommand(translator)
 {
+    private readonly ITranslator<BuffCommand> translator = translator;
+
     public override string Command => "buff";
 
     public override List<string> Aliases => [];
@@ -16,17 +18,19 @@ public class BuffCommand(IBuffRunner buffs, IChatGui chat, ITranslator<BuffComma
         if (buffs.IsRunning)
         {
             buffs.Stop();
-            chat.Print("Stopped buff run.");
+            chat.Print(translator.T(".stopped"));
             return;
         }
 
         if (!buffs.CanStart)
         {
-            chat.PrintError(buffs.DisabledReason ?? "Cannot start buff run.");
+            chat.PrintError(buffs.DisabledReason is { } reason
+                ? translator.T($"windows.main.buffs.disabled.{reason}")
+                : translator.T(".cannot_start"));
             return;
         }
 
         buffs.Start();
-        chat.Print("Queued buff run.");
+        chat.Print(translator.T(".queued"));
     }
 }

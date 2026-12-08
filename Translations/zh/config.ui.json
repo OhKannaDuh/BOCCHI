@@ -7,7 +7,11 @@
   },
   "fields": {
     "language": {
-      "label": "语言"
+      "label": "语言",
+      "tooltip": "“自动”会使用 Dalamud 的语言。把 Dalamud 本身设为韩语或中文后，它们才会出现在此列表中。",
+      "options": {
+        "automatic": "自动"
+      }
     },
     "open_on_occult_crescent_entry": {
       "label": "进入新月岛时打开 BOCCHI"

@@ -118,7 +118,8 @@
       "zone_filter": "Zone",
       "zone_all": "All zones",
       "zone_south_horn": "South Horn",
-      "zone_north_horn": "North Horn"
+      "zone_north_horn": "North Horn",
+      "shown": "{0} / {1} shown"
     }
   }
 }

@@ -274,11 +274,12 @@ public class TreasureRenderer
         foreach (TreasureCoffer treasure in treasures)
         {
             Vector3 pos = treasure.GetPosition();
-            string name = treasure.GetName();
+            string name = translator.T($".treasure.coffer_names.{treasure.GetCofferType().ToString().ToSnakeCase()}");
             string details =
                 string.Format(translator.T(".treasure.distance"), player.Position.Distance(pos));
 
             ActivitySnapshotRenderer.RenderCompactWithActions(
+                translator,
                 navigation,
                 name,
                 details,

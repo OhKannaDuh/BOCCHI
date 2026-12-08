@@ -64,6 +64,7 @@ public class CriticalEncountersRenderer
             if (showActions)
             {
                 ActivitySnapshotRenderer.RenderCompactWithActions(
+                    translator,
                     navigation,
                     criticalEncounter.Name,
                     details,

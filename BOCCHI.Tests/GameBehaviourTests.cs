@@ -22,7 +22,6 @@ using BOCCHI.Treasure.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Fates;
 using Dalamud.Game.ClientState.Objects.SubKinds;
-using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Plugin.Services;
 using Ocelot.Extensions;
@@ -268,19 +267,13 @@ public class GameBehaviourTests
             new QuietLog<InCombatHandler>());
 
     [Fact]
-    public void OnlyAChestOwnedByAnotherNearbyPlayerIsSkipped()
+    public void OnlyAPotChestNearYourOwnRevealIsYours()
     {
-        IPlayerCharacter me = StandIn.For<IPlayerCharacter>(p => p.Answers("get_EntityId", 1u));
-        IPlayerCharacter other = StandIn.For<IPlayerCharacter>(p => p.Answers("get_EntityId", 2u));
-        IObjectTable objects = StandIn.For<IObjectTable>(o => o
-            .Answers("get_LocalPlayer", me)
-            .Answers("SearchById", args => (ulong)args[0]! switch { 1 => me, 2 => other, _ => null }));
-        IGameObject ChestOwnedBy(uint owner) => StandIn.For<IGameObject>(c => c.Answers("get_OwnerId", owner));
+        Vector3 reveal = new(0, 65, 670);
 
-        Assert.True(PotTreasureIds.IsOtherPlayersChest(ChestOwnedBy(2), objects));
-        Assert.False(PotTreasureIds.IsOtherPlayersChest(ChestOwnedBy(1), objects));
-        Assert.False(PotTreasureIds.IsOtherPlayersChest(ChestOwnedBy(0xE0000000), objects));
-        Assert.False(PotTreasureIds.IsOtherPlayersChest(ChestOwnedBy(0), objects));
+        Assert.True(PotTreasureIds.IsNearOwnReveal(new Vector3(17, 60, 675), reveal, 28f));
+        Assert.False(PotTreasureIds.IsNearOwnReveal(new Vector3(60, 65, 670), reveal, 28f));
+        Assert.False(PotTreasureIds.IsNearOwnReveal(new Vector3(0, 65, 670), null, 28f));
     }
 
     [Fact]

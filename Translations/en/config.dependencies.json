@@ -29,7 +29,8 @@
       "repo_exists": "The {plugin} repository is already added.",
       "repo_failed": "Couldn't add the {plugin} repository. Type /xllog for details.",
       "installed": "Installed {plugin}.",
-      "install_failed": "Couldn't install {plugin}. Check the plugin installer, or type /xllog for details."
+      "install_failed": "Couldn't install {plugin}. Check the plugin installer, or type /xllog for details.",
+      "vnavmesh_name": "Travel (vnavmesh)"
     }
   }
 }

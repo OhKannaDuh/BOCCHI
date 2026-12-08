@@ -29,7 +29,8 @@
       "repo_exists": "{plugin} のリポジトリは既に追加されています。",
       "repo_failed": "{plugin} のリポジトリを追加できませんでした。詳しくは /xllog を入力してください。",
       "installed": "{plugin} をインストールしました。",
-      "install_failed": "{plugin} をインストールできませんでした。プラグインインストーラーを確認するか、/xllog を入力してください。"
+      "install_failed": "{plugin} をインストールできませんでした。プラグインインストーラーを確認するか、/xllog を入力してください。",
+      "vnavmesh_name": "移動 (vnavmesh)"
     }
   }
 }

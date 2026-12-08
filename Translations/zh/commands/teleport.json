@@ -1,3 +1,6 @@
 {
-  "help": "fate、ce 或 pot：传送到最近的目标"
+  "help": "fate、ce 或 pot：传送到最近的目标",
+  "usage": "用法：/bocchi tp [fate|ce|pot]",
+  "nothing_found": "没有可前往的危命任务或紧急遭遇战。",
+  "travelling": "正在前往…"
 }

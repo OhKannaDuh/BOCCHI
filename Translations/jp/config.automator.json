@@ -39,7 +39,14 @@
     },
     "combat_autorotation": {
       "label": "戦闘ローテーション",
-      "tooltip": "FATE、CE、モブファームで代わりに戦うプラグイン。移動中はオフになります。\nなし：自分で戦います。"
+      "tooltip": "FATE、CE、モブファームで代わりに戦うプラグイン。移動中はオフになります。\nなし：自分で戦います。",
+      "options": {
+        "none": "なし",
+        "wrath_combo": "Wrath Combo + BOCCHI AI",
+        "rotation_solver_reborn": "Rotation Solver Reborn + BOCCHI AI",
+        "boss_mod": "BossMod のローテーション",
+        "boss_mod_reborn": "BossMod Reborn のローテーション"
+      }
     },
     "disabled_wrath_occult_options": {
       "label": "Wrath Combo に使わせるサポートジョブのアクション",
@@ -161,7 +168,12 @@
     },
     "auto_repair_method": {
       "label": "修理方法",
-      "tooltip": "自分で修理：自分で装備を修理します。クラフターのレベルとダークマターが必要です。\n修理屋：ベースキャンプの修理屋を使います。見つからなければ自分で修理します。\n修理屋を優先：近くに修理屋がいれば使い、いなければ自分で修理します。\n修理に失敗したら、しばらく飛ばして続けます。"
+      "tooltip": "自分で修理：自分で装備を修理します。クラフターのレベルとダークマターが必要です。\n修理屋：ベースキャンプの修理屋を使います。見つからなければ自分で修理します。\n修理屋を優先：近くに修理屋がいれば使い、いなければ自分で修理します。\n修理に失敗したら、しばらく飛ばして続けます。",
+      "options": {
+        "self_repair": "自分で修理",
+        "mender_npc": "修理屋",
+        "prefer_mender": "修理屋を優先"
+      }
     },
     "enable_automatic_treasure_hunt_during_illegal_mode": {
       "label": "不正モードで自動トレジャーハント",

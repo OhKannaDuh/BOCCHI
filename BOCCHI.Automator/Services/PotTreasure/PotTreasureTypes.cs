@@ -1,7 +1,5 @@
 using System.Numerics;
-using Dalamud.Game.ClientState.Objects.SubKinds;
-using Dalamud.Game.ClientState.Objects.Types;
-using Dalamud.Plugin.Services;
+using Ocelot.Extensions;
 
 namespace BOCCHI.Automator.Services.PotTreasure;
 
@@ -70,9 +68,9 @@ public static class PotTreasureIds
 
     public static readonly uint[] RevealCofferBaseIds = [2014741, 2014742, 2014743];
 
-    // Other players' pot chests are visible too, and opening one fails silently.
-    public static bool IsOtherPlayersChest(IGameObject chest, IObjectTable objects) =>
-        chest.OwnerId != objects.LocalPlayer?.EntityId && objects.SearchById(chest.OwnerId) is IPlayerCharacter;
+    // Other players' pot chests look the same and the game sends no owner; only your own sends the reveal message.
+    public static bool IsNearOwnReveal(Vector3 chest, Vector3? ownReveal, float radius) =>
+        ownReveal is { } at && chest.Distance2D(at) <= radius;
 
     public static PotTreasureDirection MapDirection(int value) => value switch
     {

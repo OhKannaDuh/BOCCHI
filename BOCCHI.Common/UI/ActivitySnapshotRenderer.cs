@@ -2,6 +2,7 @@ using BOCCHI.Common.Services;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
+using Ocelot.Services.Translation;
 using System.Numerics;
 
 namespace BOCCHI.Common.UI;
@@ -16,6 +17,7 @@ public static class ActivitySnapshotRenderer
     }
 
     public static void RenderCompactWithActions(
+        ITranslator translator,
         IActivityNavigation navigation,
         string title,
         string details,
@@ -26,7 +28,7 @@ public static class ActivitySnapshotRenderer
         RenderCompact(title, details);
 
         ImGui.Indent(12f);
-        DrawActionButtons(navigation, destination, title, actionId);
+        DrawActionButtons(translator, navigation, destination, title, actionId);
         ImGui.Unindent(12f);
     }
 
@@ -55,6 +57,7 @@ public static class ActivitySnapshotRenderer
     }
 
     private static void DrawActionButtons(
+        ITranslator translator,
         IActivityNavigation navigation,
         Vector3 destination,
         string title,
@@ -73,7 +76,7 @@ public static class ActivitySnapshotRenderer
 
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip($"Go to {title}");
+            ImGui.SetTooltip(translator.T("windows.main.go_to", ("title", title)));
         }
     }
 

@@ -9,6 +9,7 @@ using Ocelot.Rotation.Services;
 using Ocelot.Services.Logger;
 using Ocelot.Services.PlayerState;
 using Ocelot.Services.PluginStatus;
+using Ocelot.Services.Translation;
 
 namespace BOCCHI.Automator.Services;
 
@@ -24,7 +25,8 @@ public class AutoRotationController(
     IRotationSolverRebornIpc rsr,
     ISupportJobFactory supportJobs,
     IAutomatorMemory memory,
-    ILogger<AutoRotationController> logger
+    ILogger<AutoRotationController> logger,
+    ITranslator<AutoRotationController> translator
 )
 {
     private CombatActivity? lastEnabledActivity;
@@ -45,7 +47,7 @@ public class AutoRotationController(
                 config.CombatAutorotation,
                 pluginStatus,
                 rsr,
-                message => CombatAutorotationSetup.PrintError(chat, uiConfig, message)))
+                (key, args) => CombatAutorotationSetup.PrintError(chat, uiConfig, translator, key, args)))
         {
             session.Teardown();
             return;
@@ -131,7 +133,7 @@ public class AutoRotationController(
         }
 
         nextPrepareRetryUtc = DateTime.UtcNow.AddSeconds(2);
-        if (!CombatAutorotationSetup.ValidatePlugins(config.CombatAutorotation, pluginStatus, rsr, _ => { }))
+        if (!CombatAutorotationSetup.ValidatePlugins(config.CombatAutorotation, pluginStatus, rsr, (_, _) => { }))
         {
             return;
         }

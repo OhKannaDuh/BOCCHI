@@ -79,10 +79,6 @@ public sealed class CarrotHunterService
 
     private readonly CampReturnSession campReturn = trips.CreateCampReturn("CarrotHunt::Return");
 
-    private const string FinishedRouteMessage = "Carrot Hunt finished.";
-
-    private const string OutOfCarrotsMessage = "Out of Fortune Carrots — stopping Carrot Hunt.";
-
     private readonly Stopwatch stopwatch = new();
 
     private readonly HashSet<int> finishedAuthoredIds = [];
@@ -173,21 +169,21 @@ public sealed class CarrotHunterService
     {
         if (!IsVnavAvailable || !IsVnavReady)
         {
-            BocchiChat.PrintError(chat, uiConfig, "Carrot Hunt needs the travel plugin ready for this zone.");
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".treasure.carrot_hunt_needs_travel"));
             return;
         }
 
         bool scout = treasureConfig.CarrotHuntScoutWithoutItem;
         if (!scout && !InventoryItemAssist.Has(FortuneCarrotItemId))
         {
-            BocchiChat.PrintError(chat, uiConfig, "No Fortune Carrots in inventory.");
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".treasure.carrot_hunt_no_carrots"));
             return;
         }
 
         IZone zone = zones.GetZone();
         if (!zone.IsOccultCrescentZone() || carrotLocations.GetHuntPads(zone).Count == 0)
         {
-            BocchiChat.PrintError(chat, uiConfig, "No carrot locations for this zone.");
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".treasure.carrot_hunt_no_locations"));
             return;
         }
 
@@ -214,7 +210,7 @@ public sealed class CarrotHunterService
     {
         if (!InventoryItemAssist.Has(FortuneCarrotItemId))
         {
-            BocchiChat.PrintError(chat, uiConfig, "No Fortune Carrots in inventory.");
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".treasure.carrot_hunt_no_carrots"));
             return false;
         }
 
@@ -352,7 +348,7 @@ public sealed class CarrotHunterService
             return;
         }
 
-        BocchiChat.Print(chat, uiConfig, FinishedRouteMessage);
+        BocchiChat.Print(chat, uiConfig, translator.T(".treasure.carrot_hunt_finished"));
         Teardown();
     }
 
@@ -379,7 +375,7 @@ public sealed class CarrotHunterService
 
         if (!treasureConfig.CarrotHuntScoutWithoutItem && !InventoryItemAssist.Has(FortuneCarrotItemId))
         {
-            BocchiChat.PrintError(chat, uiConfig, OutOfCarrotsMessage);
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".treasure.carrot_hunt_out_of_carrots"));
             return false;
         }
 
@@ -422,7 +418,7 @@ public sealed class CarrotHunterService
                 ClearHop();
                 if (returnThenStop)
                 {
-                    BocchiChat.Print(chat, uiConfig, FinishedRouteMessage);
+                    BocchiChat.Print(chat, uiConfig, translator.T(".treasure.carrot_hunt_finished"));
                     Teardown();
                     return;
                 }
@@ -439,7 +435,7 @@ public sealed class CarrotHunterService
         vnav.Stop();
         if (returnThenStop)
         {
-            BocchiChat.Print(chat, uiConfig, FinishedRouteMessage);
+            BocchiChat.Print(chat, uiConfig, translator.T(".treasure.carrot_hunt_finished"));
             Teardown();
             return;
         }
@@ -602,7 +598,7 @@ public sealed class CarrotHunterService
                 return;
             }
 
-            BocchiChat.PrintError(chat, uiConfig, OutOfCarrotsMessage);
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".treasure.carrot_hunt_out_of_carrots"));
             Teardown();
             return;
         }
@@ -792,7 +788,7 @@ public sealed class CarrotHunterService
 
         if (!treasureConfig.CarrotHuntScoutWithoutItem && !InventoryItemAssist.Has(FortuneCarrotItemId))
         {
-            BocchiChat.PrintError(chat, uiConfig, OutOfCarrotsMessage);
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".treasure.carrot_hunt_out_of_carrots"));
             Teardown();
             return;
         }
@@ -1488,7 +1484,7 @@ public sealed class CarrotHunterService
         // Don't stop right away here, or "Cast Return after hunt" is skipped.
         if (!treasureConfig.CarrotHuntScoutWithoutItem && !InventoryItemAssist.Has(FortuneCarrotItemId))
         {
-            BocchiChat.PrintError(chat, uiConfig, OutOfCarrotsMessage);
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".treasure.carrot_hunt_out_of_carrots"));
             if (!TryReturnBeforeStop("out of Fortune Carrots"))
             {
                 Teardown();

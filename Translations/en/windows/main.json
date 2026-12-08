@@ -79,7 +79,13 @@
     "stop_button": "Stop Buffs",
     "apply_tooltip": "Cast your configured buffs now. Stand in the knowledge crystal circle first.",
     "stop_tooltip": "Stop applying buffs",
-    "applying": "Applying…"
+    "applying": "Applying…",
+    "disabled": {
+      "already_applying": "Buffs are already being applied.",
+      "not_in_occult_crescent": "Only works in Occult Crescent.",
+      "no_knowledge_crystal": "Go to a knowledge crystal first.",
+      "outside_buff_circle": "Stand in the circle at the knowledge crystal."
+    }
   },
   "completionist": {
     "enable": "Start Completionist Mode",
@@ -184,6 +190,11 @@
         "hunting_carrots": "Carrot Hunt",
         "doing_pots": "Pots"
       }
+    },
+    "combat_setup": {
+      "needs_plugin": "[BOCCHI] Combat rotation needs {plugin}, but that plugin is not loaded.",
+      "wrong_fork": "[BOCCHI] Combat rotation is set to {wanted}, but only {loaded} is loaded.",
+      "no_boss_mod": "[BOCCHI] Without BossMod or BossMod Reborn, nothing picks targets or moves you in fights — your rotation only attacks what you target yourself."
     }
   },
   "event_drops": {
@@ -206,7 +217,8 @@
       "state_warmup": "Starting soon",
       "state_battle": "In progress",
       "registering": "Open now",
-      "warmup": "Starting soon"
+      "warmup": "Starting soon",
+      "unnamed": "Critical Encounter #{id}"
     }
   },
   "treasure": {
@@ -257,6 +269,17 @@
       "opening_bunny": "Opening bunny chest",
       "returning": "Returning to base camp"
     },
-    "active_compact": "Bronze {0}/{1}  ·  Silver {2}/{3}"
-  }
+    "active_compact": "Bronze {0}/{1}  ·  Silver {2}/{3}",
+    "carrot_hunt_finished": "[BOCCHI] Carrot Hunt finished.",
+    "carrot_hunt_out_of_carrots": "[BOCCHI] Out of Fortune Carrots — Carrot Hunt stopped.",
+    "carrot_hunt_needs_travel": "[BOCCHI] Carrot Hunt needs the travel plugin ready for this zone.",
+    "carrot_hunt_no_carrots": "[BOCCHI] You have no Fortune Carrots.",
+    "carrot_hunt_no_locations": "[BOCCHI] No carrot spots are known for this zone.",
+    "coffer_names": {
+      "bronze": "Bronze treasure coffer",
+      "silver": "Silver treasure coffer",
+      "unknown": "Unknown treasure coffer"
+    }
+  },
+  "go_to": "Go to {title}"
 }

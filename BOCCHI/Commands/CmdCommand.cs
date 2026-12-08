@@ -20,6 +20,8 @@ public class CmdCommand
     ITranslator<CmdCommand> translator
 ) : OcelotCommand(translator)
 {
+    private readonly ITranslator<CmdCommand> translator = translator;
+
     public override string Command => "cmd";
 
     public override List<string> Aliases => [];
@@ -28,14 +30,14 @@ public class CmdCommand
     {
         if (context.Args.Length == 0)
         {
-            chat.PrintError("Usage: /bocchi cmd flag-active-ce | flag-active-fate | flag-active-non-pot-fate");
+            chat.PrintError(translator.T(".usage"));
             return;
         }
 
         AgentMap* map = AgentMap.Instance();
         if (map == null)
         {
-            chat.PrintError("Map agent unavailable.");
+            chat.PrintError(translator.T(".map_unavailable"));
             return;
         }
 
@@ -51,7 +53,7 @@ public class CmdCommand
                 FlagActiveFate(map, ignorePots: true);
                 break;
             default:
-                chat.PrintError("Unknown argument. Try flag-active-ce, flag-active-fate, or flag-active-non-pot-fate.");
+                chat.PrintError(translator.T(".unknown_argument"));
                 break;
         }
     }
@@ -67,11 +69,11 @@ public class CmdCommand
 
             map->FlagMarkerCount = 0;
             map->SetFlagMapMarker(client.TerritoryType, client.MapId, encounter.Position);
-            chat.Print($"Flagged CE: {encounter.Name}");
+            chat.Print(translator.T(".flagged_ce", ("name", encounter.Name)));
             return;
         }
 
-        chat.Print("No registering critical encounter found.");
+        chat.Print(translator.T(".no_ce"));
     }
 
     private unsafe void FlagActiveFate(AgentMap* map, bool ignorePots)
@@ -86,10 +88,10 @@ public class CmdCommand
 
             map->FlagMarkerCount = 0;
             map->SetFlagMapMarker(client.TerritoryType, client.MapId, fate.Position);
-            chat.Print($"Flagged fate: {fate.Name}");
+            chat.Print(translator.T(".flagged_fate", ("name", fate.Name)));
             return;
         }
 
-        chat.Print(ignorePots ? "No non-pot fate found." : "No fate found.");
+        chat.Print(translator.T(ignorePots ? ".no_non_pot_fate" : ".no_fate"));
     }
 }

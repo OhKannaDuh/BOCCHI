@@ -1,3 +1,4 @@
 {
-  "help": "用 on、off、toggle 控制违规模式；不带选项则打开窗口"
+  "help": "用 on、off、toggle 控制违规模式；不带选项则打开窗口",
+  "usage": "用法：/bocchi illegal [on|off|toggle]"
 }

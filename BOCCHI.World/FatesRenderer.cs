@@ -52,6 +52,7 @@ public class FatesRenderer
             string details = FormatFateDetails(fate);
 
             ActivitySnapshotRenderer.RenderCompactWithActions(
+                translator,
                 navigation,
                 fate.Name,
                 details,
@@ -75,13 +76,7 @@ public class FatesRenderer
 
     private string FormatFateDetails(Fate fate)
     {
-        string state = fate.State.ToString() switch
-        {
-            "Preparing" => translator.T(".world.fates.state_preparation"),
-            "Running" => translator.T(".world.fates.state_running"),
-            "Ending" => translator.T(".world.fates.state_ending"),
-            _ => fate.State.ToString(),
-        };
+        string state = FateStateText.For(translator, fate);
 
         return fate.Progress is > 0 and < 100
             ? $"{state} · {fate.Progress}%"
