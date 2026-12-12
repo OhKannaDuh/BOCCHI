@@ -1,4 +1,6 @@
-﻿namespace BOCCHI.Automator.Data;
+﻿using BOCCHI.Common.Services;
+
+namespace BOCCHI.Automator.Data;
 
 public interface IAutomatorContext
 {
@@ -20,6 +22,14 @@ public interface IAutomatorContext
 
     void SetRunMode(AutomatorRunMode mode);
 
+    bool HasRelicTargets { get; }
+
+    void SetRelicTargets(IEnumerable<uint> fateIds, IEnumerable<uint> criticalEncounterIds);
+
+    bool PursuesFate(uint fateId, IFieldNoteTracker fieldNotes);
+
+    bool PursuesCriticalEncounter(uint encounterId, IFieldNoteTracker fieldNotes);
+
     event Action<bool>? OnToggle;
 }
 
@@ -34,6 +44,24 @@ public class AutomatorContext : IAutomatorContext
     public bool IsPotsAndTreasure => RunMode == AutomatorRunMode.PotsAndTreasure;
 
     public bool IsCompletionist => RunMode == AutomatorRunMode.Completionist;
+
+    private HashSet<uint>? relicFates;
+
+    private HashSet<uint>? relicCriticalEncounters;
+
+    public bool HasRelicTargets => relicFates != null;
+
+    public void SetRelicTargets(IEnumerable<uint> fateIds, IEnumerable<uint> criticalEncounterIds)
+    {
+        relicFates = [.. fateIds];
+        relicCriticalEncounters = [.. criticalEncounterIds];
+    }
+
+    public bool PursuesFate(uint fateId, IFieldNoteTracker fieldNotes) =>
+        relicFates?.Contains(fateId) ?? fieldNotes.ShouldPursueFate(fateId);
+
+    public bool PursuesCriticalEncounter(uint encounterId, IFieldNoteTracker fieldNotes) =>
+        relicCriticalEncounters?.Contains(encounterId) ?? fieldNotes.ShouldPursueCriticalEncounter(encounterId);
 
     public void Toggle()
     {
@@ -52,6 +80,12 @@ public class AutomatorContext : IAutomatorContext
 
     public void SetRunMode(AutomatorRunMode mode)
     {
+        if (mode != AutomatorRunMode.Completionist)
+        {
+            relicFates = null;
+            relicCriticalEncounters = null;
+        }
+
         if (RunMode == mode)
         {
             return;

@@ -18,6 +18,7 @@ using BOCCHI.Data;
 using BOCCHI.MobFarmer;
 using BOCCHI.Renderers;
 using BOCCHI.Services;
+using BOCCHI.Services.Ipc;
 using BOCCHI.Services.Changelog;
 using BOCCHI.Services.Repair;
 using BOCCHI.Services.Shopping;
@@ -98,6 +99,7 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
         services.AddSingleton<IFieldRenderer<WrathOccultOptionBlacklistAttribute>, WrathOccultOptionBlacklistRenderer>();
         services.AddSingleton<IFieldRenderer<FarmSpotListAttribute>, FarmSpotListRenderer>();
         services.AddSingleton<MobFarmerYieldService>();
+        services.AddSingleton<RelicFarmIpc>();
 
         services.AddSingleton<MessageOfTheDayService>();
 

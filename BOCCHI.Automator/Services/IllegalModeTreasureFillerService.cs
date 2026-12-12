@@ -63,7 +63,7 @@ public class IllegalModeTreasureFillerService
 
     public void Update()
     {
-        if ((!context.IsIllegalMode && !context.IsCompletionist) || context.IsPotsAndTreasure)
+        if ((!context.IsIllegalMode && !context.IsCompletionist) || context.IsPotsAndTreasure || context.HasRelicTargets)
         {
             ResetSession();
             return;

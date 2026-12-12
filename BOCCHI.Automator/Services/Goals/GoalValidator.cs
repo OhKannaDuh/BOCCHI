@@ -84,7 +84,7 @@ public class GoalValidator
             }
 
             return !automatorContext.IsCompletionist
-                   || fieldNotes.ShouldPursueCriticalEncounter(id.Value);
+                   || automatorContext.PursuesCriticalEncounter(id.Value, fieldNotes);
         }
 
         if (!ce.IsActive())
@@ -408,7 +408,7 @@ public class GoalValidator
     private bool PassesCompletionistFate(uint fateId, bool potsOnly) =>
         potsOnly
         || !automatorContext.IsCompletionist
-        || fieldNotes.ShouldPursueFate(fateId);
+        || automatorContext.PursuesFate(fateId, fieldNotes);
 
     private bool IsValidPotPreposition(FateId id)
     {

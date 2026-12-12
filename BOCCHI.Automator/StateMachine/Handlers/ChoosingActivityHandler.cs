@@ -245,5 +245,5 @@ public class ChoosingActivityHandler
     private bool CompletionistBlocksFate(uint fateId) =>
         !PotsOnly
         && automatorContext.IsCompletionist
-        && !fieldNotes.ShouldPursueFate(fateId);
+        && !automatorContext.PursuesFate(fateId, fieldNotes);
 }

@@ -64,7 +64,7 @@ public class StartableCriticalEncounterFinder
                 continue;
             }
 
-            if (automatorContext.IsCompletionist && !fieldNotes.ShouldPursueCriticalEncounter(ce.Id.Value))
+            if (automatorContext.IsCompletionist && !automatorContext.PursuesCriticalEncounter(ce.Id.Value, fieldNotes))
             {
                 continue;
             }

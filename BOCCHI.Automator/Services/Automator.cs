@@ -470,7 +470,7 @@ public class Automator
 
     private void TryStartPotChestFarm(FateId fateId)
     {
-        bool farmChests = automatorConfig.ShouldFarmPotChests || context.IsPotsAndTreasure;
+        bool farmChests = (automatorConfig.ShouldFarmPotChests && !context.HasRelicTargets) || context.IsPotsAndTreasure;
         if (!farmChests || memory.TryRemember<PotChestFarmMemory>(out PotChestFarmMemory _))
         {
             return;
