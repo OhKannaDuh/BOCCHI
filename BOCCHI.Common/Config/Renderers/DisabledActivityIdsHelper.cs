@@ -48,53 +48,45 @@ internal static class DisabledActivityIdsHelper
         }
 
         bool changed = false;
-        BocchiUi.PushFieldStyle();
-        try
+        foreach (ActivityData activity in activities)
         {
-            foreach (ActivityData activity in activities)
+            uint id = (uint)activity.Id;
+            string name = nameForId(id);
+            string? forcedReason = forcedOnReason?.Invoke(id);
+            bool forcedOn = !string.IsNullOrEmpty(forcedReason);
+            bool enabled = forcedOn || !disabled.Contains(id);
+            string label = forcedOn && !string.IsNullOrEmpty(forcedOnSuffix)
+                ? $"{name} (#{activity.Id}){forcedOnSuffix}"
+                : $"{name} (#{activity.Id})";
+
+            ImGui.PushID(activity.Id);
+            if (forcedOn)
             {
-                uint id = (uint)activity.Id;
-                string name = nameForId(id);
-                string? forcedReason = forcedOnReason?.Invoke(id);
-                bool forcedOn = !string.IsNullOrEmpty(forcedReason);
-                bool enabled = forcedOn || !disabled.Contains(id);
-                string label = forcedOn && !string.IsNullOrEmpty(forcedOnSuffix)
-                    ? $"{name} (#{activity.Id}){forcedOnSuffix}"
-                    : $"{name} (#{activity.Id})";
-
-                ImGui.PushID(activity.Id);
-                if (forcedOn)
-                {
-                    ImGui.BeginDisabled();
-                }
-
-                if (ImGui.Checkbox(label, ref enabled) && !forcedOn)
-                {
-                    if (enabled)
-                    {
-                        changed |= disabled.Remove(id);
-                    }
-                    else
-                    {
-                        changed |= disabled.Add(id);
-                    }
-                }
-
-                if (forcedOn)
-                {
-                    ImGui.EndDisabled();
-                    if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-                    {
-                        Ocelot.Extensions.PropertyInfoExtensions.DrawWrappedTooltip(forcedReason!);
-                    }
-                }
-
-                ImGui.PopID();
+                ImGui.BeginDisabled();
             }
-        }
-        finally
-        {
-            BocchiUi.PopFieldStyle();
+
+            if (ImGui.Checkbox(label, ref enabled) && !forcedOn)
+            {
+                if (enabled)
+                {
+                    changed |= disabled.Remove(id);
+                }
+                else
+                {
+                    changed |= disabled.Add(id);
+                }
+            }
+
+            if (forcedOn)
+            {
+                ImGui.EndDisabled();
+                if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+                {
+                    Ocelot.Extensions.PropertyInfoExtensions.DrawWrappedTooltip(forcedReason!);
+                }
+            }
+
+            ImGui.PopID();
         }
 
         if (changed)

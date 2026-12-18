@@ -41,7 +41,7 @@ public class AutomatorRenderer
 
         if (WhyIdle() is { } why)
         {
-            BocchiUi.DrawStatusChip(translator.T($".automation.automator.why.{why}"), BocchiUi.StatusChipKind.Warn);
+            BocchiUi.WarnWrapped(translator.T($".automation.automator.why.{why}"));
         }
     }
 

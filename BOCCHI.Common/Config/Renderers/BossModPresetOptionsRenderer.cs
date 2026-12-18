@@ -3,12 +3,12 @@ using BOCCHI.Common.Config.Fields;
 using BOCCHI.Common.UI;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
+using Genesis;
 using Ocelot.Config.Renderers;
 using Ocelot.Extensions;
 using Ocelot.Rotation.Services;
 using Ocelot.Services.PlayerState;
 using Ocelot.Services.Translation;
-using Ocelot.UI;
 
 namespace BOCCHI.Common.Config.Renderers;
 
@@ -36,111 +36,100 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
         bool recreate = false;
         bool updateAuto = config.UpdateBossModPresetsAutomatically;
 
-        BocchiUi.PushFieldStyle();
-        try
+        using (ImRaii.Disabled(!session.BossModPresetsAvailable || updateAuto))
         {
-            using (ImRaii.Disabled(!session.BossModPresetsAvailable || updateAuto))
+            if (ImGui.Button(translator.T($"{fieldKey}.button")))
             {
-                if (ImGui.Button(translator.T($"{fieldKey}.button")))
-                {
-                    recreate = true;
-                }
-            }
-
-            if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            {
-                string buttonTip = updateAuto
-                    ? translator.T($"{fieldKey}.button_tooltip_auto_on")
-                    : translator.T($"{fieldKey}.button_tooltip");
-                Ocelot.Extensions.PropertyInfoExtensions.DrawWrappedTooltip(buttonTip);
-            }
-
-            if (OcelotWidgets.SwitchRow(
-                    translator.T($"{fieldKey}.label"),
-                    ref updateAuto,
-                    () => OcelotUi.HelpMarker(_ => translator.T($"{fieldKey}.tooltip"))))
-            {
-                config.UpdateBossModPresetsAutomatically = updateAuto;
-                changed = true;
-            }
-
-            bool byRole = config.BossModMaxDistanceByRole;
-            if (Switch(translator, "max_distance_by_role", ref byRole))
-            {
-                config.BossModMaxDistanceByRole = byRole;
-                changed = true;
-            }
-
-            if (!byRole)
-            {
-                float distance = config.BossModMaxDistance;
-                if (Distance(translator, "max_distance", ref distance))
-                {
-                    config.BossModMaxDistance = distance;
-                    changed = true;
-                }
-            }
-            else
-            {
-                bool onHitbox = config.BossModMeleeOnHitbox;
-                if (Switch(translator, "melee_on_hitbox", ref onHitbox))
-                {
-                    config.BossModMeleeOnHitbox = onHitbox;
-                    changed = true;
-                }
-
-                using (ImRaii.Disabled(onHitbox))
-                {
-                    float melee = config.BossModMaxDistanceMelee;
-                    if (Distance(translator, "max_distance_melee", ref melee))
-                    {
-                        config.BossModMaxDistanceMelee = melee;
-                        changed = true;
-                    }
-                }
-
-                float ranged = config.BossModMaxDistanceRanged;
-                if (Distance(translator, "max_distance_ranged", ref ranged))
-                {
-                    config.BossModMaxDistanceRanged = ranged;
-                    changed = true;
-                }
-            }
-
-            var overdodge = config.BossModOverdodge;
-            if (Combo(translator, "overdodge", ref overdodge))
-            {
-                config.BossModOverdodge = overdodge;
-                changed = true;
-            }
-
-            var delay = config.BossModMovementDelay;
-            if (Combo(translator, "delay", ref delay))
-            {
-                config.BossModMovementDelay = delay;
-                changed = true;
-            }
-
-            bool separateDodge = config.BossModSeparateDodgeDelay;
-            if (Switch(translator, "separate_dodge_delay", ref separateDodge))
-            {
-                config.BossModSeparateDodgeDelay = separateDodge;
-                changed = true;
-            }
-
-            if (separateDodge)
-            {
-                var dodgeDelay = config.BossModDodgeMovementDelay;
-                if (Combo(translator, "dodge_delay", ref dodgeDelay))
-                {
-                    config.BossModDodgeMovementDelay = dodgeDelay;
-                    changed = true;
-                }
+                recreate = true;
             }
         }
-        finally
+
+        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
         {
-            BocchiUi.PopFieldStyle();
+            string buttonTip = updateAuto
+                ? translator.T($"{fieldKey}.button_tooltip_auto_on")
+                : translator.T($"{fieldKey}.button_tooltip");
+            Ocelot.Extensions.PropertyInfoExtensions.DrawWrappedTooltip(buttonTip);
+        }
+
+        if (Widgets.SwitchRow(translator.T($"{fieldKey}.label"), ref updateAuto, translator.T($"{fieldKey}.tooltip")))
+        {
+            config.UpdateBossModPresetsAutomatically = updateAuto;
+            changed = true;
+        }
+
+        bool byRole = config.BossModMaxDistanceByRole;
+        if (Switch(translator, "max_distance_by_role", ref byRole))
+        {
+            config.BossModMaxDistanceByRole = byRole;
+            changed = true;
+        }
+
+        if (!byRole)
+        {
+            float distance = config.BossModMaxDistance;
+            if (Distance(translator, "max_distance", ref distance))
+            {
+                config.BossModMaxDistance = distance;
+                changed = true;
+            }
+        }
+        else
+        {
+            bool onHitbox = config.BossModMeleeOnHitbox;
+            if (Switch(translator, "melee_on_hitbox", ref onHitbox))
+            {
+                config.BossModMeleeOnHitbox = onHitbox;
+                changed = true;
+            }
+
+            using (ImRaii.Disabled(onHitbox))
+            {
+                float melee = config.BossModMaxDistanceMelee;
+                if (Distance(translator, "max_distance_melee", ref melee))
+                {
+                    config.BossModMaxDistanceMelee = melee;
+                    changed = true;
+                }
+            }
+
+            float ranged = config.BossModMaxDistanceRanged;
+            if (Distance(translator, "max_distance_ranged", ref ranged))
+            {
+                config.BossModMaxDistanceRanged = ranged;
+                changed = true;
+            }
+        }
+
+        var overdodge = config.BossModOverdodge;
+        if (Combo(translator, "overdodge", ref overdodge))
+        {
+            config.BossModOverdodge = overdodge;
+            changed = true;
+        }
+
+        var delay = config.BossModMovementDelay;
+        if (Combo(translator, "delay", ref delay))
+        {
+            config.BossModMovementDelay = delay;
+            changed = true;
+        }
+
+        bool separateDodge = config.BossModSeparateDodgeDelay;
+        if (Switch(translator, "separate_dodge_delay", ref separateDodge))
+        {
+            config.BossModSeparateDodgeDelay = separateDodge;
+            changed = true;
+        }
+
+        if (separateDodge)
+        {
+            var dodgeDelay = config.BossModDodgeMovementDelay;
+            if (Combo(translator, "dodge_delay", ref dodgeDelay))
+            {
+                config.BossModDodgeMovementDelay = dodgeDelay;
+                changed = true;
+            }
         }
 
         session.MovementSettings = BossModMovement.From(config, player.IsMelee(), player.GetClassJob()?.RowId);
@@ -153,18 +142,18 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
     }
 
     private static bool Switch(ITranslator translator, string key, ref bool value) =>
-        OcelotWidgets.SwitchRow(translator.T($"{MovementKey}.{key}.label"), ref value, () => Tooltip(translator, key));
+        Widgets.SwitchRow(translator.T($"{MovementKey}.{key}.label"), ref value, Help(translator, key));
 
     private static bool Distance(ITranslator translator, string key, ref float value)
     {
-        bool changed = OcelotWidgets.NumberRow(
+        bool changed = Widgets.NumberRow(
             translator.T($"{MovementKey}.{key}.label"),
             ref value,
             BossModMovement.MinRange,
             BossModMovement.MaxRange,
             0.1f,
             "%.1f",
-            () => Tooltip(translator, key));
+            Help(translator, key));
         if (changed)
         {
             value = Math.Clamp(MathF.Round(value, 1), BossModMovement.MinRange, BossModMovement.MaxRange);
@@ -188,7 +177,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
             labels[i] = translator.T($"{MovementKey}.{key}.{values[i].ToString().ToSnakeCase()}");
         }
 
-        bool changed = OcelotWidgets.ComboRow(translator.T($"{MovementKey}.{key}.label"), ref index, labels, () => Tooltip(translator, key));
+        bool changed = BocchiUi.ComboRow(translator.T($"{MovementKey}.{key}.label"), ref index, labels, Help(translator, key));
         if (changed)
         {
             value = values[index];
@@ -197,13 +186,10 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
         return changed;
     }
 
-    private static void Tooltip(ITranslator translator, string key)
+    private static string? Help(ITranslator translator, string key)
     {
         string tooltipKey = $"{MovementKey}.{key}.tooltip";
-        if (translator.Has(tooltipKey))
-        {
-            OcelotUi.HelpMarker(_ => translator.T(tooltipKey));
-        }
+        return translator.Has(tooltipKey) ? translator.T(tooltipKey) : null;
     }
 
     private static BossModPresetKind PresetKind(CombatAutorotation combat) =>

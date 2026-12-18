@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using Genesis;
 
 namespace BOCCHI.Common.UI;
 
@@ -32,7 +33,7 @@ public static class ImGuiSectionHelper
 
         public BoundedListScope(string id, float maxHeight)
         {
-            IsOpen = ImGui.BeginChild(id, new(0f, maxHeight), true);
+            IsOpen = ImGui.BeginChild(id, new(Widgets.Available, maxHeight), true);
         }
 
         public void Dispose()

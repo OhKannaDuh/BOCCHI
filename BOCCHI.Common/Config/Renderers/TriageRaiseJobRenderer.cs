@@ -3,7 +3,6 @@ using BOCCHI.Common.UI;
 using Ocelot.Config.Renderers;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
-using Ocelot.UI;
 using System.Reflection;
 
 namespace BOCCHI.Common.Config.Renderers;
@@ -24,23 +23,14 @@ public sealed class TriageRaiseJobRenderer : IFieldRenderer<TriageRaiseJobAttrib
         }
 
         var value = (TriageRaiseJobPreference)(prop.GetValue(target) ?? TriageRaiseJobPreference.PhantomChemist);
-        bool changed = false;
-
-        BocchiUi.PushFieldStyle();
-        try
-        {
-            int index = value == TriageRaiseJobPreference.PhantomWhiteMage ? 1 : 0;
-            changed = OcelotWidgets.ComboRow(
-                prop.Label(owner, translator),
-                ref index,
-                [translator.T(ChemistKey), translator.T(WhiteMageKey)],
-                () => prop.Tooltip(owner, translator));
-            value = index == 1 ? TriageRaiseJobPreference.PhantomWhiteMage : TriageRaiseJobPreference.PhantomChemist;
-        }
-        finally
-        {
-            BocchiUi.PopFieldStyle();
-        }
+        int index = value == TriageRaiseJobPreference.PhantomWhiteMage ? 1 : 0;
+        bool changed = BocchiUi.ComboRow(
+            prop.Label(owner, translator),
+            ref index,
+            [translator.T(ChemistKey), translator.T(WhiteMageKey)],
+            prop.Help(owner, translator),
+            prop.DisabledHelp(owner, translator));
+        value = index == 1 ? TriageRaiseJobPreference.PhantomWhiteMage : TriageRaiseJobPreference.PhantomChemist;
 
         if (changed)
         {

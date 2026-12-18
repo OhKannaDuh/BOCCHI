@@ -7,6 +7,7 @@ using BOCCHI.UI;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
+using Genesis;
 using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Config;
 using Ocelot.Ipc.MappingTheRealm;
@@ -109,14 +110,14 @@ public class MainRenderer
 
     private void DrawCards(List<IDynamicRenderer> trackers)
     {
-        float width = (ImGui.GetContentRegionAvail().X - BocchiUi.PanelGap) / 2f;
+        float width = (ImGui.GetContentRegionAvail().X - Widgets.CardGap) / 2f;
         for (int i = 0; i < Cards.Length; i += 2)
         {
-            BocchiUi.PanelRow($"cards{i}", Card(Cards[i]), Card(Cards[i + 1]));
+            Widgets.CardRow($"cards{i}", Card(Cards[i]), Card(Cards[i + 1]));
         }
 
         (float, bool, Action) Card((MainWindowSection Section, string ConfigGroup, FontAwesomeIcon Icon) card) =>
-            (width, card.Section == selected, () => DrawCard(card.Section, card.Icon, width - (BocchiUi.PanelPadX * 2f), trackers));
+            (width, card.Section == selected, () => DrawCard(card.Section, card.Icon, width - (Widgets.CardPadding * 2f), trackers));
     }
 
     private void DrawCard(MainWindowSection section, FontAwesomeIcon icon, float width, List<IDynamicRenderer> trackers)
@@ -137,7 +138,7 @@ public class MainRenderer
         };
 
         ImGui.BeginGroup();
-        OcelotWidgets.IconTile(icon, ImGui.GetTextLineHeight() * 2f, section == selected);
+        Widgets.IconTile(icon, ImGui.GetTextLineHeight() * 2f, section == selected);
         ImGui.SameLine(0f, 8f);
         ImGui.BeginGroup();
         ImGui.TextUnformatted(GetSectionTitle(section));
@@ -230,11 +231,17 @@ public class MainRenderer
         MainWindowSection shown = selected;
         if (selected == MainWindowSection.Automation)
         {
-            showCompletionist = OcelotWidgets.Switch(
-                "automation_kind",
-                showCompletionist ? 1 : 0,
-                translator.T(".sections.automation_normal"),
-                GetSectionTitle(MainWindowSection.Completionist)) == 1;
+            if (KindButton(translator.T(".sections.automation_normal"), !showCompletionist))
+            {
+                showCompletionist = false;
+            }
+
+            ImGui.SameLine(0f, 4f);
+            if (KindButton(GetSectionTitle(MainWindowSection.Completionist), showCompletionist))
+            {
+                showCompletionist = true;
+            }
+
             shown = showCompletionist ? MainWindowSection.Completionist : MainWindowSection.Automation;
             ImGui.Spacing();
         }
@@ -242,6 +249,9 @@ public class MainRenderer
         DrawMissingPlugin(selected);
         DrawPanels(all.Where(r => r.Section == shown));
     }
+
+    private static bool KindButton(string label, bool active) =>
+        Widgets.ChoiceButton($"{label}##automation_kind", active, active ? Theme.Colors.Accent.Bright : Theme.Colors.Muted);
 
     private static void DrawPanels(IEnumerable<IDynamicRenderer> panels)
     {
@@ -252,10 +262,10 @@ public class MainRenderer
                 BocchiUi.SectionTitle(title);
             }
 
-            if (BocchiUi.BeginPanel($"{renderer.Section}_{renderer.GetType().Name}"))
+            using var id = ImRaii.PushId($"{renderer.Section}_{renderer.GetType().Name}");
+            using (Widgets.Card())
             {
                 renderer.Render();
-                BocchiUi.EndPanel();
             }
         }
     }
@@ -268,28 +278,15 @@ public class MainRenderer
             return;
         }
 
-        if (!BocchiUi.BeginPanel($"quick_settings_{tab}"))
+        using var id = ImRaii.PushId($"quick_settings_{tab}");
+        using var card = Widgets.Card();
+        foreach ((Type configType, string property) in fields)
         {
-            return;
-        }
-
-        OcelotWidgets.RowInset = BocchiUi.PanelPadX;
-        try
-        {
-            foreach ((Type configType, string property) in fields)
+            if (services.GetService(configType) is IAutoConfig config)
             {
-                if (services.GetService(configType) is IAutoConfig config)
-                {
-                    configRenderer.RenderField(config, property);
-                }
+                configRenderer.RenderField(config, property);
             }
         }
-        finally
-        {
-            OcelotWidgets.RowInset = 0f;
-        }
-
-        BocchiUi.EndPanel();
     }
 
     private void DrawMissingPlugin(MainWindowSection tab)

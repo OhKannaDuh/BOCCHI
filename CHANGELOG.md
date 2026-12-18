@@ -6,8 +6,10 @@
 - FATEs and Critical Encounters are always on the same screen, and you can fold them away
 
 ### New look for the settings
-- The settings window matches the new main window: switches, number fields with - and + that you can also type in, and gold title bar icons
+- BOCCHI is now pink on navy instead of gold, matching its logo
+- The settings window matches the new main window: switches, and number fields with - and + (drag to change, or Ctrl+click to type)
 - Quick settings on the main window use the same controls
+- New setting "Use Dalamud theme" on the UI page: BOCCHI's windows use your own Dalamud colours
 
 ### Fixed
 - Auto shopping no longer keeps teleporting you back to camp when there is nothing left to buy

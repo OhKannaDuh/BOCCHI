@@ -1,5 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Genesis;
 using Dalamud.Plugin;
 using Newtonsoft.Json;
 using Ocelot.Config;
@@ -141,6 +142,13 @@ public class UIConfig : IAutoConfig
 
     [Checkbox(Order = 2, Section = "general")]
     public bool ShowBocchiChatPrefix { get; set; } = true;
+
+    [Checkbox(Order = 2, Section = "general")]
+    public bool UseDalamudTheme
+    {
+        get => Theme.UseDalamudTheme;
+        set => Theme.UseDalamudTheme = value;
+    }
 
     public bool AnyEventDropsEnabled => ShowDemiatmaDrops || ShowNoteDrops || ShowSoulShardDrops;
 }

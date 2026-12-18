@@ -1,6 +1,7 @@
 using BOCCHI.Common.Data.Mobs;
 using BOCCHI.Common.Data.Zones;
 using Dalamud.Bindings.ImGui;
+using Genesis;
 using Dalamud.Plugin.Services;
 using Ocelot.Services.UI;
 
@@ -26,7 +27,7 @@ public static class MobPickerHelper
     )
     {
         ImGui.TextUnformatted(zoneFilterLabel);
-        ImGui.SetNextItemWidth(-1);
+        ImGui.SetNextItemWidth(Widgets.Available);
         if (ImGui.BeginCombo("##mob_zone_filter", ZoneFilterLabel(zoneFilterIndex, allZonesLabel, southHornLabel, northHornLabel)))
         {
             if (ImGui.Selectable(allZonesLabel, zoneFilterIndex == 0))
@@ -47,7 +48,7 @@ public static class MobPickerHelper
             ImGui.EndCombo();
         }
 
-        ImGui.SetNextItemWidth(-1);
+        ImGui.SetNextItemWidth(Widgets.Available);
         ImGui.InputTextWithHint("##mob_search", searchHint, ref search, 128);
 
         ZoneId? zoneFilter = zoneFilterIndex switch

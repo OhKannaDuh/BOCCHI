@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Genesis;
 using Ocelot.Services.Translation;
 
 namespace BOCCHI.Common.Services.Logging;
@@ -66,7 +67,7 @@ public sealed class BocchiLogsPanel
                                 | ImGuiTableFlags.SizingFixedFit
                                 | ImGuiTableFlags.Resizable;
 
-        if (!ImGui.BeginTable($"##bocchi_log_table{idSuffix}", 4, flags, new Vector2(0, tableHeight)))
+        if (!ImGui.BeginTable($"##bocchi_log_table{idSuffix}", 4, flags, new Vector2(Widgets.Available, tableHeight)))
         {
             return;
         }

@@ -16,9 +16,9 @@ using Dalamud.Interface;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Plugin.Services;
+using Genesis;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
-using Ocelot.UI;
 using Ocelot.Windows;
 
 namespace BOCCHI.UI;
@@ -92,17 +92,17 @@ public class OperationalStatusBar
         float width = ImGui.GetContentRegionAvail().X;
         if (minimized)
         {
-            BocchiUi.PanelRow("status_minimized", (width, modes.Count > 0, () => DrawStatus(modes, true, selected)));
+            Widgets.CardRow("status_minimized", (width, modes.Count > 0, () => DrawStatus(modes, true, selected)));
             return;
         }
 
         float buttonWidth = uiConfig.ShowBuffSection
-            ? ImGuiComponents.GetIconButtonWithTextWidth(FontAwesomeIcon.Flask, BuffLabel) + (BocchiUi.PanelPadX * 2f)
+            ? ImGuiComponents.GetIconButtonWithTextWidth(FontAwesomeIcon.Flask, BuffLabel) + (Widgets.CardPadding * 2f)
             : 0f;
         float potWidth = Math.Max(width * 0.34f, buttonWidth);
-        BocchiUi.PanelRow(
+        Widgets.CardRow(
             "status",
-            (width - potWidth - BocchiUi.PanelGap, modes.Count > 0, () => DrawStatus(modes, false, selected)),
+            (width - potWidth - Widgets.CardGap, modes.Count > 0, () => DrawStatus(modes, false, selected)),
             (potWidth, false, DrawPots));
     }
 
@@ -291,7 +291,7 @@ public class OperationalStatusBar
             string text = string.IsNullOrEmpty(mode.Detail) ? mode.Label
                 : mode == main ? mode.Detail
                 : $"{mode.Label}: {mode.Detail}";
-            ImGui.TextColored(mode.Paused ? BocchiUi.Warn : OcelotTheme.GoldBright, text);
+            ImGui.TextColored(mode.Paused ? BocchiUi.Warn : Theme.Colors.Accent.Bright, text);
             if (minimized)
             {
                 continue;

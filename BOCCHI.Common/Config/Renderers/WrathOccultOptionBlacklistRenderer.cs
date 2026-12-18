@@ -59,31 +59,23 @@ public sealed partial class WrathOccultOptionBlacklistRenderer(
         string builtInReason = translator.T(fieldKey.Replace(".label", ".built_in", StringComparison.Ordinal));
         string jobsKey = fieldKey.Replace(".label", ".jobs", StringComparison.Ordinal);
         bool changed = false;
-        BocchiUi.PushFieldStyle();
-        try
+        foreach (JobOptions job in loaded)
         {
-            foreach (JobOptions job in loaded)
+            int blocked = job.Options.Count(o => disabled.Contains(o.Name));
+            string jobKey = $"{jobsKey}.{JobKey(job.JobId)}";
+            string jobName = translator.Has(jobKey) ? translator.T(jobKey) : job.JobName;
+            string header = blocked > 0 ? $"{jobName} ({blocked})" : jobName;
+            if (!ImGui.TreeNode($"{header}###wrath_occult_{job.JobId}"))
             {
-                int blocked = job.Options.Count(o => disabled.Contains(o.Name));
-                string jobKey = $"{jobsKey}.{JobKey(job.JobId)}";
-                string jobName = translator.Has(jobKey) ? translator.T(jobKey) : job.JobName;
-                string header = blocked > 0 ? $"{jobName} ({blocked})" : jobName;
-                if (!ImGui.TreeNode($"{header}###wrath_occult_{job.JobId}"))
-                {
-                    continue;
-                }
-
-                foreach (OptionEntry option in job.Options)
-                {
-                    changed |= DrawOption(option, disabled, builtInReason);
-                }
-
-                ImGui.TreePop();
+                continue;
             }
-        }
-        finally
-        {
-            BocchiUi.PopFieldStyle();
+
+            foreach (OptionEntry option in job.Options)
+            {
+                changed |= DrawOption(option, disabled, builtInReason);
+            }
+
+            ImGui.TreePop();
         }
 
         if (changed)

@@ -11,6 +11,7 @@ using Dalamud.Game.Text.SeStringHandling.Payloads;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Plugin.Services;
+using Genesis;
 using Lumina.Excel.Sheets;
 using Ocelot.Services.Translation;
 using Ocelot.Windows;
@@ -38,19 +39,18 @@ public class CompletionistRenderer
     public void Render()
     {
         ImGui.PushStyleColor(ImGuiCol.Text, BocchiUi.Header);
-        bool aboutOpen = ImGui.CollapsingHeader(
-            translator.T(".completionist.about"),
-            ImGuiTreeNodeFlags.None);
+        bool aboutOpen = ImGui.TreeNode(translator.T(".completionist.about"));
         ImGui.PopStyleColor();
         if (aboutOpen)
         {
             BocchiUi.DrawIntro(translator.T(".completionist.description"));
             BocchiUi.MutedText(translator.T(".completionist.legend"));
+            ImGui.TreePop();
         }
 
         ImGui.Spacing();
 
-        if (ImGui.BeginTable("##completionist_checklist", 2, ImGuiTableFlags.SizingStretchProp))
+        if (ImGui.BeginTable("##completionist_checklist", 2, ImGuiTableFlags.SizingStretchProp, new Vector2(Widgets.Available, 0f)))
         {
             ImGui.TableSetupColumn("notes", ImGuiTableColumnFlags.WidthStretch, 1.2f);
             ImGui.TableSetupColumn("jobs", ImGuiTableColumnFlags.WidthStretch, 1f);

@@ -1,13 +1,12 @@
 using BOCCHI.Common.Config.Fields;
 using BOCCHI.Common.Services;
-using BOCCHI.Common.UI;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
+using Genesis;
 using Ocelot.Config.Renderers;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
-using Ocelot.UI;
 using System.Numerics;
 using System.Reflection;
 
@@ -33,31 +32,21 @@ public sealed class Mp3SoundSelectRenderer(IMp3SoundPlayer sounds) : IFieldRende
 
         bool changed = false;
 
-        BocchiUi.PushFieldStyle();
-        try
-        {
-            float comboWidth = ImGui.CalcTextSize("Game OverXXXX").X + ImGui.GetStyle().FramePadding.X * 4f;
-            float folderWidth = ImGui.GetFrameHeight() * 1.5f;
-            changed = OcelotWidgets.SettingRow(
-                prop.Label(owner, translator),
-                new Vector2(comboWidth + ImGui.GetStyle().ItemSpacing.X + folderWidth, ImGui.GetFrameHeight()),
-                () =>
+        float comboWidth = ImGui.CalcTextSize("Game OverXXXX").X + ImGui.GetStyle().FramePadding.X * 4f;
+        float folderWidth = ImGui.GetFrameHeight() * 1.5f;
+        Widgets.SettingRow(
+            prop.Label(owner, translator),
+            new Vector2(comboWidth + ImGui.GetStyle().ItemSpacing.X + folderWidth, ImGui.GetFrameHeight()),
+            () =>
+            {
+                changed = SoundCombo(options, comboWidth, ref current);
+                ImGui.SameLine();
+                if (FolderButton(translator, prop, owner, folderWidth))
                 {
-                    bool picked = SoundCombo(options, comboWidth, ref current);
-                    ImGui.SameLine();
-                    if (FolderButton(translator, prop, owner, folderWidth))
-                    {
-                        sounds.OpenSoundsFolder();
-                    }
-
-                    return picked;
-                },
-                () => prop.Tooltip(owner, translator));
-        }
-        finally
-        {
-            BocchiUi.PopFieldStyle();
-        }
+                    sounds.OpenSoundsFolder();
+                }
+            },
+            prop.Help(owner, translator));
 
         if (changed)
         {
