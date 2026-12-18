@@ -3,6 +3,15 @@ using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using System.Numerics;
 using BOCCHI.Automator.Services.Paths;
+using BOCCHI.Common.Config;
+using BOCCHI.Common.Data.SupportJobs;
+using BOCCHI.Services.Shopping;
+using BOCCHI.Treasure.Services;
+using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Plugin.Services;
+using Ocelot.Ipc.VNavmesh;
+using Ocelot.Services.Pathfinding;
+using Ocelot.Services.PlayerState;
 using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;
@@ -35,6 +44,40 @@ public class IssueRegressionTests
 
         Assert.Same(circle, services.GetServices<IWiringShape>().OfType<WiringCircle>().Single());
         Assert.Same(circle, services.GetServices<Ocelot.Lifecycle.IOnUpdate>().Single());
+    }
+
+    [Theory]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    public void AChasedRiderStaysMountedEvenWhenHideIsWanted(bool inCombat, bool mounted, bool onFoot)
+    {
+        ICondition conditions = StandIn.For<ICondition>(s => s.Answers("get_Item", args =>
+            ((ConditionFlag)args[0]! == ConditionFlag.InCombat && inCombat)
+            || ((ConditionFlag)args[0]! == ConditionFlag.Mounted && mounted)));
+        IPlayer player = StandIn.For<IPlayer>();
+        IPluginLog log = StandIn.For<IPluginLog>();
+        NinjaHideTravelGate gate = new(
+            new NinjaHideAssist(player, conditions, StandIn.For<ISupportJobFactory>(), log),
+            StandIn.For<IObjectTable>(),
+            player,
+            conditions,
+            new TreasureConfig(),
+            StandIn.For<IVNavmeshIpc>(),
+            StandIn.For<IPathfinder>(),
+            log);
+        typeof(NinjaHideTravelGate).GetProperty(nameof(NinjaHideTravelGate.Required))!.SetValue(gate, true);
+
+        Assert.Equal(onFoot, gate.StayOnFoot());
+    }
+
+    [Theory]
+    [InlineData("", true, 20 * 60)]
+    [InlineData("", false, 30)]
+    [InlineData("Insufficient OccultCrescent", false, 20 * 60)]
+    public void AShoppingRunThatBuysNothingWaitsLonger(string message, bool spentNothing, int seconds)
+    {
+        Assert.Equal(TimeSpan.FromSeconds(seconds), ShoppingService.CooldownAfter(message, spentNothing));
     }
 
     private interface IWiringShape;

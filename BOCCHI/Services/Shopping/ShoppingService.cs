@@ -44,6 +44,7 @@ public sealed class ShoppingService(
     private IMobFarmer Farmer => farmerFactory();
 
     private Guid? operationId;
+    private (int Silver, int Gold) moneyAtStart;
     private bool priorityClaimed;
     private bool forcedSession;
     private DateTimeOffset buyCooldownUntil = DateTimeOffset.MinValue;
@@ -205,9 +206,7 @@ public sealed class ShoppingService(
             return;
         }
 
-        ZoneId zoneId = zone.ZoneId;
-        int silver = OccultCrescentHelper.GetActiveSilver(zoneId);
-        int gold = OccultCrescentHelper.GetActiveGold(zoneId);
+        (int silver, int gold) = ActiveMoney();
         bool thresholdHit =
             (config.SilverThreshold > 0 && silver >= config.SilverThreshold)
             || (config.GoldThreshold > 0 && gold >= config.GoldThreshold);
@@ -279,6 +278,7 @@ public sealed class ShoppingService(
         pathfinder.Stop();
         vnav.Stop();
 
+        moneyAtStart = ActiveMoney();
         StartResponse start = knightshopper.Start(CurrencyId.OccultCrescent);
         if (!start.Started)
         {
@@ -371,15 +371,13 @@ public sealed class ShoppingService(
     {
         AbortShopping(resumeAutomation: true, cancelKnightshopper: false);
 
-        TimeSpan cooldown = LooksLikeInsufficientFunds(finishMessage)
-            ? InsufficientFundsCooldown
-            : DefaultBuyCooldown;
+        TimeSpan cooldown = CooldownAfter(finishMessage, spentNothing: ActiveMoney() == moneyAtStart);
         buyCooldownUntil = DateTimeOffset.UtcNow + cooldown;
 
         if (cooldown == InsufficientFundsCooldown)
         {
             logger.Debug(
-                "[Shopping] finished — insufficient Occult Crescent for buy list, cooldown {Minutes}m",
+                "[Shopping] finished — nothing bought or insufficient Occult Crescent for buy list, cooldown {Minutes}m",
                 InsufficientFundsCooldown.TotalMinutes);
         }
         else
@@ -387,6 +385,18 @@ public sealed class ShoppingService(
             logger.Debug("[Shopping] finished — cooldown {Seconds}s", DefaultBuyCooldown.TotalSeconds);
         }
     }
+
+    private (int Silver, int Gold) ActiveMoney()
+    {
+        ZoneId zoneId = zones.GetZone().ZoneId;
+        return (OccultCrescentHelper.GetActiveSilver(zoneId), OccultCrescentHelper.GetActiveGold(zoneId));
+    }
+
+    // With nothing left to buy the threshold stays met, so a short wait returned to camp every 30 s.
+    internal static TimeSpan CooldownAfter(string? finishMessage, bool spentNothing) =>
+        spentNothing || LooksLikeInsufficientFunds(finishMessage)
+            ? InsufficientFundsCooldown
+            : DefaultBuyCooldown;
 
     private static bool LooksLikeInsufficientFunds(string? message)
     {

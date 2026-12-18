@@ -938,8 +938,10 @@ public class FarmingPotChestsHandler
             trip.Cancel();
         }
 
+        bool hideOnFoot = hide.Required && !hide.OutrunningOnMount;
+
         // Switching to walking within 15 y restarted the trip and dismounted you at every pot spot.
-        if (trip.IsRunning && trip.Target.Distance2D(pathable) <= 1.5f && !hide.Required && !ninjaHide.IsStealthed)
+        if (trip.IsRunning && trip.Target.Distance2D(pathable) <= 1.5f && !hideOnFoot && !ninjaHide.IsStealthed)
         {
             return true;
         }
@@ -947,7 +949,7 @@ public class FarmingPotChestsHandler
         // Never mount for short hops or while Hide is needed: mounting cancels Hide.
         bool mayMount = allowRemount
                         && distance > 15f
-                        && !hide.Required
+                        && !hideOnFoot
                         && !(ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(hide.StillThreatened));
         // MTR finds no ground beside some pot chests and stopped 6 y short, so go to the chest itself.
         trip.Go(pathable, arriveRadius, mayMount ? null : MovementOptions.OnFoot, baseId, returnFirst: mayMount);

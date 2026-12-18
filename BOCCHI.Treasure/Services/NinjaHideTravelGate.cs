@@ -111,12 +111,16 @@ public sealed class NinjaHideTravelGate(
             config.KnowledgeHideOffset,
             config.KnowledgeThreatExitDistance);
 
-    // Mounting breaks Hide. If you are already mounted, stay mounted to outrun the attacker.
+    // Hide can't be used in combat, so an on-foot trip here only dismounts you next to the attacker.
+    public bool OutrunningOnMount => conditions[ConditionFlag.InCombat] && conditions[ConditionFlag.Mounted];
+
+    // Mounting breaks Hide.
     public bool StayOnFoot() =>
-        (conditions[ConditionFlag.InCombat] && !conditions[ConditionFlag.Mounted])
-        || Required
-        || (config.UseNinjaHideOnDangerousRoutes && StillThreatened())
-        || (ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(StillThreatened));
+        !OutrunningOnMount
+        && (conditions[ConditionFlag.InCombat]
+            || Required
+            || (config.UseNinjaHideOnDangerousRoutes && StillThreatened())
+            || (ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(StillThreatened)));
 
     public void Clear()
     {
