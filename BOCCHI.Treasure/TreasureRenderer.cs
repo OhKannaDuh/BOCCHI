@@ -72,11 +72,6 @@ public class TreasureRenderer
                 BocchiUi.LabelledValue(translator.T(".treasure.elapsed"), $"{hunter.Elapsed:mm\\:ss}");
             }
 
-            if (ImGui.Button(translator.T(".treasure.stop_hunt")))
-            {
-                hunter.Toggle();
-            }
-
             TreasureHuntStatusUi.DrawProgress(hunter, translator, config);
             return;
         }
@@ -101,30 +96,6 @@ public class TreasureRenderer
 
         if (!hunter.Running)
         {
-            if (ImGui.Button(translator.T(".treasure.start_hunt")))
-            {
-                hunter.Toggle();
-            }
-
-            if (ImGui.IsItemHovered())
-            {
-                ImGui.SetTooltip(translator.T(".treasure.start_hunt_tooltip"));
-            }
-
-            if (carrotHunter.IsVnavAvailable && carrotHunter.IsVnavReady)
-            {
-                ImGui.SameLine();
-                if (ImGui.Button(translator.T(".treasure.start_carrot_hunt")))
-                {
-                    carrotHunter.Toggle();
-                }
-
-                if (ImGui.IsItemHovered())
-                {
-                    ImGui.SetTooltip(translator.T(".treasure.carrot_hunt_description"));
-                }
-            }
-
             return;
         }
 
@@ -140,12 +111,6 @@ public class TreasureRenderer
             hunter.Pause();
         }
 
-        ImGui.SameLine();
-        if (ImGui.Button(translator.T(".treasure.stop_hunt")))
-        {
-            hunter.Toggle();
-        }
-
         BocchiUi.LabelledValue(translator.T(".treasure.elapsed"), $"{hunter.Elapsed:mm\\:ss}");
         TreasureHuntStatusUi.DrawProgress(hunter, translator, config);
     }
@@ -157,16 +122,10 @@ public class TreasureRenderer
             return;
         }
 
-        bool startsSharedWithHuntRow = !carrotHunter.Running
-                                       && hunter.IsVnavAvailable
-                                       && hunter.IsVnavReady
-                                       && carrotHunter.IsVnavAvailable
-                                       && carrotHunter.IsVnavReady;
-
         bool showCarrotStatus = carrotHunter.Running || carrotHunter.Elapsed > TimeSpan.Zero;
         bool showUseCarrot = showCarrotStatus || carrotHunter.FortuneCarrotsRemaining > 0;
 
-        if (startsSharedWithHuntRow && !showCarrotStatus && !showUseCarrot)
+        if (!showUseCarrot)
         {
             return;
         }
@@ -178,15 +137,8 @@ public class TreasureRenderer
             BocchiUi.DrawIntro(translator.T(".treasure.carrot_hunt_description"));
         }
 
-        if (!carrotHunter.IsVnavAvailable)
+        if (!carrotHunter.IsVnavAvailable || !carrotHunter.IsVnavReady)
         {
-            BocchiUi.DrawStatusChip(translator.T(".treasure.requires_vnav"), BocchiUi.StatusChipKind.Warn);
-            return;
-        }
-
-        if (!carrotHunter.IsVnavReady)
-        {
-            BocchiUi.DrawStatusChip(translator.T(".treasure.waiting_navmesh"), BocchiUi.StatusChipKind.Warn);
             return;
         }
 
@@ -203,17 +155,6 @@ public class TreasureRenderer
             {
                 carrotHunter.Pause();
             }
-
-            ImGui.SameLine();
-            if (ImGui.Button(translator.T(".treasure.stop_carrot_hunt")))
-            {
-                carrotHunter.Toggle();
-            }
-        }
-        else if (!startsSharedWithHuntRow
-                 && ImGui.Button(translator.T(".treasure.start_carrot_hunt")))
-        {
-            carrotHunter.Toggle();
         }
 
         if (showCarrotStatus)

@@ -1,4 +1,5 @@
 using BOCCHI.Common.Data.Zones;
+using Dalamud.Bindings.ImGui;
 using Dalamud.Plugin.Services;
 using Lumina.Excel;
 using Ocelot.Services.Translation;
@@ -9,29 +10,38 @@ namespace BOCCHI.Common.UI;
 
 public static class PotTimerUi
 {
-    public static void Draw(
+    public static void DrawCard(
         IPotCycleTracker potCycle,
         IZoneProvider zones,
         IDataManager data,
         ITranslator<MainWindow> translator)
     {
         ExcelSheet<XIVFate> sheet = data.GetExcelSheet<XIVFate>();
+        ushort territory = zones.GetZone().TerritoryType;
         IReadOnlyList<PotCycleSnapshot> known = ShownCycles(potCycle, zones);
 
-        if (known.Count == 0)
+        PotCycleSnapshot? here = known.FirstOrDefault(c => c.TerritoryTypeId == territory);
+        if (here is { CurrentActivePotFateId: not 0 })
         {
-            if (!zones.GetZone().IsOccultCrescentZone())
-            {
-                return;
-            }
-
+            BocchiUi.SectionTitle(translator.T(".pot_timer.active"));
+            ImGui.TextUnformatted(FateLabel(sheet, here.CurrentActivePotFateId, translator));
+        }
+        else if (here is { HasPredictedNextPot: true })
+        {
+            BocchiUi.SectionTitle(translator.T(".pot_timer.next"));
+            ImGui.SetWindowFontScale(1.5f);
+            ImGui.TextUnformatted(FormatClock(Remaining(here)));
+            ImGui.SetWindowFontScale(1f);
+            BocchiUi.MutedText(FateLabel(sheet, here.PredictedNextPotFateId, translator));
+        }
+        else
+        {
             BocchiUi.MutedText(translator.T(".pot_timer.unknown"));
-            return;
         }
 
-        foreach (PotCycleSnapshot snap in known)
+        foreach (PotCycleSnapshot other in known.Where(c => c.TerritoryTypeId != territory))
         {
-            DrawOne(snap, sheet, translator);
+            BocchiUi.MutedText($"{ZoneLabel(other.TerritoryTypeId, translator)}: {FormatClock(Remaining(other))}");
         }
     }
 
@@ -82,31 +92,6 @@ public static class PotTimerUi
         }
 
         return parts.Count == 0 ? null : string.Join(" · ", parts);
-    }
-
-    private static void DrawOne(
-        PotCycleSnapshot snap,
-        ExcelSheet<XIVFate> sheet,
-        ITranslator<MainWindow> translator)
-    {
-        string zone = ZoneLabel(snap.TerritoryTypeId, translator);
-
-        if (snap.CurrentActivePotFateId != 0)
-        {
-            BocchiUi.LabelledValue(
-                $"{zone} — {translator.T(".pot_timer.active")}",
-                FateLabel(sheet, snap.CurrentActivePotFateId, translator));
-            return;
-        }
-
-        if (!snap.HasPredictedNextPot)
-        {
-            return;
-        }
-
-        BocchiUi.LabelledValue(
-            $"{zone} — {translator.T(".pot_timer.next")}",
-            $"{FateLabel(sheet, snap.PredictedNextPotFateId, translator)} · {FormatClock(Remaining(snap))}");
     }
 
     private static TimeSpan Remaining(PotCycleSnapshot snap)

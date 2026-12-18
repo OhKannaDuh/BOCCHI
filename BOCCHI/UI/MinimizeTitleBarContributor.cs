@@ -14,7 +14,7 @@ public class MinimizeTitleBarContributor(IMainRenderer renderer, ITranslator<Mai
     {
         TitleBarButton button = new()
         {
-            Icon = FontAwesomeIcon.Minus,
+            Icon = FontAwesomeIcon.CompressAlt,
             IconOffset = new Vector2(2, 2),
             ShowTooltip = () => ImGui.SetTooltip(translator.T(renderer.Minimized ? ".restore_tooltip" : ".minimize_tooltip")),
         };
@@ -26,7 +26,7 @@ public class MinimizeTitleBarContributor(IMainRenderer renderer, ITranslator<Mai
             }
 
             renderer.Minimized = !renderer.Minimized;
-            button.Icon = renderer.Minimized ? FontAwesomeIcon.WindowMaximize : FontAwesomeIcon.Minus;
+            button.Icon = renderer.Minimized ? FontAwesomeIcon.ExpandAlt : FontAwesomeIcon.CompressAlt;
         };
         buttons.Add(button);
     }

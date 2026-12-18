@@ -37,15 +37,6 @@ public class CompletionistRenderer
 
     public void Render()
     {
-        if (ImGui.Button(automator.IsCompletionist
-                ? translator.T(".completionist.disable")
-                : translator.T(".completionist.enable")))
-        {
-            automator.ToggleCompletionist();
-        }
-
-        ImGui.Spacing();
-
         ImGui.PushStyleColor(ImGuiCol.Text, BocchiUi.Header);
         bool aboutOpen = ImGui.CollapsingHeader(
             translator.T(".completionist.about"),

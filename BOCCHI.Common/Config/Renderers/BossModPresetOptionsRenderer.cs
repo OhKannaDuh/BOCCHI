@@ -55,26 +55,26 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
                 Ocelot.Extensions.PropertyInfoExtensions.DrawWrappedTooltip(buttonTip);
             }
 
-            if (ImGui.Checkbox(translator.T($"{fieldKey}.label"), ref updateAuto))
+            if (OcelotWidgets.SwitchRow(
+                    translator.T($"{fieldKey}.label"),
+                    ref updateAuto,
+                    () => OcelotUi.HelpMarker(_ => translator.T($"{fieldKey}.tooltip"))))
             {
                 config.UpdateBossModPresetsAutomatically = updateAuto;
                 changed = true;
             }
 
-            OcelotUi.HelpMarker(_ => translator.T($"{fieldKey}.tooltip"));
-
             bool byRole = config.BossModMaxDistanceByRole;
-            if (Checkbox(translator, "max_distance_by_role", ref byRole))
+            if (Switch(translator, "max_distance_by_role", ref byRole))
             {
                 config.BossModMaxDistanceByRole = byRole;
                 changed = true;
             }
 
-            ImGui.PushItemWidth(ImGui.GetFontSize() * 12f);
             if (!byRole)
             {
                 float distance = config.BossModMaxDistance;
-                if (Slider(translator, "max_distance", ref distance))
+                if (Distance(translator, "max_distance", ref distance))
                 {
                     config.BossModMaxDistance = distance;
                     changed = true;
@@ -83,7 +83,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
             else
             {
                 bool onHitbox = config.BossModMeleeOnHitbox;
-                if (Checkbox(translator, "melee_on_hitbox", ref onHitbox))
+                if (Switch(translator, "melee_on_hitbox", ref onHitbox))
                 {
                     config.BossModMeleeOnHitbox = onHitbox;
                     changed = true;
@@ -92,7 +92,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
                 using (ImRaii.Disabled(onHitbox))
                 {
                     float melee = config.BossModMaxDistanceMelee;
-                    if (Slider(translator, "max_distance_melee", ref melee))
+                    if (Distance(translator, "max_distance_melee", ref melee))
                     {
                         config.BossModMaxDistanceMelee = melee;
                         changed = true;
@@ -100,7 +100,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
                 }
 
                 float ranged = config.BossModMaxDistanceRanged;
-                if (Slider(translator, "max_distance_ranged", ref ranged))
+                if (Distance(translator, "max_distance_ranged", ref ranged))
                 {
                     config.BossModMaxDistanceRanged = ranged;
                     changed = true;
@@ -122,7 +122,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
             }
 
             bool separateDodge = config.BossModSeparateDodgeDelay;
-            if (Checkbox(translator, "separate_dodge_delay", ref separateDodge))
+            if (Switch(translator, "separate_dodge_delay", ref separateDodge))
             {
                 config.BossModSeparateDodgeDelay = separateDodge;
                 changed = true;
@@ -137,8 +137,6 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
                     changed = true;
                 }
             }
-
-            ImGui.PopItemWidth();
         }
         finally
         {
@@ -154,22 +152,19 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
         return changed;
     }
 
-    private static bool Checkbox(ITranslator translator, string key, ref bool value)
-    {
-        bool changed = ImGui.Checkbox(translator.T($"{MovementKey}.{key}.label"), ref value);
-        Tooltip(translator, key);
-        return changed;
-    }
+    private static bool Switch(ITranslator translator, string key, ref bool value) =>
+        OcelotWidgets.SwitchRow(translator.T($"{MovementKey}.{key}.label"), ref value, () => Tooltip(translator, key));
 
-    private static bool Slider(ITranslator translator, string key, ref float value)
+    private static bool Distance(ITranslator translator, string key, ref float value)
     {
-        bool changed = ImGui.SliderFloat(
+        bool changed = OcelotWidgets.NumberRow(
             translator.T($"{MovementKey}.{key}.label"),
             ref value,
             BossModMovement.MinRange,
             BossModMovement.MaxRange,
-            "%.1f");
-        Tooltip(translator, key);
+            0.1f,
+            "%.1f",
+            () => Tooltip(translator, key));
         if (changed)
         {
             value = Math.Clamp(MathF.Round(value, 1), BossModMovement.MinRange, BossModMovement.MaxRange);
@@ -193,8 +188,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
             labels[i] = translator.T($"{MovementKey}.{key}.{values[i].ToString().ToSnakeCase()}");
         }
 
-        bool changed = ImGui.Combo(translator.T($"{MovementKey}.{key}.label"), ref index, labels, labels.Length);
-        Tooltip(translator, key);
+        bool changed = OcelotWidgets.ComboRow(translator.T($"{MovementKey}.{key}.label"), ref index, labels, () => Tooltip(translator, key));
         if (changed)
         {
             value = values[index];

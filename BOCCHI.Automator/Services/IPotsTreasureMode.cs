@@ -16,6 +16,8 @@ public interface IPotsTreasureMode : Ocelot.Lifecycle.IOnUpdate
 
     PotsTreasurePhase Phase { get; }
 
+    bool HuntsCarrots { get; }
+
     void Toggle(bool carrots = false);
 
     void Pause();

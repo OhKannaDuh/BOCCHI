@@ -2,12 +2,13 @@ using BOCCHI.Common;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.UI;
+using BOCCHI.Treasure;
 using BOCCHI.UI;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Config;
-using Ocelot.Extensions;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.RotationSolverReborn;
 using Ocelot.Ipc.VNavmesh;
@@ -25,6 +26,7 @@ public class MainRenderer
 (
     IServiceProvider services,
     IZoneProvider zones,
+    IPotCycleTracker potCycle,
     OperationalStatusBar statusBar,
     IConfigWindow configWindow,
     IVNavmeshIpc vnav,
@@ -32,28 +34,26 @@ public class MainRenderer
     IPluginStatus pluginStatus,
     IRotationSolverRebornIpc rsr,
     AutomatorConfig automatorConfig,
+    MobFarmerConfig mobFarmerConfig,
     IConfigRenderer configRenderer,
     ITranslator<MainWindow> translator
 ) : IMainRenderer
 {
-    private static readonly (MainWindowSection Tab, MainWindowSection[] Sections, string ConfigGroup)[] Tabs =
+    private static readonly (MainWindowSection Section, string ConfigGroup, FontAwesomeIcon Icon)[] Cards =
     [
-        (MainWindowSection.Automation, [MainWindowSection.Automation, MainWindowSection.Completionist], "automation"),
-        (MainWindowSection.PotsTreasure, [MainWindowSection.PotsTreasure], "treasure"),
-        (MainWindowSection.MobFarmer, [MainWindowSection.MobFarmer], "mob_farmer"),
-        (MainWindowSection.Treasure, [MainWindowSection.Treasure], "treasure"),
-        (MainWindowSection.World, [MainWindowSection.World], "fates"),
+        (MainWindowSection.Automation, "automation", FontAwesomeIcon.Skull),
+        (MainWindowSection.PotsTreasure, "treasure", FontAwesomeIcon.MortarPestle),
+        (MainWindowSection.Treasure, "treasure", FontAwesomeIcon.Gem),
+        (MainWindowSection.MobFarmer, "mob_farmer", FontAwesomeIcon.Crosshairs),
     ];
 
     private IEnumerable<IDynamicRenderer>? renderers;
 
     private readonly HashSet<MainWindowSection> activeSections = [];
 
-    private MainWindowSection? pendingTab;
-
     private bool showCompletionist;
 
-    private MainWindowSection openTab = MainWindowSection.Automation;
+    private MainWindowSection selected = MainWindowSection.Automation;
 
     public string? ConfigGroup { get; private set; }
 
@@ -76,61 +76,109 @@ public class MainRenderer
             return;
         }
 
-        bool completionistTab = openTab == MainWindowSection.Automation && showCompletionist;
-        statusBar.Render(Minimized, completionistTab ? MainWindowSection.Completionist : openTab);
+        bool completionist = selected == MainWindowSection.Automation && showCompletionist;
+        statusBar.Render(Minimized, completionist ? MainWindowSection.Completionist : selected);
         FollowRunningMode();
+        ConfigGroup = Cards.First(c => c.Section == selected).ConfigGroup;
         if (Minimized)
         {
-            openTab = pendingTab ?? openTab;
-            ConfigGroup = Tabs.First(t => t.Tab == openTab).ConfigGroup;
+            return;
+        }
+
+        using var body = ImRaii.Child("##bocchi_body", new Vector2(0, -1), false);
+        if (!body.Success)
+        {
             return;
         }
 
         List<IDynamicRenderer> all = OrderedRenderers;
-        statusBar.RenderActions();
-        DrawTrackerLine(all.Where(r => r.Section == MainWindowSection.Trackers).ToList());
-        ImGui.Spacing();
+        DrawCards(all.Where(r => r.Section == MainWindowSection.Trackers).ToList());
 
-        using var tabBar = ImRaii.TabBar("##bocchi_main_tabs");
-        if (!tabBar.Success)
+        if (OcelotWidgets.SectionHeader(GetSectionTitle(MainWindowSection.World), "world"))
+        {
+            DrawPanels(all.Where(r => r.Section == MainWindowSection.World));
+        }
+
+        if (OcelotWidgets.SectionHeader(GetSectionTitle(selected), $"details_{selected}"))
+        {
+            DrawDetails(all);
+        }
+
+        DrawQuickSettings(selected);
+    }
+
+    private void DrawCards(List<IDynamicRenderer> trackers)
+    {
+        float width = (ImGui.GetContentRegionAvail().X - BocchiUi.PanelGap) / 2f;
+        for (int i = 0; i < Cards.Length; i += 2)
+        {
+            BocchiUi.PanelRow($"cards{i}", Card(Cards[i]), Card(Cards[i + 1]));
+        }
+
+        (float, bool, Action) Card((MainWindowSection Section, string ConfigGroup, FontAwesomeIcon Icon) card) =>
+            (width, card.Section == selected, () => DrawCard(card.Section, card.Icon, width - (BocchiUi.PanelPadX * 2f), trackers));
+    }
+
+    private void DrawCard(MainWindowSection section, FontAwesomeIcon icon, float width, List<IDynamicRenderer> trackers)
+    {
+        float right = ImGui.GetCursorScreenPos().X + width;
+        List<IDynamicRenderer> shown = section switch
+        {
+            MainWindowSection.Automation => trackers.Where(t => t is not ActiveTreasureTrackerRenderer).ToList(),
+            MainWindowSection.Treasure => trackers.Where(t => t is ActiveTreasureTrackerRenderer).ToList(),
+            _ => [],
+        };
+
+        string? summary = section switch
+        {
+            MainWindowSection.PotsTreasure => PotTimerUi.FormatCompact(potCycle, zones, translator),
+            MainWindowSection.MobFarmer => $"{translator.T(".automation.mob_farmer.selected_mobs")}: {mobFarmerConfig.Mobs.Count}",
+            _ => string.Join("  ·  ", shown.Select(t => t.CompactText).Where(t => !string.IsNullOrEmpty(t))),
+        };
+
+        ImGui.BeginGroup();
+        OcelotWidgets.IconTile(icon, ImGui.GetTextLineHeight() * 2f, section == selected);
+        ImGui.SameLine(0f, 8f);
+        ImGui.BeginGroup();
+        ImGui.TextUnformatted(GetSectionTitle(section));
+        if (!string.IsNullOrEmpty(summary))
+        {
+            BocchiUi.MutedText(summary);
+        }
+
+        ImGui.EndGroup();
+        ImGui.Dummy(new Vector2(width, 0f));
+        ImGui.EndGroup();
+
+        if (ImGui.IsItemClicked() && section != selected)
+        {
+            Select(section == MainWindowSection.Automation && statusBar.CompletionistActive ? MainWindowSection.Completionist : section);
+        }
+
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            DrawCardTooltip(shown);
+        }
+
+        statusBar.RenderActions(section, right);
+    }
+
+    private void DrawCardTooltip(List<IDynamicRenderer> trackers)
+    {
+        using var tooltip = ImRaii.Tooltip();
+        BocchiUi.MutedText(translator.T(".status.click_section"));
+        if (trackers.Count == 0)
         {
             return;
         }
 
-        foreach ((MainWindowSection tab, MainWindowSection[] sections, string configGroup) in Tabs)
+        ImGui.Dummy(new Vector2(ImGui.GetFontSize() * 16f, 0f));
+        foreach (IDynamicRenderer tracker in trackers)
         {
-            List<IDynamicRenderer> tabRenderers = all.Where(r => sections.Contains(r.Section)).ToList();
-            if (tabRenderers.Count == 0)
-            {
-                continue;
-            }
-
-            ImGuiTabItemFlags flags = pendingTab == tab ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None;
-            using var item = ImRaii.TabItem($"{GetSectionTitle(tab)}###tab_{tab}", flags);
-            if (pendingTab == tab)
-            {
-                pendingTab = null;
-            }
-
-            if (!item.Success)
-            {
-                continue;
-            }
-
-            OcelotWidgets.TabUnderline();
-            using var body = ImRaii.Child($"##bocchi_tab_body_{tab}", new Vector2(0, -1), false);
-            if (!body.Success)
-            {
-                continue;
-            }
-
-            openTab = tab;
-            ConfigGroup = configGroup;
-            DrawTabBody(tab, tabRenderers);
+            tracker.Render();
+            ImGui.Spacing();
         }
-
-        // Drop the request, or a hidden tab opens in a later frame.
-        pendingTab = null;
     }
 
     private void FollowRunningMode()
@@ -172,40 +220,32 @@ public class MainRenderer
         if (section is MainWindowSection.Automation or MainWindowSection.Completionist)
         {
             showCompletionist = section == MainWindowSection.Completionist;
-            pendingTab = MainWindowSection.Automation;
-            return;
         }
 
-        pendingTab = section;
+        selected = section == MainWindowSection.Completionist ? MainWindowSection.Automation : section;
     }
 
-    private void DrawTabBody(MainWindowSection tab, List<IDynamicRenderer> tabRenderers)
+    private void DrawDetails(List<IDynamicRenderer> all)
     {
-        ImGui.Spacing();
-
-        if (tab == MainWindowSection.Automation)
+        MainWindowSection shown = selected;
+        if (selected == MainWindowSection.Automation)
         {
-            bool hasNormal = tabRenderers.Any(r => r.Section == MainWindowSection.Automation);
-            bool hasCompletionist = tabRenderers.Any(r => r.Section == MainWindowSection.Completionist);
-            if (hasNormal && hasCompletionist)
-            {
-                showCompletionist = OcelotWidgets.Switch(
-                    "automation_kind",
-                    showCompletionist ? 1 : 0,
-                    translator.T(".sections.automation_normal"),
-                    GetSectionTitle(MainWindowSection.Completionist)) == 1;
-            }
-
-            MainWindowSection shown = hasCompletionist && (showCompletionist || !hasNormal)
-                ? MainWindowSection.Completionist
-                : MainWindowSection.Automation;
-            tabRenderers = tabRenderers.Where(r => r.Section == shown).ToList();
+            showCompletionist = OcelotWidgets.Switch(
+                "automation_kind",
+                showCompletionist ? 1 : 0,
+                translator.T(".sections.automation_normal"),
+                GetSectionTitle(MainWindowSection.Completionist)) == 1;
+            shown = showCompletionist ? MainWindowSection.Completionist : MainWindowSection.Automation;
+            ImGui.Spacing();
         }
 
-        ImGui.Spacing();
-        DrawMissingPlugin(tab);
+        DrawMissingPlugin(selected);
+        DrawPanels(all.Where(r => r.Section == shown));
+    }
 
-        foreach (IDynamicRenderer renderer in tabRenderers)
+    private static void DrawPanels(IEnumerable<IDynamicRenderer> panels)
+    {
+        foreach (IDynamicRenderer renderer in panels)
         {
             if (renderer.SubsectionTitle is { } title)
             {
@@ -217,11 +257,7 @@ public class MainRenderer
                 renderer.Render();
                 BocchiUi.EndPanel();
             }
-
-            ImGui.Spacing();
         }
-
-        DrawQuickSettings(tab);
     }
 
     private void DrawQuickSettings(MainWindowSection tab)
@@ -237,27 +273,28 @@ public class MainRenderer
             return;
         }
 
-        // Sliders default to a share of the window width, which pushes long labels past the panel edge.
-        ITranslator root = services.GetRequiredService<ITranslator>();
-        float labelWidth = fields.Max(f => f.Config.GetProperty(f.Property) is { } p ? ImGui.CalcTextSize(p.Label(f.Config, root)).X : 0f);
-        float available = ImGui.GetContentRegionAvail().X;
-        ImGui.PushItemWidth(MathF.Max(available * 0.35f, available - labelWidth - ImGui.GetStyle().ItemInnerSpacing.X - OcelotUi.HelpMarkerWidth - 24f));
-
-        foreach ((Type configType, string property) in fields)
+        OcelotWidgets.RowInset = BocchiUi.PanelPadX;
+        try
         {
-            if (services.GetService(configType) is IAutoConfig config)
+            foreach ((Type configType, string property) in fields)
             {
-                configRenderer.RenderField(config, property);
+                if (services.GetService(configType) is IAutoConfig config)
+                {
+                    configRenderer.RenderField(config, property);
+                }
             }
         }
+        finally
+        {
+            OcelotWidgets.RowInset = 0f;
+        }
 
-        ImGui.PopItemWidth();
         BocchiUi.EndPanel();
     }
 
     private void DrawMissingPlugin(MainWindowSection tab)
     {
-        if (tab == MainWindowSection.World || MissingPlugin(tab) is not { } missing)
+        if (MissingPlugin(tab) is not { } missing)
         {
             return;
         }
@@ -297,35 +334,6 @@ public class MainRenderer
             CombatAutorotation.BossModReborn when !pluginStatus.IsLoaded(JobRotationBackendKeys.BossModReborn) => "BossMod Reborn",
             _ => null,
         };
-    }
-
-    private void DrawTrackerLine(List<IDynamicRenderer> trackers)
-    {
-        if (trackers.Count == 0)
-        {
-            return;
-        }
-
-        string line = string.Join("  ·  ", trackers.Select(t => t.CompactText).Where(t => !string.IsNullOrEmpty(t)));
-        if (line.Length == 0)
-        {
-            return;
-        }
-
-        ImGui.Spacing();
-        BocchiUi.MutedText(line);
-        if (!ImGui.IsItemHovered())
-        {
-            return;
-        }
-
-        using var tooltip = ImRaii.Tooltip();
-        ImGui.Dummy(new Vector2(ImGui.GetFontSize() * 16f, 0f));
-        foreach (IDynamicRenderer tracker in trackers)
-        {
-            tracker.Render();
-            ImGui.Spacing();
-        }
     }
 
     private string GetSectionTitle(MainWindowSection section) =>

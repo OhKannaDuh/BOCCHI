@@ -1,6 +1,7 @@
 using System.Numerics;
 using BOCCHI.Automator.Services;
 using BOCCHI.Common.Services;
+using BOCCHI.Common.UI;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Windowing;
@@ -45,6 +46,7 @@ public class IllegalModeTitleBarContributor(
                 modeGuard.EmergencyStop();
             },
             Icon = FontAwesomeIcon.Stop,
+            IconColor = BocchiUi.Bad,
             IconOffset = new Vector2(2, 2),
             ShowTooltip = () => ImGui.SetTooltip(translator.T(".status.emergency_stop_tooltip")),
         });

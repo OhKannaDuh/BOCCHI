@@ -1,9 +1,9 @@
 using BOCCHI.Common.Config.Fields;
 using BOCCHI.Common.UI;
-using Dalamud.Bindings.ImGui;
 using Ocelot.Config.Renderers;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
+using Ocelot.UI;
 using System.Reflection;
 
 namespace BOCCHI.Common.Config.Renderers;
@@ -29,22 +29,13 @@ public sealed class TriageRaiseJobRenderer : IFieldRenderer<TriageRaiseJobAttrib
         BocchiUi.PushFieldStyle();
         try
         {
-            ImGui.BeginGroup();
-            if (ImGui.RadioButton(translator.T(ChemistKey), value == TriageRaiseJobPreference.PhantomChemist))
-            {
-                value = TriageRaiseJobPreference.PhantomChemist;
-                changed = true;
-            }
-
-            ImGui.SameLine();
-            if (ImGui.RadioButton(translator.T(WhiteMageKey), value == TriageRaiseJobPreference.PhantomWhiteMage))
-            {
-                value = TriageRaiseJobPreference.PhantomWhiteMage;
-                changed = true;
-            }
-
-            ImGui.EndGroup();
-            prop.Tooltip(owner, translator);
+            int index = value == TriageRaiseJobPreference.PhantomWhiteMage ? 1 : 0;
+            changed = OcelotWidgets.ComboRow(
+                prop.Label(owner, translator),
+                ref index,
+                [translator.T(ChemistKey), translator.T(WhiteMageKey)],
+                () => prop.Tooltip(owner, translator));
+            value = index == 1 ? TriageRaiseJobPreference.PhantomWhiteMage : TriageRaiseJobPreference.PhantomChemist;
         }
         finally
         {

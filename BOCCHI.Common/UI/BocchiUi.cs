@@ -32,10 +32,13 @@ public static class BocchiUi
 
     public const float PanelPadX = 12f;
     public const float PanelPadY = 10f;
-    public const float FieldFrameRounding = 4f;
+    public const float FieldFrameRounding = 6f;
 
-    private static readonly Stack<float> PanelStack = new();
+    public const float PanelGap = 8f;
 
+    private static readonly Stack<(float Width, float MinHeight, bool Highlighted)> PanelStack = new();
+
+    private static readonly Dictionary<uint, float> RowHeights = [];
 
     public static void SectionTitle(string text)
     {
@@ -70,11 +73,39 @@ public static class BocchiUi
         ImGui.Dummy(new Vector2(0, 4));
     }
 
-    public static bool BeginPanel(string id)
+    public static void PanelRow(string id, params (float Width, bool Highlighted, Action Draw)[] panels)
+    {
+        uint key = ImGui.GetID(id);
+        float minHeight = RowHeights.GetValueOrDefault(key);
+        Vector2 start = ImGui.GetCursorPos();
+        float x = start.X;
+        float bottom = start.Y;
+        float tallest = 0f;
+
+        for (int i = 0; i < panels.Length; i++)
+        {
+            (float width, bool highlighted, Action draw) = panels[i];
+            ImGui.SetCursorPos(new Vector2(x, start.Y));
+            BeginPanel($"{id}{i}", width, minHeight, highlighted);
+            ImGui.PushTextWrapPos(x + width - PanelPadX);
+            draw();
+            ImGui.PopTextWrapPos();
+            tallest = Math.Max(tallest, EndPanel());
+            bottom = Math.Max(bottom, ImGui.GetCursorPosY());
+            x += width + PanelGap;
+        }
+
+        RowHeights[key] = tallest;
+        ImGui.SetCursorPos(new Vector2(start.X, bottom - ImGui.GetStyle().ItemSpacing.Y));
+        ImGui.Dummy(Vector2.Zero);
+    }
+
+    public static bool BeginPanel(string id) => BeginPanel(id, ImGui.GetContentRegionAvail().X, 0f, false);
+
+    private static bool BeginPanel(string id, float width, float minHeight, bool highlighted)
     {
         ImGui.PushID(id);
-        float width = ImGui.GetContentRegionAvail().X;
-        PanelStack.Push(width);
+        PanelStack.Push((width, minHeight, highlighted));
 
         ImDrawListPtr drawList = ImGui.GetWindowDrawList();
         drawList.ChannelsSplit(2);
@@ -86,14 +117,14 @@ public static class BocchiUi
         return true;
     }
 
-    public static void EndPanel()
+    public static float EndPanel()
     {
         if (PanelStack.Count == 0)
         {
-            return;
+            return 0f;
         }
 
-        float width = PanelStack.Pop();
+        (float width, float minHeight, bool highlighted) = PanelStack.Pop();
 
         ImGui.Unindent(PanelPadX);
         ImGui.Dummy(new Vector2(width, PanelPadY));
@@ -102,14 +133,18 @@ public static class BocchiUi
         Vector2 min = ImGui.GetItemRectMin();
         Vector2 max = ImGui.GetItemRectMax();
         max.X = min.X + width;
+        float height = max.Y - min.Y;
+        float extra = Math.Max(0f, minHeight - height);
+        max.Y += extra;
 
         ImDrawListPtr drawList = ImGui.GetWindowDrawList();
         drawList.ChannelsSetCurrent(0);
-        OcelotWidgets.DrawCard(min, max, OcelotTheme.PanelBorder);
+        OcelotWidgets.DrawCard(min, max, highlighted ? OcelotTheme.GoldBright : OcelotTheme.PanelBorder);
         drawList.ChannelsMerge();
 
         ImGui.PopID();
-        ImGui.Dummy(new Vector2(0, 8));
+        ImGui.Dummy(new Vector2(0, 8 + extra));
+        return height;
     }
 
     public static bool DrawStatusChip(string label, StatusChipKind kind)

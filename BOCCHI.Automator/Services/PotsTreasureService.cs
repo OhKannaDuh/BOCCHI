@@ -62,6 +62,8 @@ public class PotsTreasureService
 
     public bool ManagedByMobFarmer { get; private set; }
 
+    public bool HuntsCarrots => huntCarrots;
+
     private bool managedIncludeHunt;
 
     private bool managedHuntStarted;

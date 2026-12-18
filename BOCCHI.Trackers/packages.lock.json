@@ -9,8 +9,8 @@
       },
       "KamiToolKit": {
         "type": "Transitive",
-        "resolved": "3.0.66",
-        "contentHash": "1fsQ/s93rYidmxyBmtE1QEdKD58jJVw8ySy+l9YByY5cQ4yoxJUGp4AiSYlFs141qwqIZOy4kiv5ZsWT+NK5rQ=="
+        "resolved": "1.1.18",
+        "contentHash": "Qz/1HFEUHrVhYBw08g7Nf6us2kcKO2tbTDY3KNG/NDOwvH+LEzCYmEhN597osvcl8UKhOzOTZ0eipuoWnQzG4g=="
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "Transitive",
@@ -212,7 +212,7 @@
         "type": "Project",
         "dependencies": {
           "FFXIVOcelot": "[1.0.0, )",
-          "KamiToolKit": "[3.0.66, )",
+          "KamiToolKit": "[1.1.18, )",
           "Pictomancy": "[1.0.10, )"
         }
       },

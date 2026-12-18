@@ -7,6 +7,7 @@ using Ocelot.Config.Renderers;
 using Ocelot.Extensions;
 using Ocelot.Services.PlayerState;
 using Ocelot.Services.Translation;
+using Ocelot.UI;
 using System.Numerics;
 using System.Reflection;
 
@@ -91,21 +92,27 @@ public sealed class FarmSpotListRenderer(IPlayer player, IClientState client) : 
     {
         bool changed = false;
         string name = spot.Name;
-        if (ImGui.InputText(T(translator, fieldKey, "name"), ref name, 64) && name != spot.Name)
+        Vector2 nameSize = new(ImGui.GetContentRegionAvail().X * 0.5f, ImGui.GetFrameHeight());
+        bool renamed = OcelotWidgets.SettingRow(T(translator, fieldKey, "name"), nameSize, () =>
+        {
+            ImGui.SetNextItemWidth(nameSize.X);
+            return ImGui.InputText("##name", ref name, 64);
+        });
+        if (renamed && name != spot.Name)
         {
             spot.Name = string.IsNullOrWhiteSpace(name) ? "Spot" : name;
             changed = true;
         }
 
         bool enabled = spot.Enabled;
-        if (ImGui.Checkbox(T(translator, fieldKey, "enabled"), ref enabled) && enabled != spot.Enabled)
+        if (OcelotWidgets.SwitchRow(T(translator, fieldKey, "enabled"), ref enabled) && enabled != spot.Enabled)
         {
             spot.Enabled = enabled;
             changed = true;
         }
 
         int priority = spot.Priority;
-        if (ImGui.InputInt(T(translator, fieldKey, "priority"), ref priority) && priority != spot.Priority)
+        if (OcelotWidgets.NumberRow(T(translator, fieldKey, "priority"), ref priority, int.MinValue, int.MaxValue) && priority != spot.Priority)
         {
             spot.Priority = priority;
             changed = true;
@@ -119,7 +126,7 @@ public sealed class FarmSpotListRenderer(IPlayer player, IClientState client) : 
         }
 
         bool useStack = spot.UseStackPoint;
-        if (ImGui.Checkbox(T(translator, fieldKey, "use_stack"), ref useStack) && useStack != spot.UseStackPoint)
+        if (OcelotWidgets.SwitchRow(T(translator, fieldKey, "use_stack"), ref useStack) && useStack != spot.UseStackPoint)
         {
             spot.UseStackPoint = useStack;
             if (useStack && spot.StackPoint is null)
@@ -142,14 +149,10 @@ public sealed class FarmSpotListRenderer(IPlayer player, IClientState client) : 
         }
 
         int minFight = spot.MinimumMobsToStartFight;
-        if (ImGui.InputInt(T(translator, fieldKey, "min_fight"), ref minFight))
+        if (OcelotWidgets.NumberRow(T(translator, fieldKey, "min_fight"), ref minFight, 0, 20))
         {
-            minFight = Math.Clamp(minFight, 0, 20);
-            if (minFight != spot.MinimumMobsToStartFight)
-            {
-                spot.MinimumMobsToStartFight = minFight;
-                changed = true;
-            }
+            spot.MinimumMobsToStartFight = minFight;
+            changed = true;
         }
 
         return changed;

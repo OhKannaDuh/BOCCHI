@@ -82,7 +82,7 @@
     },
     "update_boss_mod_presets_automatically": {
       "label": "Update presets automatically",
-      "tooltip": "BOCCHI rewrites its BossMod presets whenever you change the settings below, start Illegal Mode or change job. To apply the settings below only when you choose, untick this and press Update presets.",
+      "tooltip": "BOCCHI rewrites its BossMod presets whenever you change the settings below, start Illegal Mode or change job. To apply the settings below only when you choose, turn this off and press Update presets.",
       "button": "Update presets",
       "button_tooltip": "Rebuild BOCCHI's BossMod presets from the settings below. Changes you made to those presets in BossMod are lost.",
       "button_tooltip_auto_on": "Not needed while Update presets automatically is on."
@@ -139,7 +139,7 @@
     },
     "stop_after_return": {
       "label": "Stop after Return",
-      "tooltip": "Semi-automatic: BOCCHI only uses Return to get you closer to the next FATE or CE, then stops so you walk and fight yourself. If Return doesn't help, it stops right away. Start Illegal Mode again for the next one.\nLeave it unticked for full automation, including the fighting."
+      "tooltip": "Semi-automatic: BOCCHI only uses Return to get you closer to the next FATE or CE, then stops so you walk and fight yourself. If Return doesn't help, it stops right away. Start Illegal Mode again for the next one.\nLeave it off for full automation, including the fighting."
     },
     "phantom_jobs_leveling_mode": {
       "label": "Level phantom jobs automatically",
@@ -156,7 +156,7 @@
     },
     "should_cast_treasure_sight": {
       "label": "Cast Treasure Sight at camp",
-      "tooltip": "Cast Treasure Sight at camp, so the coffer count at the top stays current while you hunt by hand. How often is set below.",
+      "tooltip": "Cast Treasure Sight at camp, so the coffer count on the Treasure Hunter card stays current while you hunt by hand. How often is set below.",
       "tooltip_disabled": "Not needed while Auto treasure hunt is on: it already casts Treasure Sight."
     },
     "treasure_sight_recast_interval_seconds": {

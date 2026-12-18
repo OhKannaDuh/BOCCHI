@@ -1,6 +1,6 @@
 {
   "label": "UI",
-  "tooltip": "Language, which tabs and trackers to show, and chat messages.",
+  "tooltip": "Language, which trackers to show, and chat messages.",
   "sections": {
     "general": "General",
     "trackers": "Trackers"
@@ -27,7 +27,7 @@
     },
     "show_active_treasure_tracker": {
       "label": "Show active bronze / silver",
-      "tooltip": "Show how many bronze and silver coffers are left when you hover the tracker line. The numbers update when Treasure Sight is used."
+      "tooltip": "Show how many bronze and silver coffers are left on the Treasure Hunter card. The numbers update when Treasure Sight is used."
     },
     "show_buff_section": {
       "label": "Show Apply Buffs button"

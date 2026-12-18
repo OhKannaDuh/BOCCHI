@@ -36,64 +36,33 @@ public class PotsTreasureRenderer
 
     public void Render()
     {
-        ImGui.Spacing();
-
         if (!PotsTreasure.Running)
         {
-            if (ImGui.Button(translator.T(".automation.pots_treasure.start")))
+            BocchiUi.DrawIntro(translator.T(".automation.pots_treasure.description"));
+        }
+        else if (PotsTreasure.Paused)
+        {
+            if (ImGui.Button(translator.T(".automation.pots_treasure.resume")))
             {
-                PotsTreasure.Toggle();
-            }
-
-            ImGui.SameLine();
-            if (ImGui.Button(translator.T(".automation.pots_treasure.start_carrots")))
-            {
-                PotsTreasure.Toggle(carrots: true);
+                PotsTreasure.Resume();
             }
 
             if (ImGui.IsItemHovered())
             {
-                ImGui.SetTooltip(translator.T(".automation.pots_treasure.start_carrots_tooltip"));
+                ImGui.SetTooltip(translator.T(".automation.pots_treasure.resume_tooltip"));
             }
         }
         else
         {
-            if (PotsTreasure.Paused)
+            if (ImGui.Button(translator.T(".automation.pots_treasure.pause")))
             {
-                if (ImGui.Button(translator.T(".automation.pots_treasure.resume")))
-                {
-                    PotsTreasure.Resume();
-                }
-
-                if (ImGui.IsItemHovered())
-                {
-                    ImGui.SetTooltip(translator.T(".automation.pots_treasure.resume_tooltip"));
-                }
-            }
-            else
-            {
-                if (ImGui.Button(translator.T(".automation.pots_treasure.pause")))
-                {
-                    PotsTreasure.Pause();
-                }
-
-                if (ImGui.IsItemHovered())
-                {
-                    ImGui.SetTooltip(translator.T(".automation.pots_treasure.pause_tooltip"));
-                }
+                PotsTreasure.Pause();
             }
 
-            ImGui.SameLine();
-            if (ImGui.Button(translator.T(".automation.pots_treasure.stop")))
+            if (ImGui.IsItemHovered())
             {
-                PotsTreasure.Toggle();
+                ImGui.SetTooltip(translator.T(".automation.pots_treasure.pause_tooltip"));
             }
-        }
-
-        ImGui.Spacing();
-        if (!PotsTreasure.Running)
-        {
-            BocchiUi.DrawIntro(translator.T(".automation.pots_treasure.description"));
         }
 
         DrawActivePotFates();

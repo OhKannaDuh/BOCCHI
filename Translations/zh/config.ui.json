@@ -1,6 +1,6 @@
 {
   "label": "界面",
-  "tooltip": "语言、显示哪些标签页和统计，以及聊天消息。",
+  "tooltip": "语言、显示哪些统计，以及聊天消息。",
   "sections": {
     "general": "常规",
     "trackers": "统计"
@@ -27,7 +27,7 @@
     },
     "show_active_treasure_tracker": {
       "label": "显示可采青铜 / 白银",
-      "tooltip": "把鼠标移到统计行上时，显示还剩多少青铜和白银宝箱。使用魔寻宝后数字会更新。"
+      "tooltip": "在寻宝卡片上显示还剩多少青铜和白银宝箱。使用魔寻宝后数字会更新。"
     },
     "show_buff_section": {
       "label": "显示附加增益按钮"

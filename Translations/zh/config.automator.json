@@ -82,7 +82,7 @@
     },
     "update_boss_mod_presets_automatically": {
       "label": "自动更新预设",
-      "tooltip": "每当你更改下面的设置、启动违规模式或切换职业时，BOCCHI 都会重写它的 BossMod 预设。想自己决定何时应用，就取消勾选并点击“更新预设”。",
+      "tooltip": "每当你更改下面的设置、启动违规模式或切换职业时，BOCCHI 都会重写它的 BossMod 预设。想自己决定何时应用，就关闭此项并点击“更新预设”。",
       "button": "更新预设",
       "button_tooltip": "按下面的设置重建 BOCCHI 的 BossMod 预设。你在 BossMod 中对这些预设所做的修改会丢失。",
       "button_tooltip_auto_on": "已开启「自动更新预设」时无需使用。"
@@ -139,7 +139,7 @@
     },
     "stop_after_return": {
       "label": "返回后停止",
-      "tooltip": "半自动：BOCCHI 只用返回让你靠近下一个危命或紧急遭遇战，然后停下，由你自己移动和战斗；如果返回没有帮助，会立刻停下。再次启动违规模式前往下一个。\n想让 BOCCHI 包括战斗在内全部完成，就不要勾选。"
+      "tooltip": "半自动：BOCCHI 只用返回让你靠近下一个危命或紧急遭遇战，然后停下，由你自己移动和战斗；如果返回没有帮助，会立刻停下。再次启动违规模式前往下一个。\n想让 BOCCHI 包括战斗在内全部完成，就保持关闭。"
     },
     "phantom_jobs_leveling_mode": {
       "label": "自动练辅助职业",
@@ -156,7 +156,7 @@
     },
     "should_cast_treasure_sight": {
       "label": "在营地使用魔寻宝",
-      "tooltip": "在营地使用魔寻宝，手动寻宝时也能让顶部的宝箱数量保持最新。间隔在下方设置。",
+      "tooltip": "在营地使用魔寻宝，手动寻宝时也能让寻宝卡片上的宝箱数量保持最新。间隔在下方设置。",
       "tooltip_disabled": "开启自动寻宝时无需此项：自动寻宝已经会使用魔寻宝。"
     },
     "treasure_sight_recast_interval_seconds": {

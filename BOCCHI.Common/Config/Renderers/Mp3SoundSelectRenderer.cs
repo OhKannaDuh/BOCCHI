@@ -7,6 +7,8 @@ using Dalamud.Interface.Utility.Raii;
 using Ocelot.Config.Renderers;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
+using Ocelot.UI;
+using System.Numerics;
 using System.Reflection;
 
 namespace BOCCHI.Common.Config.Renderers;
@@ -29,41 +31,28 @@ public sealed class Mp3SoundSelectRenderer(IMp3SoundPlayer sounds) : IFieldRende
             options = ["Moogle"];
         }
 
-        string label = prop.Label(owner, translator);
         bool changed = false;
 
         BocchiUi.PushFieldStyle();
         try
         {
-            ImGui.SetNextItemWidth(ImGui.CalcTextSize("Game OverXXXX").X + ImGui.GetStyle().FramePadding.X * 4f);
-            if (ImGui.BeginCombo(label, current))
-            {
-                foreach (string name in options)
+            float comboWidth = ImGui.CalcTextSize("Game OverXXXX").X + ImGui.GetStyle().FramePadding.X * 4f;
+            float folderWidth = ImGui.GetFrameHeight() * 1.5f;
+            changed = OcelotWidgets.SettingRow(
+                prop.Label(owner, translator),
+                new Vector2(comboWidth + ImGui.GetStyle().ItemSpacing.X + folderWidth, ImGui.GetFrameHeight()),
+                () =>
                 {
-                    bool selected = string.Equals(name, current, StringComparison.OrdinalIgnoreCase);
-                    if (ImGui.Selectable(name, selected))
+                    bool picked = SoundCombo(options, comboWidth, ref current);
+                    ImGui.SameLine();
+                    if (FolderButton(translator, prop, owner, folderWidth))
                     {
-                        current = name;
-                        changed = true;
-                        sounds.Play(name);
+                        sounds.OpenSoundsFolder();
                     }
 
-                    if (selected)
-                    {
-                        ImGui.SetItemDefaultFocus();
-                    }
-                }
-
-                ImGui.EndCombo();
-            }
-
-            prop.Tooltip(owner, translator);
-
-            ImGui.SameLine();
-            if (FolderButton(translator, prop, owner))
-            {
-                sounds.OpenSoundsFolder();
-            }
+                    return picked;
+                },
+                () => prop.Tooltip(owner, translator));
         }
         finally
         {
@@ -78,7 +67,36 @@ public sealed class Mp3SoundSelectRenderer(IMp3SoundPlayer sounds) : IFieldRende
         return changed;
     }
 
-    private static bool FolderButton(ITranslator translator, PropertyInfo prop, Type owner)
+    private bool SoundCombo(IReadOnlyList<string> options, float width, ref string current)
+    {
+        bool changed = false;
+        ImGui.SetNextItemWidth(width);
+        if (!ImGui.BeginCombo("##sound", current))
+        {
+            return false;
+        }
+
+        foreach (string name in options)
+        {
+            bool selected = string.Equals(name, current, StringComparison.OrdinalIgnoreCase);
+            if (ImGui.Selectable(name, selected))
+            {
+                current = name;
+                changed = true;
+                sounds.Play(name);
+            }
+
+            if (selected)
+            {
+                ImGui.SetItemDefaultFocus();
+            }
+        }
+
+        ImGui.EndCombo();
+        return changed;
+    }
+
+    private static bool FolderButton(ITranslator translator, PropertyInfo prop, Type owner, float width)
     {
         string tipKey = prop.GetFieldLabelKey(owner).Replace(".label", ".open_folder", StringComparison.Ordinal);
         string tip = translator.Has(tipKey)
@@ -88,7 +106,7 @@ public sealed class Mp3SoundSelectRenderer(IMp3SoundPlayer sounds) : IFieldRende
         bool clicked;
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
-            clicked = ImGui.Button($"{FontAwesomeIcon.FolderOpen.ToIconString()}##hunt_sound_folder");
+            clicked = ImGui.Button($"{FontAwesomeIcon.FolderOpen.ToIconString()}##hunt_sound_folder", new Vector2(width, 0f));
         }
 
         if (ImGui.IsItemHovered())
