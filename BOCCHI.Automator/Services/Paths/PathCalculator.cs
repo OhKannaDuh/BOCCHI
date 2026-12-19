@@ -99,12 +99,14 @@ public class PathCalculator
         Vector3? ceWaitCenter = null;
         float ceStandRadius = 0f;
         int ceId = 0;
+        Vector3 ceStaging = pathGoal;
         if (goal.GoalType is CriticalEncounterGoal ceGoalForRadius)
         {
             ceId = ceGoalForRadius.id.Value;
             ActivityData? authoredCe = zone.GetCriticalEncounterData()
                 .FirstOrDefault(a => a.Id == ceId);
             Vector3 authoredStaging = authoredCe?.Position ?? pathGoal;
+            ceStaging = authoredStaging;
             if (geometry.TryGet(ceGoalForRadius.id.Value, out string resolveDetail) is { } area)
             {
                 ceShape = NavigationConstants.ResolveCriticalEncounterShape(
@@ -190,6 +192,16 @@ public class PathCalculator
                         from,
                         out Vector3 pathTarget))
                 {
+                    if (CriticalEncounterPathOverrides.TryGetApproachVias(
+                            zone.ZoneId,
+                            ceId,
+                            from,
+                            ceStaging,
+                            out IReadOnlyList<Vector3> vias))
+                    {
+                        InsertPathfindBeforeLast(resolvedSteps, vias, NavigationConstants.EventArrivalRadius);
+                    }
+
                     RewriteLastPathfind(resolvedSteps, pathTarget);
                 }
                 else
@@ -296,6 +308,20 @@ public class PathCalculator
 
         pathTarget = default;
         return false;
+    }
+
+    private static void InsertPathfindBeforeLast(List<PathStep> steps, IReadOnlyList<Vector3> vias, float range)
+    {
+        int lastPathfind = steps.FindLastIndex(step => step.PathStepData is Pathfind);
+        if (lastPathfind < 0)
+        {
+            return;
+        }
+
+        foreach (Vector3 via in vias)
+        {
+            steps.Insert(lastPathfind, PathStep.Pathfind(via, range));
+        }
     }
 
     private static void RewriteLastPathfind(List<PathStep> steps, Vector3 destination)
