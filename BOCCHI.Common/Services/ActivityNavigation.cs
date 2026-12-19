@@ -45,7 +45,7 @@ public class ActivityNavigation
     {
         if (!CanPathfind)
         {
-            logger.Warning("MappingTheRealm or the navmesh is not ready — cannot travel to {Name}", name);
+            logger.Warning("MappingTheRealm is not ready — cannot travel to {Name}", name);
             return;
         }
 

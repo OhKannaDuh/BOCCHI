@@ -4,7 +4,6 @@ using BOCCHI.MobFarmer.Data;
 using BOCCHI.MobFarmer.Services;
 using Dalamud.Game.ClientState.Objects.Types;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Services.Pathfinding;
 using Ocelot.States.Flow;
 
 namespace BOCCHI.MobFarmer.StateMachine.Handlers;
@@ -29,11 +28,9 @@ public class StackingHandler
 
     public override FarmerPhase? Handle()
     {
-        PathfindingState pathState = (trip.IsRunning ? PathfindingState.Moving : PathfindingState.Idle);
-
         if (hasRunStack)
         {
-            if (pathState is PathfindingState.Moving or PathfindingState.Pathfinding)
+            if (trip.IsRunning)
             {
                 if (TimeInState >= TimeSpan.FromSeconds(config.StackingTimeoutSeconds))
                 {
