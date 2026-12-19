@@ -128,9 +128,6 @@ public class AutomatorConfig : IAutoConfig
     [JsonIgnore]
     public int MaxRemoteIdleTimeSeconds => 10;
 
-    [JsonIgnore]
-    public int MaxBaseTeleportDelaySeconds => 0;
-
     [IntRange(1, 99, Order = 21, Section = "repair")]
     public int AutoRepairThreshold { get; set; } = 30;
 

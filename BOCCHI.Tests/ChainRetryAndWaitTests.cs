@@ -149,6 +149,7 @@ public class ChainRetryAndWaitTests
     [InlineData("canceled", "PathToArea")]
     [InlineData("MappingTheRealm is already executing a route.", "PathToArea,PathToArea")]
     [InlineData("Could not reach ground within 5 yalms", "PathToArea,PathToAllowPartial")]
+    [InlineData("Step 2/3 (Use Aethernet): The Aethernet menu did not open for crystal 2014664.", "PathToArea")]
     public async Task ARouteIsAskedForAgainOnlyWhenThatCanHelp(string outcome, string expected)
     {
         using FakeMainThread main = new();
@@ -170,7 +171,11 @@ public class ChainRetryAndWaitTests
         IChain chain = MappingTheRealmRoute.Build(
             new Chain("route", services), mtr, new QuietLog<ChainRetryAndWaitTests>(), 1252, new Vector3(500f, 0f, 500f), 5f, partialWithin: 15f);
 
+        System.Diagnostics.Stopwatch took = System.Diagnostics.Stopwatch.StartNew();
         ChainResult result = await chain.ExecuteAsync();
+
+        // Callers ask again as soon as a trip fails.
+        Assert.Equal(outcome != "canceled", took.ElapsedMilliseconds >= 450);
 
         Assert.Equal(expected, string.Join(",", Asked()));
         Assert.Equal(outcome == "canceled", result.IsCanceled);

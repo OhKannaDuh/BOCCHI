@@ -4,7 +4,6 @@ using BOCCHI.Common;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.StateMemory;
-using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;
 using BOCCHI.Common.Services.Paths;
 using Dalamud.Game.ClientState.Conditions;
@@ -30,7 +29,6 @@ public class PathfindingHandler
     IObjectTable objects,
     IPathfinder pathfinder,
     ITargetManager targetManager,
-    IZoneProvider zones,
     AutomatorConfig config,
     IMappingTheRealmIpc mtr,
     UIConfig uiConfig,
@@ -148,7 +146,6 @@ public class PathfindingHandler
                 currentPathTask = null;
                 pendingPauseReason = null;
                 memory.Forget<GoalPathStepMemory>();
-                memory.Forget<BaseTeleportDelayMemory>();
                 return;
             }
 
@@ -187,7 +184,6 @@ public class PathfindingHandler
                             && completedKind is PathStepKind.Return)
                         {
                             currentPathTask = null;
-                            memory.Forget<BaseTeleportDelayMemory>();
                             BeginMountThenPause(TeleportOnlyMessage("arrived at aetheryte"));
                             return;
                         }
@@ -250,14 +246,8 @@ public class PathfindingHandler
                 {
                     return;
                 }
-
-                if (zones.GetZone().IsInBasecamp() && !WaitForBaseTeleportDelay())
-                {
-                    return;
-                }
             }
 
-            memory.Forget<BaseTeleportDelayMemory>();
             currentPathTask = pathStepExecutor.Execute(step);
             return;
         }
@@ -266,29 +256,6 @@ public class PathfindingHandler
         {
             memory.Forget<GoalPathStepMemory>();
         }
-    }
-
-    private bool WaitForBaseTeleportDelay()
-    {
-        if (config.MaxBaseTeleportDelaySeconds <= 0)
-        {
-            return true;
-        }
-
-        if (!memory.TryRemember<BaseTeleportDelayMemory>(out BaseTeleportDelayMemory delay))
-        {
-            delay = new BaseTeleportDelayMemory(BaseTeleportDelay.Roll(config));
-            if (delay.Delay <= TimeSpan.Zero)
-            {
-                return true;
-            }
-
-            memory.TryAdd(delay);
-            logger.Debug("Waiting {Seconds:F1}s at camp before travelling", delay.Delay.TotalSeconds);
-            return false;
-        }
-
-        return delay.IsReady();
     }
 
     private void BeginMountThenPause(string reason)
@@ -344,7 +311,6 @@ public class PathfindingHandler
         currentPathTask = null;
         pendingPauseReason = null;
         memory.Forget<GoalPathStepMemory>();
-        memory.Forget<BaseTeleportDelayMemory>();
     }
 
     private void DropUnreachableGoal(string reason)
@@ -363,7 +329,6 @@ public class PathfindingHandler
 
         memory.Forget<GoalPathStepMemory>();
         memory.Forget<GoalMemory>();
-        memory.Forget<BaseTeleportDelayMemory>();
     }
 
     private void PauseForManualPathing(string reason)
@@ -374,7 +339,6 @@ public class PathfindingHandler
         consecutiveRoutingFails = 0;
         memory.Forget<GoalPathStepMemory>();
         memory.Forget<GoalMemory>();
-        memory.Forget<BaseTeleportDelayMemory>();
         memory.TryAdd<NavigationInterruptedMemory>();
     }
 

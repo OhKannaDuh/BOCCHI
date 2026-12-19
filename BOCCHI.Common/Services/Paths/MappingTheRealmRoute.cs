@@ -23,11 +23,11 @@ public static class MappingTheRealmRoute
 
     private static readonly TimeSpan BusyWait = TimeSpan.FromSeconds(2);
 
+    private static readonly TimeSpan FailurePause = TimeSpan.FromMilliseconds(500);
+
     private const float ReturnMinDistance = 250f;
 
     private const float ArrivalTolerance = 1.5f;
-
-    private const int Attempts = 2;
 
     private const float ReturnCost = 150f;
 
@@ -68,6 +68,7 @@ public static class MappingTheRealmRoute
         string call = string.Empty;
         string? noRoute = null;
         bool partial = false;
+        bool busy = false;
         int attempt = 0;
         DateTime giveUpAt = DateTime.MaxValue;
         DateTime startBy = DateTime.MaxValue;
@@ -76,10 +77,9 @@ public static class MappingTheRealmRoute
             .UseMiddleware<LogChainMiddleware>()
             .UseMiddleware(new RetryChainMiddleware(logger)
             {
-                DelayMs = 500,
-                MaxAttempts = Attempts + 1,
-                ShouldRetryOnResult = _ => !partial && (attempt < Attempts || noRoute != null),
-                ShouldRetryOnException = _ => attempt < Attempts,
+                MaxAttempts = 3,
+                ShouldRetryOnResult = _ => !partial && (noRoute != null || (busy && attempt == 1)),
+                ShouldRetryOnException = _ => false,
             })
             .UseStepMiddleware<RunOnMainThreadMiddleware>()
             .Then(_ =>
@@ -132,7 +132,7 @@ public static class MappingTheRealmRoute
             }, "Start MappingTheRealm route")
             // Must also end on a timeout, or the route keeps going after the chain gave up.
             .Then(new WaitUntilStep(_ => new ValueTask<bool>(route?.IsCompleted != false || DateTime.UtcNow > giveUpAt), TimeSpan.MaxValue, name: "Wait for MappingTheRealm route"))
-            .Then(_ =>
+            .Then(async (_, token) =>
             {
                 if (route is { IsCanceled: true })
                 {
@@ -162,11 +162,14 @@ public static class MappingTheRealmRoute
                 }
 
                 mtr.Stop();
+                busy = reason.Contains("already executing a route", StringComparison.Ordinal);
                 if (!partial)
                 {
                     noRoute = MayTryPartial(reason, radius, partialWithin, baseId) ? reason : null;
                 }
 
+                // Pots, hunts and buffs ask again at once; without this pause a failing trip floods MTR every frame.
+                await Task.Delay(FailurePause, token);
                 return StepResult.Failure($"MappingTheRealm could not finish the route ({call}): {reason}");
             }, "MappingTheRealm route result");
     }

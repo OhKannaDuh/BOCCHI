@@ -159,7 +159,6 @@ public sealed unsafe class CombatPathfindCancelService
             || PathStepSoftStop.IsPathStepChain(name));
 
         memory.Forget<GoalPathStepMemory>();
-        memory.Forget<BaseTeleportDelayMemory>();
 
         if (automator.IsActive)
         {

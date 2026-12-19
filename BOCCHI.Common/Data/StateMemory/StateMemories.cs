@@ -106,21 +106,6 @@ public sealed class RouteUnreachableGoalMemory(IGoal goal, TimeSpan ttl)
         !IsExpired && Goal.GoalType is FateGoal(var fate) && fate == id;
 }
 
-public sealed class BaseTeleportDelayMemory(TimeSpan delay)
-{
-    private readonly DateTime startedUtc = DateTime.UtcNow;
-
-    public TimeSpan Delay { get; } = delay;
-
-    public bool IsReady() => DateTime.UtcNow - startedUtc >= Delay;
-
-    public TimeSpan Remaining()
-    {
-        TimeSpan left = Delay - (DateTime.UtcNow - startedUtc);
-        return left > TimeSpan.Zero ? left : TimeSpan.Zero;
-    }
-}
-
 public sealed class InitialCombatApproachMemory<TActivityId>
     where TActivityId : struct
 {
