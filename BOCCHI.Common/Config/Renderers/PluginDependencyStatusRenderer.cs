@@ -10,7 +10,6 @@ using Dalamud.Plugin;
 using Ocelot.Config.Renderers;
 using Ocelot.Ipc.BossMod;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.RotationSolverReborn;
 using Ocelot.Services.PluginStatus;
 using Ocelot.Services.Translation;
 
@@ -22,7 +21,6 @@ public sealed class PluginDependencyStatusRenderer(
     IBossModIpc bossMod,
     IMappingTheRealmIpc mtr,
     IKnightshopperIpc knightshopper,
-    IRotationSolverRebornIpc rsr,
     AutomatorConfig automator,
     DependencyPluginInstaller installer
 ) : IFieldRenderer<PluginDependencyStatusAttribute>
@@ -53,62 +51,19 @@ public sealed class PluginDependencyStatusRenderer(
             BocchiUi.MutedWrapped(string.Format(T(translator, "using"), CombatAutorotationDisplay.Label(translator, automator.CombatAutorotation)));
         }
 
-        BocchiUi.MutedWrapped(OptionalIntro(translator));
+        BocchiUi.MutedWrapped(T(translator, "optional_intro"));
         ImGui.Spacing();
 
         Draw("Wrath Combo", DependencyPlugins.WrathCombo, translator, inUse: InUse("WrathCombo"));
-        if (IsShown(CombatPluginPresence.RotationSolver))
-        {
-            Draw(
-                "Rotation Solver Reborn",
-                DependencyPlugins.RotationSolverReborn,
-                translator,
-                RsrIpcIfReachable,
-                InUse(CombatPluginPresence.RotationSolver));
-        }
-
         Draw("BossMod", DependencyPlugins.BossMod, translator, BossModIpcIfLoaded, InUse("BossMod"));
-        if (IsShown("BossModReborn"))
-        {
-            Draw("BossMod Reborn", DependencyPlugins.BossModReborn, translator, BossModIpcIfLoaded, InUse("BossModReborn"));
-        }
 
         return false;
     }
 
-    private string OptionalIntro(ITranslator translator)
-    {
-        bool rsr = IsShown(CombatPluginPresence.RotationSolver);
-        bool bmr = IsShown("BossModReborn");
-        string key = (rsr, bmr) switch
-        {
-            (true, true) => "optional_intro_rsr_bmr",
-            (true, false) => "optional_intro_rsr",
-            (false, true) => "optional_intro_bmr",
-            _ => "optional_intro",
-        };
-        return T(translator, key);
-    }
-
-    private bool IsShown(string internalName) =>
-        pluginStatus.IsLoaded(internalName)
-        || (internalName == CombatPluginPresence.RotationSolver && rsr.IsAvailable)
-        || automator.CombatAutorotation switch
-        {
-            CombatAutorotation.RotationSolverReborn => internalName == CombatPluginPresence.RotationSolver,
-            CombatAutorotation.BossModReborn => internalName == "BossModReborn",
-            _ => false,
-        };
-
     private bool InUse(string internalName) => automator.CombatAutorotation switch
     {
-        CombatAutorotation.WrathCombo => internalName == "WrathCombo"
-            || ((internalName is "BossMod" or "BossModReborn") && IsShown(internalName)),
-        CombatAutorotation.RotationSolverReborn =>
-            internalName == CombatPluginPresence.RotationSolver
-            || ((internalName is "BossMod" or "BossModReborn") && IsShown(internalName)),
+        CombatAutorotation.WrathCombo => internalName is "WrathCombo" or "BossMod",
         CombatAutorotation.BossMod => internalName == "BossMod",
-        CombatAutorotation.BossModReborn => internalName == "BossModReborn",
         _ => false,
     };
 
@@ -123,9 +78,6 @@ public sealed class PluginDependencyStatusRenderer(
             ? (T(translator, "ready"), true, false)
             : (T(translator, "map_loading"), true, true);
     }
-
-    private (string Label, bool Ok, bool Pending) RsrIpcIfReachable(string _, ITranslator translator) =>
-        IpcStatus(rsr.IsAvailable, translator);
 
     private (string Label, bool Ok, bool Pending) BossModIpcIfLoaded(string _, ITranslator translator) =>
         IpcStatus(bossMod.IsAvailable, translator);
@@ -160,8 +112,7 @@ public sealed class PluginDependencyStatusRenderer(
 
     private void DrawActions(DependencyPlugin dependency, ITranslator translator)
     {
-        if (pluginStatus.IsLoaded(dependency.InternalName)
-            || (dependency.InternalName == CombatPluginPresence.RotationSolver && rsr.IsAvailable))
+        if (pluginStatus.IsLoaded(dependency.InternalName))
         {
             return;
         }
@@ -222,9 +173,7 @@ public sealed class PluginDependencyStatusRenderer(
         ITranslator translator,
         Func<string, ITranslator, (string Label, bool Ok, bool Pending)>? ipc)
     {
-        bool loaded = pluginStatus.IsLoaded(internalName);
-        bool rsrReachable = internalName == CombatPluginPresence.RotationSolver && rsr.IsAvailable;
-        if (!loaded && !rsrReachable)
+        if (!pluginStatus.IsLoaded(internalName))
         {
             if (plugin.InstalledPlugins.Any(p => p.InternalName == internalName))
             {

@@ -43,9 +43,7 @@
       "options": {
         "none": "None",
         "wrath_combo": "Wrath Combo + BOCCHI AI",
-        "rotation_solver_reborn": "Rotation Solver Reborn + BOCCHI AI",
-        "boss_mod": "BossMod rotation",
-        "boss_mod_reborn": "BossMod Reborn rotation"
+        "boss_mod": "BossMod rotation"
       }
     },
     "disabled_wrath_occult_options": {

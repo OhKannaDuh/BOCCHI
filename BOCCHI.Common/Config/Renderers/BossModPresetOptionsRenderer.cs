@@ -193,7 +193,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
     }
 
     private static BossModPresetKind PresetKind(CombatAutorotation combat) =>
-        combat is CombatAutorotation.BossMod or CombatAutorotation.BossModReborn
+        combat == CombatAutorotation.BossMod
             ? BossModPresetKind.FullAr
             : BossModPresetKind.MiscAi;
 }

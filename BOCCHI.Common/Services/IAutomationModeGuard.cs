@@ -14,6 +14,8 @@ public enum AutomationMode
 
 public interface IAutomationModeGuard
 {
+    bool RebornBlocksStart();
+
     void EnsureExclusive(AutomationMode mode);
 
     void NotifyTreasureHuntEnded();

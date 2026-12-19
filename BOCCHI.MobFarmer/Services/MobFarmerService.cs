@@ -112,6 +112,11 @@ public class MobFarmerService
             return;
         }
 
+        if (modeGuard.RebornBlocksStart())
+        {
+            return;
+        }
+
         modeGuard.EnsureExclusive(AutomationMode.MobFarmer);
 
         Running = true;

@@ -195,8 +195,8 @@
     },
     "combat_setup": {
       "needs_plugin": "[BOCCHI] 戦闘ローテーションには {plugin} が必要ですが、読み込まれていません。",
-      "wrong_fork": "[BOCCHI] 戦闘ローテーションは {wanted} に設定されていますが、読み込まれているのは {loaded} だけです。",
-      "no_boss_mod": "[BOCCHI] BossMod も BossMod Reborn も無いと、戦闘中にターゲットを選んだり移動したりするものがありません。ローテーションは自分でターゲットした敵だけを攻撃します。"
+      "reborn_loaded": "BossMod Reborn は BOCCHI では使えません。オフにしてから、BossMod を一度オフにしてオンに戻してください。",
+      "no_boss_mod": "[BOCCHI] BossMod が無いと、戦闘中にターゲットを選んだり移動したりするものがありません。ローテーションは自分でターゲットした敵だけを攻撃します。"
     }
   },
   "event_drops": {

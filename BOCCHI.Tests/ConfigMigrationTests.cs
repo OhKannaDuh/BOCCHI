@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using BOCCHI.Common.Config;
 using BOCCHI.Common.Config.Migrations;
 using Newtonsoft.Json.Linq;
 using Xunit;
@@ -142,5 +143,20 @@ public class ConfigMigrationTests
         JObject migrated = new ConfigMigratorV26ToV27().Migrate(config);
 
         Assert.Equal(expected, migrated.SelectToken("UIConfig.Language")!.Value<int>());
+    }
+
+    [Theory]
+    [InlineData(0, CombatAutorotation.None)]
+    [InlineData(1, CombatAutorotation.WrathCombo)]
+    [InlineData(2, CombatAutorotation.WrathCombo)]
+    [InlineData(3, CombatAutorotation.BossMod)]
+    [InlineData(4, CombatAutorotation.BossMod)]
+    public void RemovedCombatPluginsMoveToOneThatStillWorks(int old, CombatAutorotation expected)
+    {
+        JObject config = JObject.Parse($$"""{ "Version": 27, "AutomatorConfig": { "CombatAutorotation": {{old}} } }""");
+
+        JObject migrated = new ConfigMigratorV27ToV28().Migrate(config);
+
+        Assert.Equal((int)expected, migrated.SelectToken("AutomatorConfig.CombatAutorotation")!.Value<int>());
     }
 }

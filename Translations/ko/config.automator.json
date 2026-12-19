@@ -43,9 +43,7 @@
       "options": {
         "none": "없음",
         "wrath_combo": "Wrath Combo + BOCCHI AI",
-        "rotation_solver_reborn": "Rotation Solver Reborn + BOCCHI AI",
-        "boss_mod": "BossMod 로테이션",
-        "boss_mod_reborn": "BossMod Reborn 로테이션"
+        "boss_mod": "BossMod 로테이션"
       }
     },
     "disabled_wrath_occult_options": {

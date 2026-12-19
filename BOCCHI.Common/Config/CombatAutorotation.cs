@@ -8,9 +8,7 @@ public enum CombatAutorotation
 {
     None = 0,
     WrathCombo = 1,
-    RotationSolverReborn = 2,
     BossMod = 3,
-    BossModReborn = 4,
 }
 
 public class CombatAutorotationDisplay(ITranslator<CombatAutorotationDisplay> translator) : IEnumDisplay<CombatAutorotation>
@@ -29,9 +27,7 @@ public static class CombatAutorotationExtensions
     public static string? RequiredPlugin(this CombatAutorotation value) => value switch
     {
         CombatAutorotation.WrathCombo => "WrathCombo",
-        CombatAutorotation.RotationSolverReborn => CombatPluginPresence.RotationSolver,
         CombatAutorotation.BossMod => "BossMod",
-        CombatAutorotation.BossModReborn => "BossModReborn",
         _ => null,
     };
 }

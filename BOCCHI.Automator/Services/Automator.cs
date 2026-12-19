@@ -151,7 +151,7 @@ public class Automator
     public void Toggle()
     {
         bool turningOn = !context.IsIllegalMode;
-        if (turningOn && MissingMappingTheRealm())
+        if (turningOn && (modeGuard.RebornBlocksStart() || MissingMappingTheRealm()))
         {
             return;
         }
@@ -201,7 +201,7 @@ public class Automator
     public void ToggleCompletionist()
     {
         bool turningOn = !context.IsCompletionist;
-        if (turningOn && MissingMappingTheRealm())
+        if (turningOn && (modeGuard.RebornBlocksStart() || MissingMappingTheRealm()))
         {
             return;
         }

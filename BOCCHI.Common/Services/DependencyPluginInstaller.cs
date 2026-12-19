@@ -28,11 +28,7 @@ public static class DependencyPlugins
 
     public static readonly DependencyPlugin WrathCombo = new("Wrath Combo", "WrathCombo", Punish, "https://puni.sh/api/plugins");
 
-    public static readonly DependencyPlugin RotationSolverReborn = new("Rotation Solver Reborn", CombatPluginPresence.RotationSolver);
-
     public static readonly DependencyPlugin BossMod = new("BossMod", "BossMod", Veyn);
-
-    public static readonly DependencyPlugin BossModReborn = new("BossMod Reborn", "BossModReborn");
 }
 
 public sealed class DependencyPluginInstaller(

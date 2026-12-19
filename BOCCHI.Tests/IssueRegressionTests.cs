@@ -284,7 +284,7 @@ public class IssueRegressionTests
     {
         RecordingRotation rotation = new();
         CombatRotationSession session = new([rotation], [], null!, new QuietLog<CombatRotationSession>());
-        session.Prepare(new CombatRotationRecipe(JobRotationBackendKind.RotationSolverReborn, CombatAiKind.None));
+        session.Prepare(new CombatRotationRecipe(JobRotationBackendKind.Wrath, CombatAiKind.None));
         session.Enable(CombatActivity.Fate);
 
         session.Teardown();
@@ -332,7 +332,7 @@ public class IssueRegressionTests
     {
         public List<string> Calls { get; } = [];
 
-        public JobRotationBackendKind Kind => JobRotationBackendKind.RotationSolverReborn;
+        public JobRotationBackendKind Kind => JobRotationBackendKind.Wrath;
 
         public void Prepare(JobRotationSessionOptions options) => Calls.Add("prepare");
 

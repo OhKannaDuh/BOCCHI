@@ -458,6 +458,11 @@ public class TreasureHunterService
             return;
         }
 
+        if (modeGuard.RebornBlocksStart())
+        {
+            return;
+        }
+
         modeGuard.EnsureExclusive(AutomationMode.TreasureHunt);
         ManagedByPotsTreasure = false;
         ManagedByIllegalModeFiller = false;

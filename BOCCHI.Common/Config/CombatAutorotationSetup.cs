@@ -1,5 +1,5 @@
 using Dalamud.Plugin.Services;
-using Ocelot.Ipc.RotationSolverReborn;
+using Ocelot.Ipc.BossMod;
 using Ocelot.Rotation.Services;
 using Ocelot.Services.PluginStatus;
 using Ocelot.Services.Translation;
@@ -15,21 +15,21 @@ public static class CombatAutorotationSetup
             CombatAiKind.MiscAi,
             ManualTargeting: true,
             DisabledOccultOptions: [.. config.DisabledWrathOccultOptions]),
-        CombatAutorotation.RotationSolverReborn => new(
-            JobRotationBackendKind.RotationSolverReborn,
-            CombatAiKind.MiscAi,
-            ManualTargeting: true),
         CombatAutorotation.BossMod => new(JobRotationBackendKind.BossMod, CombatAiKind.None),
-        CombatAutorotation.BossModReborn => new(JobRotationBackendKind.BossModReborn, CombatAiKind.None),
         _ => CombatRotationRecipe.None,
     };
 
     public static bool ValidatePlugins(
         CombatAutorotation value,
         IPluginStatus pluginStatus,
-        IRotationSolverRebornIpc rsr,
         Action<string, (string key, object value)[]> printError)
     {
+        if (pluginStatus.IsLoaded(BossModIpc.RebornPlugin))
+        {
+            printError("reborn_loaded", []);
+            return false;
+        }
+
         switch (value)
         {
             case CombatAutorotation.WrathCombo:
@@ -42,33 +42,14 @@ public static class CombatAutorotationSetup
                 WarnIfBossModMissing(pluginStatus, printError);
                 return true;
 
-            case CombatAutorotation.RotationSolverReborn:
-                if (!CombatPluginPresence.RotationSolverReborn(pluginStatus, rsr))
+            case CombatAutorotation.BossMod:
+                if (!pluginStatus.IsLoaded(JobRotationBackendKeys.BossMod))
                 {
-                    printError("needs_plugin", [("plugin", "Rotation Solver Reborn")]);
+                    printError("needs_plugin", [("plugin", "BossMod")]);
                     return false;
                 }
 
-                WarnIfBossModMissing(pluginStatus, printError);
                 return true;
-
-            case CombatAutorotation.BossMod:
-                return ValidateBossModFork(
-                    pluginStatus,
-                    printError,
-                    required: JobRotationBackendKeys.BossMod,
-                    other: JobRotationBackendKeys.BossModReborn,
-                    requiredLabel: "BossMod",
-                    otherLabel: "BossMod Reborn");
-
-            case CombatAutorotation.BossModReborn:
-                return ValidateBossModFork(
-                    pluginStatus,
-                    printError,
-                    required: JobRotationBackendKeys.BossModReborn,
-                    other: JobRotationBackendKeys.BossMod,
-                    requiredLabel: "BossMod Reborn",
-                    otherLabel: "BossMod");
 
             default:
                 return false;
@@ -78,35 +59,9 @@ public static class CombatAutorotationSetup
     public static void PrintError(IChatGui chat, UIConfig ui, ITranslator translator, string key, (string key, object value)[] args) =>
         BocchiChat.PrintError(chat, ui, translator.T($"windows.main.automation.combat_setup.{key}", args));
 
-    private static bool ValidateBossModFork(
-        IPluginStatus pluginStatus,
-        Action<string, (string key, object value)[]> printError,
-        string required,
-        string other,
-        string requiredLabel,
-        string otherLabel)
-    {
-        if (pluginStatus.IsLoaded(required))
-        {
-            return true;
-        }
-
-        if (pluginStatus.IsLoaded(other))
-        {
-            printError("wrong_fork", [("wanted", requiredLabel), ("loaded", otherLabel)]);
-        }
-        else
-        {
-            printError("needs_plugin", [("plugin", requiredLabel)]);
-        }
-
-        return false;
-    }
-
     private static void WarnIfBossModMissing(IPluginStatus pluginStatus, Action<string, (string key, object value)[]> printError)
     {
-        if (!pluginStatus.IsLoaded(JobRotationBackendKeys.BossMod)
-            && !pluginStatus.IsLoaded(JobRotationBackendKeys.BossModReborn))
+        if (!pluginStatus.IsLoaded(JobRotationBackendKeys.BossMod))
         {
             printError("no_boss_mod", []);
         }

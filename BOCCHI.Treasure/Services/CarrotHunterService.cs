@@ -138,6 +138,11 @@ public sealed class CarrotHunterService
             return;
         }
 
+        if (modeGuard.RebornBlocksStart())
+        {
+            return;
+        }
+
         Start(managed: false);
     }
 

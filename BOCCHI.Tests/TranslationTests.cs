@@ -143,7 +143,7 @@ public class TranslationTests
                 .Select(v => $"windows.main.treasure.coffer_names.{v.ToString().ToSnakeCase()}"))
             .Concat(new[] { "already_applying", "not_in_occult_crescent", "no_knowledge_crystal", "outside_buff_circle" }
                 .Select(r => $"windows.main.buffs.disabled.{r}"))
-            .Concat(new[] { "needs_plugin", "wrong_fork", "no_boss_mod" }
+            .Concat(new[] { "needs_plugin", "reborn_loaded", "no_boss_mod" }
                 .Select(k => $"windows.main.automation.combat_setup.{k}"));
 
         Assert.Empty(keys.Where(k => !Texts.Value["en"].ContainsKey(k)));

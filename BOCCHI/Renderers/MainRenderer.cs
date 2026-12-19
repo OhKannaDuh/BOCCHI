@@ -10,8 +10,8 @@ using Dalamud.Interface.Utility.Raii;
 using Genesis;
 using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Config;
+using Ocelot.Ipc.BossMod;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.RotationSolverReborn;
 using Ocelot.Rotation.Services;
 using Ocelot.Services.PluginStatus;
 using Ocelot.Services.Translation;
@@ -31,7 +31,6 @@ public class MainRenderer
     IConfigWindow configWindow,
     IMappingTheRealmIpc mtr,
     IPluginStatus pluginStatus,
-    IRotationSolverRebornIpc rsr,
     AutomatorConfig automatorConfig,
     MobFarmerConfig mobFarmerConfig,
     IConfigRenderer configRenderer,
@@ -289,6 +288,13 @@ public class MainRenderer
 
     private void DrawMissingPlugin(MainWindowSection tab)
     {
+        if (pluginStatus.IsLoaded(BossModIpc.RebornPlugin))
+        {
+            BocchiUi.WarnWrapped(translator.T(".automation.combat_setup.reborn_loaded"));
+            ImGui.Spacing();
+            return;
+        }
+
         if (MissingPlugin(tab) is not { } missing)
         {
             return;
@@ -319,9 +325,7 @@ public class MainRenderer
         return automatorConfig.CombatAutorotation switch
         {
             CombatAutorotation.WrathCombo when !pluginStatus.IsLoaded(JobRotationBackendKeys.Wrath) => "Wrath Combo",
-            CombatAutorotation.RotationSolverReborn when !CombatPluginPresence.RotationSolverReborn(pluginStatus, rsr) => "Rotation Solver Reborn",
             CombatAutorotation.BossMod when !pluginStatus.IsLoaded(JobRotationBackendKeys.BossMod) => "BossMod",
-            CombatAutorotation.BossModReborn when !pluginStatus.IsLoaded(JobRotationBackendKeys.BossModReborn) => "BossMod Reborn",
             _ => null,
         };
     }

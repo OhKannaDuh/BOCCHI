@@ -101,6 +101,11 @@ public class PotsTreasureService
             return;
         }
 
+        if (modeGuard.RebornBlocksStart())
+        {
+            return;
+        }
+
         if (!hunter.IsTravelAvailable)
         {
             BocchiChat.PrintError(chat, uiConfig, translator.T(".automation.pots_treasure.requires_travel"));

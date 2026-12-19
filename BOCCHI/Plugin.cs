@@ -98,7 +98,7 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
         services.AddSingleton<UILanguageDisplay>();
         services.AddSingleton<UILanguageFilter>();
         services.AddSingleton<CombatAutorotationDisplay>();
-        services.AddSingleton<CombatAutorotationFilter>();
+        services.AddSingleton<NoOpFilter<CombatAutorotation>>();
         services.AddSingleton<AutoRepairMethodDisplay>();
         services.AddSingleton<NoOpFilter<AutoRepairMethod>>();
         services.AddSingleton<IFieldRenderer<TriageRaiseJobAttribute>, TriageRaiseJobRenderer>();

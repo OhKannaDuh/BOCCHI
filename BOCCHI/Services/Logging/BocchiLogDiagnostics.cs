@@ -52,8 +52,7 @@ public sealed class BocchiLogDiagnostics
         string wrath = Status("WrathCombo");
         string bossMod = Status("BossMod");
         string bossModReborn = Status("BossModReborn");
-        string rsr = Status(CombatPluginPresence.RotationSolver);
-        sb.AppendLine($"Plugins: WrathCombo={wrath} BossMod={bossMod} BossModReborn={bossModReborn} RSR={rsr}");
+        sb.AppendLine($"Plugins: WrathCombo={wrath} BossMod={bossMod} BossModReborn={bossModReborn}");
 
         bool shopping =
             Automator.SuspendedForShopping

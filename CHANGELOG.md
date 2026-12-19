@@ -16,6 +16,10 @@
 - vnavmesh is no longer needed for BOCCHI
 - Mob Farmer gives up sooner on enemies it can't get to
 
+### Combat
+- Combat now works with Wrath Combo or BossMod only. If you used another rotation plugin, check "Combat rotation" in the settings
+- Modes no longer start while another version of BossMod is loaded; BOCCHI tells you which plugin to turn off
+
 ### Fixed
 - Auto shopping no longer keeps teleporting you back to camp when there is nothing left to buy
 - Ninja Hide no longer takes you off your mount while enemies are chasing you

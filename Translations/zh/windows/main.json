@@ -195,8 +195,8 @@
     },
     "combat_setup": {
       "needs_plugin": "[BOCCHI] 战斗循环需要 {plugin}，但该插件未加载。",
-      "wrong_fork": "[BOCCHI] 战斗循环设为 {wanted}，但只加载了 {loaded}。",
-      "no_boss_mod": "[BOCCHI] 没有 BossMod 或 BossMod Reborn 时，战斗中没有任何东西会帮你选目标或移动，循环只会攻击你自己选中的目标。"
+      "reborn_loaded": "BossMod Reborn 不能与 BOCCHI 一起使用。请先关闭它，再将 BossMod 关闭并重新开启。",
+      "no_boss_mod": "[BOCCHI] 没有 BossMod 时，战斗中没有任何东西会帮你选目标或移动，循环只会攻击你自己选中的目标。"
     }
   },
   "event_drops": {

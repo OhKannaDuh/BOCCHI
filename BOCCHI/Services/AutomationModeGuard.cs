@@ -9,8 +9,10 @@ using BOCCHI.Services.Shopping;
 using BOCCHI.Treasure.Services;
 using Dalamud.Plugin.Services;
 using Ocelot.Chain;
+using Ocelot.Ipc.BossMod;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Services.Pathfinding;
+using Ocelot.Services.PluginStatus;
 using Ocelot.Services.Translation;
 using Ocelot.Windows;
 
@@ -27,6 +29,7 @@ public class AutomationModeGuard
     IBuffRunner buffRunner,
     IPathfinder pathfinder,
     IMappingTheRealmIpc mtr,
+    IPluginStatus pluginStatus,
     IChainManager chains,
     IChatGui chat,
     UIConfig uiConfig,
@@ -49,6 +52,17 @@ public class AutomationModeGuard
     private bool treasurePausedForShopping;
 
     private bool carrotPausedForShopping;
+
+    public bool RebornBlocksStart()
+    {
+        if (!pluginStatus.IsLoaded(BossModIpc.RebornPlugin))
+        {
+            return false;
+        }
+
+        BocchiChat.PrintError(chat, uiConfig, translator.T(".automation.combat_setup.reborn_loaded"));
+        return true;
+    }
 
     public void EnsureExclusive(AutomationMode mode)
     {

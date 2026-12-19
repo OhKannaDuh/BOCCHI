@@ -195,8 +195,8 @@
     },
     "combat_setup": {
       "needs_plugin": "[BOCCHI] 전투 로테이션에 {plugin}이(가) 필요하지만 불러와지지 않았습니다.",
-      "wrong_fork": "[BOCCHI] 전투 로테이션이 {wanted}(으)로 설정되어 있지만 {loaded}만 불러와져 있습니다.",
-      "no_boss_mod": "[BOCCHI] BossMod나 BossMod Reborn이 없으면 전투 중에 대상을 고르거나 이동해 주는 것이 없습니다. 로테이션은 직접 대상으로 지정한 적만 공격합니다."
+      "reborn_loaded": "BossMod Reborn은 BOCCHI와 함께 쓸 수 없습니다. BossMod Reborn을 끈 다음 BossMod를 껐다가 다시 켜세요.",
+      "no_boss_mod": "[BOCCHI] BossMod가 없으면 전투 중에 대상을 고르거나 이동해 주는 것이 없습니다. 로테이션은 직접 대상으로 지정한 적만 공격합니다."
     }
   },
   "event_drops": {

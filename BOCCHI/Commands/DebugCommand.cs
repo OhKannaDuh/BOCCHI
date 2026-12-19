@@ -485,7 +485,7 @@ public unsafe class DebugCommand
 
         if (!bossModMiscAi.TryEnsurePresets(out string? storedJson))
         {
-            BocchiChat.PrintError(chat, uiConfig, "Failed to create BOCCHI AI preset (is BossMod / BMR loaded?)");
+            BocchiChat.PrintError(chat, uiConfig, "Failed to create BOCCHI AI preset (is BossMod loaded?)");
             return;
         }
 

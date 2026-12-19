@@ -1,7 +1,6 @@
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.SupportJobs;
 using Dalamud.Plugin.Services;
-using Ocelot.Ipc.RotationSolverReborn;
 using Ocelot.Rotation.Services;
 using Ocelot.Services.PlayerState;
 using Ocelot.Services.PluginStatus;
@@ -16,7 +15,6 @@ public sealed class FarmerCombatController(
     IPlayer player,
     IChatGui chat,
     IPluginStatus pluginStatus,
-    IRotationSolverRebornIpc rsr,
     ISupportJobFactory supportJobs,
     ITranslator<FarmerCombatController> translator
 ) : IFarmerCombatController
@@ -31,7 +29,6 @@ public sealed class FarmerCombatController(
             || !CombatAutorotationSetup.ValidatePlugins(
                 automatorConfig.CombatAutorotation,
                 pluginStatus,
-                rsr,
                 (key, args) => CombatAutorotationSetup.PrintError(chat, uiConfig, translator, key, args)))
         {
             session.Teardown();
@@ -53,7 +50,7 @@ public sealed class FarmerCombatController(
         }
 
         nextPrepareRetryUtc = DateTime.UtcNow.AddSeconds(2);
-        if (!CombatAutorotationSetup.ValidatePlugins(automatorConfig.CombatAutorotation, pluginStatus, rsr, (_, _) => { }))
+        if (!CombatAutorotationSetup.ValidatePlugins(automatorConfig.CombatAutorotation, pluginStatus, (_, _) => { }))
         {
             return false;
         }

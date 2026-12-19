@@ -129,6 +129,18 @@ public class GameBehaviourTests
     }
 
     [Fact]
+    public void MobFarmerDoesNotStartWhileRebornIsLoaded()
+    {
+        RecordingCombat combat = new();
+        MobFarmerService farmer = Farmer(combat, () => FarmerPhase.Waiting, rebornLoaded: true);
+
+        farmer.Toggle();
+
+        Assert.False(farmer.Running);
+        Assert.Empty(combat.Calls);
+    }
+
+    [Fact]
     public void MobFarmerOnlyRunsTheRotationToTagAnEnemyUntilTheFight()
     {
         FarmerPhase phase = FarmerPhase.Gathering;
@@ -358,7 +370,7 @@ public class GameBehaviourTests
         Assert.Equal(expectedX, session.Origin.X);
     }
 
-    private static MobFarmerService Farmer(RecordingCombat combat, Func<FarmerPhase> phase)
+    private static MobFarmerService Farmer(RecordingCombat combat, Func<FarmerPhase> phase, bool rebornLoaded = false)
     {
         IStateMachine<FarmerPhase> machine = StandIn.For<IStateMachine<FarmerPhase>>(m => m.Answers("State", _ => phase()));
         IPlayer player = StandIn.For<IPlayer>();
@@ -372,7 +384,7 @@ public class GameBehaviourTests
             StandIn.For<ICondition>(),
             new UIConfig(),
             StandIn.For<ITranslator<MainWindow>>(),
-            StandIn.For<IAutomationModeGuard>(),
+            StandIn.For<IAutomationModeGuard>(g => g.Answers("RebornBlocksStart", rebornLoaded)),
             combat,
             new FarmerSpotSession(new MobFarmerConfig(), player, StandIn.For<IObjectTable>(), StandIn.For<IPartyList>(), StandIn.For<IClientState>()),
             new QuietLog<MobFarmerService>());

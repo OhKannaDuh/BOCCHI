@@ -3,7 +3,6 @@ using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.SupportJobs;
 using BOCCHI.Common.Services;
 using Dalamud.Plugin.Services;
-using Ocelot.Ipc.RotationSolverReborn;
 using Ocelot.Rotation.Services;
 using Ocelot.Services.Logger;
 using Ocelot.Services.PlayerState;
@@ -21,7 +20,6 @@ public class AutoRotationController(
     ICriticalEncounterContext criticalEncounters,
     IFateContext fates,
     IPluginStatus pluginStatus,
-    IRotationSolverRebornIpc rsr,
     ISupportJobFactory supportJobs,
     IAutomatorMemory memory,
     ILogger<AutoRotationController> logger,
@@ -45,7 +43,6 @@ public class AutoRotationController(
             || !CombatAutorotationSetup.ValidatePlugins(
                 config.CombatAutorotation,
                 pluginStatus,
-                rsr,
                 (key, args) => CombatAutorotationSetup.PrintError(chat, uiConfig, translator, key, args)))
         {
             session.Teardown();
@@ -132,7 +129,7 @@ public class AutoRotationController(
         }
 
         nextPrepareRetryUtc = DateTime.UtcNow.AddSeconds(2);
-        if (!CombatAutorotationSetup.ValidatePlugins(config.CombatAutorotation, pluginStatus, rsr, (_, _) => { }))
+        if (!CombatAutorotationSetup.ValidatePlugins(config.CombatAutorotation, pluginStatus, (_, _) => { }))
         {
             return;
         }
@@ -151,7 +148,6 @@ public class AutoRotationController(
             return;
         }
 
-        // Re-issuing Enable every tick made RSR flip Targeting between Henched and Off in FATEs.
         if (lastEnabledActivity == activity)
         {
             return;

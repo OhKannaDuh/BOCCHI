@@ -195,8 +195,8 @@
     },
     "combat_setup": {
       "needs_plugin": "[BOCCHI] Combat rotation needs {plugin}, but that plugin is not loaded.",
-      "wrong_fork": "[BOCCHI] Combat rotation is set to {wanted}, but only {loaded} is loaded.",
-      "no_boss_mod": "[BOCCHI] Without BossMod or BossMod Reborn, nothing picks targets or moves you in fights — your rotation only attacks what you target yourself."
+      "reborn_loaded": "BossMod Reborn doesn't work with BOCCHI. Turn it off, then turn BossMod off and on again.",
+      "no_boss_mod": "[BOCCHI] Without BossMod, nothing picks targets or moves you in fights — your rotation only attacks what you target yourself."
     }
   },
   "event_drops": {

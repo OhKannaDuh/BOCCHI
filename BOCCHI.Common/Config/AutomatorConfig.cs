@@ -34,7 +34,7 @@ public class AutomatorConfig : IAutoConfig
     [Checkbox(Order = 6, Indent = 1, Section = "activities")]
     public bool LeaveEngagedFateForCriticalEncounter { get; set; } = false;
 
-    [EnumSelect<CombatAutorotation, CombatAutorotationDisplay, CombatAutorotationFilter>(Order = 7, Section = "combat")]
+    [EnumSelectDisplay<CombatAutorotation, CombatAutorotationDisplay>(Order = 7, Section = "combat")]
     public CombatAutorotation CombatAutorotation { get; set; } = CombatAutorotation.WrathCombo;
 
     [WrathOccultOptionBlacklist(Order = 7, Indent = 1, Requires = nameof(UsesWrathCombo), Section = "combat")]
