@@ -12,7 +12,7 @@ using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using Ocelot.Extensions;
-using Ocelot.Ipc.VNavmesh;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Services.Logger;
 using System.Numerics;
 
@@ -28,7 +28,7 @@ public class PathCalculator
     IFramework framework,
     ICondition conditions,
     CriticalEncounterGeometry geometry,
-    IVNavmeshIpc vnav,
+    IMappingTheRealmIpc mtr,
     ILogger<PathCalculator> logger
 ) : IPathCalculator
 {
@@ -99,14 +99,12 @@ public class PathCalculator
         Vector3? ceWaitCenter = null;
         float ceStandRadius = 0f;
         int ceId = 0;
-        Vector3 ceStaging = pathGoal;
         if (goal.GoalType is CriticalEncounterGoal ceGoalForRadius)
         {
             ceId = ceGoalForRadius.id.Value;
             ActivityData? authoredCe = zone.GetCriticalEncounterData()
                 .FirstOrDefault(a => a.Id == ceId);
             Vector3 authoredStaging = authoredCe?.Position ?? pathGoal;
-            ceStaging = authoredStaging;
             if (geometry.TryGet(ceGoalForRadius.id.Value, out string resolveDetail) is { } area)
             {
                 ceShape = NavigationConstants.ResolveCriticalEncounterShape(
@@ -192,16 +190,6 @@ public class PathCalculator
                         from,
                         out Vector3 pathTarget))
                 {
-                    if (CriticalEncounterPathOverrides.TryGetApproachVias(
-                            zone.ZoneId,
-                            ceId,
-                            from,
-                            ceStaging,
-                            out IReadOnlyList<Vector3> vias))
-                    {
-                        InsertPathfindBeforeLast(resolvedSteps, vias, NavigationConstants.EventArrivalRadius);
-                    }
-
                     RewriteLastPathfind(resolvedSteps, pathTarget);
                 }
                 else
@@ -215,7 +203,7 @@ public class PathCalculator
             }
             catch (Exception ex)
             {
-                // vnavmesh can throw here; keep the planned route instead of failing.
+                // Keep the planned route instead of failing.
                 logger.Warning(
                     ex,
                     "CE approach rewrite failed — keeping planned path toward {Goal:F0}",
@@ -223,14 +211,14 @@ public class PathCalculator
             }
         }
 
-        // MTR finds no ground at some FATE centres (A Delicate Balance); without a wider second try the FATE is skipped.
+        // MTR finds no ground at some FATE centres (A Delicate Balance); without a partial route the FATE is skipped.
         if (goal.GoalType is FateGoal && potPrepositionStandOff == null
             && resolvedSteps.FindLastIndex(step => step.PathStepData is Pathfind) is var last and >= 0
             && resolvedSteps[last].PathStepData is Pathfind travel)
         {
             resolvedSteps[last] = new PathStep
             {
-                PathStepData = travel with { RetryRange = NavigationConstants.FateRetryArrivalRadius },
+                PathStepData = travel with { PartialWithin = NavigationConstants.FatePartialArrivalRadius },
                 Kind = PathStepKind.Pathfind,
             };
         }
@@ -283,12 +271,12 @@ public class PathCalculator
         Vector3 player,
         out Vector3 pathTarget)
     {
-        if (TreasurePathing.TrySnapToNavmesh(approach, player.Y, vnav, out pathTarget))
+        if (TreasurePathing.TrySnapToNavmesh(approach, player.Y, mtr, out pathTarget))
         {
             return true;
         }
 
-        if (TreasurePathing.TrySnapToNavmesh(waitCenter, player.Y, vnav, out pathTarget))
+        if (TreasurePathing.TrySnapToNavmesh(waitCenter, player.Y, mtr, out pathTarget))
         {
             logger.Debug(
                 "CE approach off-mesh at {Approach:F0} — using snapped wait centre {Center:F0}",
@@ -297,7 +285,7 @@ public class PathCalculator
             return true;
         }
 
-        if (TreasurePathing.TrySnapToNavmesh(pathGoal, player.Y, vnav, out pathTarget))
+        if (TreasurePathing.TrySnapToNavmesh(pathGoal, player.Y, mtr, out pathTarget))
         {
             logger.Debug(
                 "CE approach off-mesh at {Approach:F0} — using snapped path goal {Goal:F0}",
@@ -308,20 +296,6 @@ public class PathCalculator
 
         pathTarget = default;
         return false;
-    }
-
-    private static void InsertPathfindBeforeLast(List<PathStep> steps, IReadOnlyList<Vector3> vias, float range)
-    {
-        int lastPathfind = steps.FindLastIndex(step => step.PathStepData is Pathfind);
-        if (lastPathfind < 0)
-        {
-            return;
-        }
-
-        foreach (Vector3 via in vias)
-        {
-            steps.Insert(lastPathfind, PathStep.Pathfind(via, range));
-        }
     }
 
     private static void RewriteLastPathfind(List<PathStep> steps, Vector3 destination)

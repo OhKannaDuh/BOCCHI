@@ -31,7 +31,7 @@ public sealed class BocchiReport
 {
     private const int ReportsKept = 10;
 
-    private static readonly string[] AlwaysLogged = ["BOCCHI", "MappingTheRealm", "vnavmesh"];
+    private static readonly string[] AlwaysLogged = ["BOCCHI", "MappingTheRealm"];
 
     private int saving;
 

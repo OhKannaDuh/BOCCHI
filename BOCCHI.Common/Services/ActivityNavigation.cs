@@ -2,7 +2,6 @@ using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services.Paths;
 using Ocelot.Chain;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
@@ -16,7 +15,6 @@ public class ActivityNavigation
     IChainManager manager,
     IZoneProvider zones,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IMappingTheRealmIpc mtr,
     IPlayer player,
     CriticalEncounterGeometry geometry,
@@ -27,7 +25,7 @@ public class ActivityNavigation
 
     private Task<ChainResult>? travel;
 
-    public bool CanPathfind => vnav.IsNavmeshReady() && mtr.IsAvailable;
+    public bool CanPathfind => mtr.IsMeshReady();
 
     public bool IsBusy => travel is { IsCompleted: false };
 
@@ -75,8 +73,6 @@ public class ActivityNavigation
         travel = manager.Manage(MappingTheRealmRoute.Build(
             chains.Create($"{ChainPrefix}Path::{id}"),
             mtr,
-            pathfinder,
-            vnav,
             logger,
             zones.GetZone().TerritoryType,
             approach,

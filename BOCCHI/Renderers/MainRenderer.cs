@@ -12,7 +12,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Config;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.RotationSolverReborn;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Rotation.Services;
 using Ocelot.Services.PluginStatus;
 using Ocelot.Services.Translation;
@@ -30,7 +29,6 @@ public class MainRenderer
     IPotCycleTracker potCycle,
     OperationalStatusBar statusBar,
     IConfigWindow configWindow,
-    IVNavmeshIpc vnav,
     IMappingTheRealmIpc mtr,
     IPluginStatus pluginStatus,
     IRotationSolverRebornIpc rsr,
@@ -308,11 +306,6 @@ public class MainRenderer
 
     private string? MissingPlugin(MainWindowSection tab)
     {
-        if (!vnav.IsAvailable())
-        {
-            return "vnavmesh";
-        }
-
         if (!mtr.IsAvailable)
         {
             return "MappingTheRealm";

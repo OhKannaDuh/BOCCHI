@@ -189,7 +189,7 @@ public class OperationalStatusBar
                 StandaloneTreasureHuntActive && !hunter.ManagedByMobFarmer,
                 hunter.Toggle,
                 ".treasure.start_hunt_tooltip",
-                ManagedHunt() ?? (carrotHunter.Running ? ".treasure.managed_by_carrot" : TravelBlocked(hunter.IsVnavAvailable, hunter.IsVnavReady))),
+                ManagedHunt() ?? (carrotHunter.Running ? ".treasure.managed_by_carrot" : TravelBlocked(hunter.IsTravelAvailable, hunter.IsTravelReady))),
             new ModeAction(
                 ".status.carrot_hunt",
                 ".treasure.start_carrot_hunt",
@@ -197,7 +197,7 @@ public class OperationalStatusBar
                 CarrotHuntActive,
                 carrotHunter.Toggle,
                 ".treasure.carrot_hunt_description",
-                ManagedHunt() ?? (hunter.Running ? ".treasure.hunt_running" : TravelBlocked(carrotHunter.IsVnavAvailable, carrotHunter.IsVnavReady))),
+                ManagedHunt() ?? (hunter.Running ? ".treasure.hunt_running" : TravelBlocked(carrotHunter.IsTravelAvailable, carrotHunter.IsTravelReady))),
         ],
         MainWindowSection.MobFarmer =>
         [
@@ -244,7 +244,7 @@ public class OperationalStatusBar
         : null;
 
     private static string? TravelBlocked(bool available, bool ready) =>
-        !available ? ".treasure.requires_vnav" : ready ? null : ".treasure.waiting_navmesh";
+        !available ? ".treasure.requires_travel" : ready ? null : ".treasure.waiting_navmesh";
 
     private void DrawPots()
     {

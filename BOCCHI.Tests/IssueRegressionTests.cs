@@ -9,7 +9,6 @@ using BOCCHI.Services.Shopping;
 using BOCCHI.Treasure.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 using BOCCHI.Common.Data.Aethernet;
@@ -63,7 +62,6 @@ public class IssueRegressionTests
             player,
             conditions,
             new TreasureConfig(),
-            StandIn.For<IVNavmeshIpc>(),
             StandIn.For<IPathfinder>(),
             log);
         typeof(NinjaHideTravelGate).GetProperty(nameof(NinjaHideTravelGate.Required))!.SetValue(gate, true);

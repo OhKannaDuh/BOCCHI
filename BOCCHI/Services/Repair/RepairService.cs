@@ -4,9 +4,9 @@ using BOCCHI.Common.Steps;
 using Dalamud.Plugin.Services;
 using ECommons;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using Ocelot.Ipc.VNavmesh;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Ocelot.Chain;
+using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 
 namespace BOCCHI.Services.Repair;
@@ -17,7 +17,7 @@ public class RepairService(
     IObjectTable objects,
     IDataManager data,
     IPlayer player,
-    IVNavmeshIpc vnav,
+    IPathfinder pathfinder,
     IPluginLog log
 ) : IRepairService
 {
@@ -25,7 +25,7 @@ public class RepairService(
 
     public unsafe void CleanUpAfterFailure()
     {
-        vnav.Stop();
+        pathfinder.Stop();
         foreach (string name in RepairWindows)
         {
             if (GenericHelpers.TryGetAddonByName(name, out AtkUnitBase* addon) && addon->IsVisible)

@@ -18,7 +18,6 @@ using Ocelot.Chain;
 using Ocelot.Config;
 using Ocelot.Extensions;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
@@ -35,7 +34,6 @@ public class TreasureHunterService
 (
     TreasureConfig config,
     IZoneProvider zones,
-    IVNavmeshIpc vnav,
     IMappingTheRealmIpc mtr,
     IPathfinder pathfinder,
     IChainFactory chains,
@@ -147,9 +145,9 @@ public class TreasureHunterService
             if (EzThrottler.Throttle("TreasureHunt::IdlePaused", 60000))
             {
                 log.Debug(
-                    "Treasure hunt idle: Paused step={Step} vnavRunning={Vnav} mounted={Mounted}",
+                    "Treasure hunt idle: Paused step={Step} travelling={Travelling} mounted={Mounted}",
                     DescribeCurrentStep(),
-                    vnav.IsRunning(),
+                    travelLeg.IsRunning,
                     conditions[ConditionFlag.Mounted]);
             }
 
@@ -190,11 +188,11 @@ public class TreasureHunterService
             return;
         }
 
-        if (!IsVnavReady)
+        if (!IsTravelReady)
         {
-            if (EzThrottler.Throttle("TreasureHunt::IdleNoVnav", 60000))
+            if (EzThrottler.Throttle("TreasureHunt::IdleNoMesh", 60000))
             {
-                log.Debug("Treasure hunt idle: vnavmesh not ready");
+                log.Debug("Treasure hunt idle: map not ready");
             }
 
             return;
@@ -448,9 +446,9 @@ public class TreasureHunterService
 
     public bool ManagedByMobFarmer { get; set; }
 
-    public bool IsVnavAvailable => vnav.IsAvailable();
+    public bool IsTravelAvailable => mtr.IsAvailable;
 
-    public bool IsVnavReady => vnav.IsNavmeshReady() && mtr.IsAvailable;
+    public bool IsTravelReady => mtr.IsMeshReady();
 
     public void Toggle()
     {
@@ -486,7 +484,7 @@ public class TreasureHunterService
 
     public bool RecalculateRoute()
     {
-        if (!Running || Paused || !IsVnavReady)
+        if (!Running || Paused || !IsTravelReady)
         {
             return false;
         }
@@ -629,9 +627,9 @@ public class TreasureHunterService
         ninjaHide.EndStealthForInteract(keepNinjaWhileThreatened: false);
         stopwatch.Stop();
         log.Debug(
-            "Treasure hunt Pause step={Step} vnavRunning={Vnav}",
+            "Treasure hunt Pause step={Step} travelling={Travelling}",
             DescribeCurrentStep(),
-            vnav.IsRunning());
+            travelLeg.IsRunning);
     }
 
     public void Resume()
@@ -766,7 +764,6 @@ public class TreasureHunterService
     {
         chainManager.CancelWhere(name => name.StartsWith("TreasureHunt", StringComparison.Ordinal));
         pathfinder.Stop();
-        vnav.Stop();
         activeChain = null;
         travelLeg.Cancel();
         campReturn.Detach();
@@ -1329,7 +1326,7 @@ public class TreasureHunterService
             return false;
         }
 
-        vnav.Stop();
+        pathfinder.Stop();
         return true;
     }
 
@@ -1342,14 +1339,7 @@ public class TreasureHunterService
             return false;
         }
 
-        IZone zone = zones.GetZone();
-        CampReturnSession.TickResult result = campReturn.Tick(blockedFromReturn: conditions[ConditionFlag.InCombat],
-            waitForPathfindIdleOnArrive: true,
-            onCombatWalk: () =>
-            {
-                SprintAssist.MaybeCast(mtr.GetMovement().UseSprint, zone.IsInBasecamp());
-                log.Debug("Treasure hunt: in combat after last coffer — walking toward camp until Return is usable");
-            });
+        CampReturnSession.TickResult result = campReturn.Tick(blockedFromReturn: conditions[ConditionFlag.InCombat]);
 
         if (result == CampReturnSession.TickResult.Failed && ++hopFailures >= MaxHopFailures)
         {
@@ -1421,8 +1411,7 @@ public class TreasureHunterService
 
     private void LogCofferWait(uint nodeId, string reason)
     {
-        if (!vnav.IsRunning() && !vnav.IsPathfinding() && !travelLeg.IsRunning
-            && EzThrottler.Throttle("TreasureHunt::CofferWait", 3000))
+        if (!travelLeg.IsRunning && EzThrottler.Throttle("TreasureHunt::CofferWait", 3000))
         {
             log.Debug("Treasure hunt: holding at coffer {NodeId}: {Reason}", nodeId, reason);
         }

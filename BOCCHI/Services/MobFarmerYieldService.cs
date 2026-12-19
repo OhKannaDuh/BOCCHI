@@ -441,7 +441,7 @@ public sealed class MobFarmerYieldService
             return false;
         }
 
-        if (!hunter.IsVnavAvailable || !hunter.IsVnavReady)
+        if (!hunter.IsTravelAvailable || !hunter.IsTravelReady)
         {
             return false;
         }

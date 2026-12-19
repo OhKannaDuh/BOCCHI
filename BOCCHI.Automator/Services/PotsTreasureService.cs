@@ -101,9 +101,9 @@ public class PotsTreasureService
             return;
         }
 
-        if (!hunter.IsVnavAvailable)
+        if (!hunter.IsTravelAvailable)
         {
-            BocchiChat.PrintError(chat, uiConfig, translator.T(".automation.pots_treasure.requires_vnav"));
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".automation.pots_treasure.requires_travel"));
             return;
         }
 
@@ -135,9 +135,9 @@ public class PotsTreasureService
             return true;
         }
 
-        if (!hunter.IsVnavAvailable)
+        if (!hunter.IsTravelAvailable)
         {
-            BocchiChat.PrintError(chat, uiConfig, translator.T(".automation.pots_treasure.requires_vnav"));
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".automation.pots_treasure.requires_travel"));
             return false;
         }
 
@@ -160,9 +160,9 @@ public class PotsTreasureService
             return true;
         }
 
-        if (!hunter.IsVnavAvailable)
+        if (!hunter.IsTravelAvailable)
         {
-            BocchiChat.PrintError(chat, uiConfig, translator.T(".automation.pots_treasure.requires_vnav"));
+            BocchiChat.PrintError(chat, uiConfig, translator.T(".automation.pots_treasure.requires_travel"));
             return false;
         }
 
@@ -421,7 +421,7 @@ public class PotsTreasureService
         automator.SetSuspendedForTreasure(true);
         hunter.ManagedByPotsTreasure = true;
 
-        if (!hunter.IsVnavReady)
+        if (!hunter.IsTravelReady)
         {
             return;
         }
@@ -472,7 +472,7 @@ public class PotsTreasureService
         ensuredPotFateId = 0;
         automator.SetSuspendedForTreasure(true);
 
-        if (!hunter.IsVnavReady)
+        if (!hunter.IsTravelReady)
         {
             return;
         }

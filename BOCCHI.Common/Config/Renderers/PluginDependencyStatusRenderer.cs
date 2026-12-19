@@ -11,7 +11,6 @@ using Ocelot.Config.Renderers;
 using Ocelot.Ipc.BossMod;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.RotationSolverReborn;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.PluginStatus;
 using Ocelot.Services.Translation;
 
@@ -20,7 +19,6 @@ namespace BOCCHI.Common.Config.Renderers;
 public sealed class PluginDependencyStatusRenderer(
     IDalamudPluginInterface plugin,
     IPluginStatus pluginStatus,
-    IVNavmeshIpc vnav,
     IBossModIpc bossMod,
     IMappingTheRealmIpc mtr,
     IKnightshopperIpc knightshopper,
@@ -38,8 +36,7 @@ public sealed class PluginDependencyStatusRenderer(
 
         BocchiUi.SectionTitle(T(translator, "required"));
         ImGui.Spacing();
-        Draw(T(translator, "vnavmesh_name"), DependencyPlugins.VNavmesh, translator, VnavStatus);
-        Draw("MappingTheRealm", DependencyPlugins.MappingTheRealm, translator, (_, t) => IpcStatus(mtr.IsAvailable, t));
+        Draw("MappingTheRealm", DependencyPlugins.MappingTheRealm, translator, TravelStatus);
 
         ImGui.Spacing();
         BocchiUi.SectionTitle(T(translator, "shopping"));
@@ -115,14 +112,14 @@ public sealed class PluginDependencyStatusRenderer(
         _ => false,
     };
 
-    private (string Label, bool Ok, bool Pending) VnavStatus(string _, ITranslator translator)
+    private (string Label, bool Ok, bool Pending) TravelStatus(string _, ITranslator translator)
     {
-        if (!vnav.IsAvailable())
+        if (!mtr.IsAvailable)
         {
             return (T(translator, "not_working"), false, false);
         }
 
-        return vnav.IsNavmeshReady()
+        return mtr.IsMeshReady()
             ? (T(translator, "ready"), true, false)
             : (T(translator, "map_loading"), true, true);
     }

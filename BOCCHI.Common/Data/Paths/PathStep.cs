@@ -15,7 +15,7 @@ public interface IPathStep
 public abstract record PathStepType;
 public sealed record Pathfind(Vector3 destination, float range) : PathStepType
 {
-    public float? RetryRange { get; init; }
+    public float? PartialWithin { get; init; }
 }
 public sealed record Return : PathStepType;
 

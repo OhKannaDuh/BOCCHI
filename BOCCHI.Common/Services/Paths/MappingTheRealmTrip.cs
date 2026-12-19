@@ -5,7 +5,6 @@ using Dalamud.Plugin.Services;
 using Ocelot.Chain;
 using Ocelot.Extensions;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 using System.Numerics;
@@ -15,12 +14,11 @@ namespace BOCCHI.Common.Services.Paths;
 
 public sealed class MappingTheRealmTrip(
     string chainName,
-    float widenTo,
+    float partialWithin,
     IChainFactory chains,
     IChainManager manager,
     IMappingTheRealmIpc mtr,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IZoneProvider zones,
     ICondition conditions,
     IGameGui gui,
@@ -55,7 +53,10 @@ public sealed class MappingTheRealmTrip(
 
     public Vector3 Target => target;
 
-    public bool Failed => route is { IsCompleted: true } done && (!done.IsCompletedSuccessfully || done.Result?.IsSuccess != true);
+    // Something else stopped it (a fight, a pause): not a failure, so the next Go starts it again.
+    private bool Stopped => route is { IsCanceled: true } or { IsCompletedSuccessfully: true, Result.IsCanceled: true };
+
+    public bool Failed => !Stopped && route is { IsCompleted: true } done && (!done.IsCompletedSuccessfully || done.Result?.IsSuccess != true);
 
     public bool Arrived => route is { IsCompletedSuccessfully: true } done && done.Result?.IsSuccess == true;
 
@@ -84,7 +85,7 @@ public sealed class MappingTheRealmTrip(
         // A coffer or carrot at the edge of view comes and goes; restarting each time looped every 1.5 s.
         bool objectChanged = baseId != null && objectId != baseId;
         bool sameRadius = this.radius == radius || (baseId == null && objectId != null);
-        if (asked && target.Distance2D(destination) <= 2f && sameRadius && Equals(options, movement) && !objectChanged)
+        if (asked && !Stopped && target.Distance2D(destination) <= 2f && sameRadius && Equals(options, movement) && !objectChanged)
         {
             if (returning != null && route == null && (returning.IsCompleted || conditions[ConditionFlag.InCombat]))
             {
@@ -116,7 +117,7 @@ public sealed class MappingTheRealmTrip(
         if (returnFirst && ShouldReturnFirst(destination))
         {
             logger.Debug("{Chain}: Return first, then travel to {Pos:F0}", chainName, destination);
-            returning = manager.Manage(ReturnToBaseCamp.Append(chains.Create(returnChainName), zones, conditions, gui, pathfinder, vnav));
+            returning = manager.Manage(ReturnToBaseCamp.Append(chains.Create(returnChainName), zones, conditions, gui, pathfinder));
             return;
         }
 
@@ -141,8 +142,7 @@ public sealed class MappingTheRealmTrip(
 
     public void Cancel(bool retryObject = false)
     {
-        // Only a real failure counts; after a trip stopped by a hunt or a fight, the next one ended short of the coffer.
-        if (Failed && objectId != null && !retryObject && route is not { IsCompletedSuccessfully: true, Result.IsCanceled: true })
+        if (Failed && objectId != null && !retryObject)
         {
             failedObjectAt = target;
         }
@@ -170,15 +170,13 @@ public sealed class MappingTheRealmTrip(
         route = manager.Manage(MappingTheRealmRoute.Build(
             chains.Create(chainName),
             mtr,
-            pathfinder,
-            vnav,
             logger,
             zones.GetZone().TerritoryType,
             target,
             radius,
             options,
             objectId,
-            widenTo));
+            partialWithin));
 }
 
 public sealed class MappingTheRealmTrips(
@@ -186,17 +184,16 @@ public sealed class MappingTheRealmTrips(
     IChainManager manager,
     IMappingTheRealmIpc mtr,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IZoneProvider zones,
     ICondition conditions,
     IGameGui gui,
     ILogger<MappingTheRealmTrips> logger)
 {
-    public const float WidenTo = 15f;
+    public const float PartialWithin = 15f;
 
-    public MappingTheRealmTrip Create(string chainName, float widenTo = WidenTo) =>
-        new(chainName, widenTo, chains, manager, mtr, pathfinder, vnav, zones, conditions, gui, logger);
+    public MappingTheRealmTrip Create(string chainName, float partialWithin = PartialWithin) =>
+        new(chainName, partialWithin, chains, manager, mtr, pathfinder, zones, conditions, gui, logger);
 
     public CampReturnSession CreateCampReturn(string chainPrefix) =>
-        new(chainPrefix, Create(chainPrefix + "::Walk"), chains, manager, zones, conditions, gui, pathfinder, vnav);
+        new(chainPrefix, Create(chainPrefix + "::Walk"), chains, manager, zones, conditions, gui, pathfinder);
 }

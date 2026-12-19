@@ -106,7 +106,7 @@ public static class AethernetNavigation
             float angle = baseAngle
                           + ((i - (steps / 2)) * (MathF.PI / 6f))
                           + ((Random.Shared.NextSingle() * 2f - 1f) * (MathF.PI / 18f));
-            // No height in this offset: adding the crystal's height twice (259 to 519) broke vnavmesh.
+            // No height in this offset: adding the crystal's height twice (259 to 519) broke pathfinding.
             yield return crystal + new Vector3(
                 MathF.Cos(angle) * radius,
                 0f,

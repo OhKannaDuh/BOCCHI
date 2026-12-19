@@ -21,7 +21,7 @@ public static class NavigationConstants
 
     public const float EventArrivalRadius = 5f;
 
-    public const float FateRetryArrivalRadius = 15f;
+    public const float FatePartialArrivalRadius = 15f;
 
     public const float FateAiHandoffRange = 25f;
 

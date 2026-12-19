@@ -1,5 +1,5 @@
 using Ocelot.Extensions;
-using Ocelot.Ipc.VNavmesh;
+using Ocelot.Ipc.MappingTheRealm;
 using System.Numerics;
 
 namespace BOCCHI.Treasure.Services;
@@ -31,16 +31,16 @@ public static class TreasurePathing
     public static bool TrySnapToNavmesh(
         Vector3 position,
         float playerY,
-        IVNavmeshIpc vnav,
+        IMappingTheRealmIpc mtr,
         out Vector3 pathable)
     {
         pathable = PathablePosition(position, playerY);
-        if (!vnav.IsAvailable() || !vnav.IsNavmeshReady())
+        if (!mtr.IsMeshReady())
         {
             return true;
         }
 
-        if (TrySnap(vnav, pathable, out Vector3 snapped) && IsNearSeed(pathable, snapped))
+        if (TrySnap(mtr, pathable, out Vector3 snapped) && IsNearSeed(pathable, snapped))
         {
             pathable = snapped;
             return true;
@@ -50,7 +50,7 @@ public static class TreasurePathing
         if (MathF.Abs(pathable.Y - playerY) <= MaxSnapDeltaY)
         {
             Vector3 atPlayerAltitude = pathable with { Y = playerY };
-            if (TrySnap(vnav, atPlayerAltitude, out snapped) && IsNearSeed(atPlayerAltitude, snapped))
+            if (TrySnap(mtr, atPlayerAltitude, out snapped) && IsNearSeed(atPlayerAltitude, snapped))
             {
                 pathable = snapped;
                 return true;
@@ -63,11 +63,11 @@ public static class TreasurePathing
     public static bool TryResolvePathable(
         Vector3 destination,
         float playerY,
-        IVNavmeshIpc vnav,
+        IMappingTheRealmIpc mtr,
         bool skipIfOffMesh,
         out Vector3 pathable)
     {
-        if (TrySnapToNavmesh(destination, playerY, vnav, out pathable))
+        if (TrySnapToNavmesh(destination, playerY, mtr, out pathable))
         {
             return true;
         }
@@ -85,7 +85,10 @@ public static class TreasurePathing
         seed.Distance2D(snapped) <= SnapExtentXZ * 1.5f
         && MathF.Abs(seed.Y - snapped.Y) <= MaxSnapDeltaY;
 
-    // Not PointOnFloor: it can return ground far outside its box, and pot trips ended up to 11 y off.
-    private static bool TrySnap(IVNavmeshIpc vnav, Vector3 seed, out Vector3 snapped) =>
-        vnav.TryFindPointOnMesh(seed, SnapExtentXZ, SnapExtentY, out snapped);
+    private static bool TrySnap(IMappingTheRealmIpc mtr, Vector3 seed, out Vector3 snapped)
+    {
+        Vector3? nearest = mtr.GetNearestPointOnMesh(seed, SnapExtentXZ, SnapExtentY);
+        snapped = nearest ?? seed;
+        return nearest != null;
+    }
 }

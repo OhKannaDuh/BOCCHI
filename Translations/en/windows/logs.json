@@ -2,7 +2,7 @@
   "title": "BOCCHI — Logs",
   "search_hint": "Search logs...",
   "save_report": "Save report",
-  "save_report_tooltip": "Save a zip with your version, settings and BOCCHI's, MappingTheRealm's and vnavmesh's logs. Attach it when you report a problem on Discord.",
+  "save_report_tooltip": "Save a zip with your version, settings, and BOCCHI's and MappingTheRealm's logs. Attach it when you report a problem on Discord.",
   "report_saved": "Saved a report: {path}. Attach this zip when you report the problem on Discord.",
   "report_failed": "Could not save the report. Check /xllog for the reason.",
   "clear": "Clear",

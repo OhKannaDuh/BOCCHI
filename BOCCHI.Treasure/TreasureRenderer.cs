@@ -40,13 +40,13 @@ public class TreasureRenderer
         ImGui.Spacing();
         BocchiUi.DrawIntro(translator.T(".treasure.start_hunt_tooltip"));
 
-        if (!hunter.IsVnavAvailable)
+        if (!hunter.IsTravelAvailable)
         {
-            BocchiUi.DrawStatusChip(translator.T(".treasure.requires_vnav"), BocchiUi.StatusChipKind.Warn);
+            BocchiUi.DrawStatusChip(translator.T(".treasure.requires_travel"), BocchiUi.StatusChipKind.Warn);
             return;
         }
 
-        if (!hunter.IsVnavReady)
+        if (!hunter.IsTravelReady)
         {
             BocchiUi.DrawStatusChip(translator.T(".treasure.waiting_navmesh"), BocchiUi.StatusChipKind.Warn);
             return;
@@ -137,7 +137,7 @@ public class TreasureRenderer
             BocchiUi.DrawIntro(translator.T(".treasure.carrot_hunt_description"));
         }
 
-        if (!carrotHunter.IsVnavAvailable || !carrotHunter.IsVnavReady)
+        if (!carrotHunter.IsTravelAvailable || !carrotHunter.IsTravelReady)
         {
             return;
         }

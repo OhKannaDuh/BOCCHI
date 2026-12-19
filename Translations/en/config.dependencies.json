@@ -3,7 +3,7 @@
   "fields": {
     "status": {
       "label": "Status",
-      "intro": "BOCCHI needs the travel plugins below. For combat it only needs the plugin you chose under General → Combat rotation. Shopping needs Knightshopper.",
+      "intro": "BOCCHI needs the travel plugin below. For combat it only needs the plugin you chose under General → Combat rotation. Shopping needs Knightshopper.",
       "required": "Travel",
       "shopping": "Shopping",
       "shopping_intro": "When you have enough silver or gold, BOCCHI returns to camp and lets Knightshopper buy your list. Set the list up in Knightshopper.",
@@ -29,8 +29,7 @@
       "repo_exists": "The {plugin} repository is already added.",
       "repo_failed": "Couldn't add the {plugin} repository. Type /xllog for details.",
       "installed": "Installed {plugin}.",
-      "install_failed": "Couldn't install {plugin}. Check the plugin installer, or type /xllog for details.",
-      "vnavmesh_name": "Travel (vnavmesh)"
+      "install_failed": "Couldn't install {plugin}. Check the plugin installer, or type /xllog for details."
     }
   }
 }

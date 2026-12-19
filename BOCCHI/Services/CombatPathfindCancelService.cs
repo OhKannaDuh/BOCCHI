@@ -11,9 +11,8 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Ocelot.Actions;
 using Ocelot.Chain;
-using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
+using Ocelot.Pathfinding.Extensions;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 
@@ -24,8 +23,6 @@ public sealed unsafe class CombatPathfindCancelService
     IGameInteropProvider interop,
     IClientState client,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
-    IMappingTheRealmIpc mtr,
     IChainManager chains,
     IAutomatorMemory memory,
     IAutomator automator,
@@ -129,10 +126,7 @@ public sealed unsafe class CombatPathfindCancelService
             return false;
         }
 
-        PathfindingState state = pathfinder.GetState();
-        return state is PathfindingState.Moving or PathfindingState.Pathfinding
-               || vnav.IsRunning()
-               || vnav.IsPathfinding();
+        return !pathfinder.IsIdle();
     }
 
     private bool IsInOccultCrescentTerritory()
@@ -160,8 +154,6 @@ public sealed unsafe class CombatPathfindCancelService
     {
         logger.Debug("Combat action used — canceling pathfinding");
         pathfinder.Stop();
-        vnav.Stop();
-        mtr.Stop();
         chains.CancelWhere(name =>
             name.StartsWith("ActivityGoto::", StringComparison.Ordinal)
             || PathStepSoftStop.IsPathStepChain(name));

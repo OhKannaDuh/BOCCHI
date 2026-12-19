@@ -11,7 +11,6 @@ using Dalamud.Plugin.Services;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Chain;
 using Ocelot.Extensions;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.Translation;
 using Ocelot.Services.UI;
@@ -26,7 +25,6 @@ public class IdleHandler(
     IZoneProvider zones,
     IObjectTable objects,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IChainManager chains,
     AutomatorConfig config,
     MappingTheRealmTrips trips,
@@ -36,7 +34,7 @@ public class IdleHandler(
     ITreasureHunter hunter
 ) : ScoreStateHandler<AutomatorState, StatePriority>(AutomatorState.Idle)
 {
-    private readonly MappingTheRealmTrip trip = trips.Create("Idle::WaitSpot", widenTo: 0f);
+    private readonly MappingTheRealmTrip trip = trips.Create("Idle::WaitSpot", partialWithin: 0f);
 
     public override StatePriority GetScore() => StatePriority.Lowest;
 
@@ -148,7 +146,6 @@ public class IdleHandler(
     {
         trip.Cancel();
         pathfinder.Stop();
-        vnav.Stop();
     }
 
     private bool IsNavigationInterrupted() =>

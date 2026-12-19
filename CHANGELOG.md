@@ -11,6 +11,11 @@
 - Quick settings on the main window use the same controls
 - New setting "Use Dalamud theme" on the UI page: BOCCHI's windows use your own Dalamud colours
 
+### Travel
+- BOCCHI now needs MappingTheRealm 1.2.3.4 or newer for all walking and travel; older versions no longer work
+- vnavmesh is no longer needed for BOCCHI
+- Mob Farmer gives up sooner on enemies it can't get to
+
 ### Fixed
 - Auto shopping no longer keeps teleporting you back to camp when there is nothing left to buy
 - Ninja Hide no longer takes you off your mount while enemies are chasing you

@@ -83,7 +83,7 @@ public sealed class BocchiLogDiagnostics
             + $"PotsTreasure={OnOff(potsTreasureFactory().Running)} "
             + $"MobFarmerPhase={(Farmer.Running ? Farmer.Phase.ToString() : "off")}");
         sb.AppendLine(
-            $"Other plugins: vnavmesh={Status("vnavmesh")} MappingTheRealm={MappingTheRealmStatus()} YesAlready={Status("YesAlready")}");
+            $"Other plugins: MappingTheRealm={MappingTheRealmStatus()} YesAlready={Status("YesAlready")}");
         sb.AppendLine(DescribePlayer());
 
         IZone zone = zones.GetZone();

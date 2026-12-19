@@ -181,7 +181,7 @@
       "off": "[BOCCHI] 魔法罐与寻宝已关闭",
       "off_left_zone": "[BOCCHI] 已离开新月岛 — 魔法罐与寻宝已关闭",
       "description": "做每一个魔法罐及其宝箱，并在间隙寻宝。",
-      "requires_vnav": "[BOCCHI] 魔法罐与寻宝需要旅行插件（vnavmesh）。",
+      "requires_travel": "[BOCCHI] 魔法罐与寻宝需要旅行插件（MappingTheRealm）。",
       "resume_treasure_hunt": "继续寻宝",
       "resume_treasure_hunt_tooltip": "不再等待：现在就开始下一轮寻宝。",
       "active_fates": "进行中的魔法罐危命",
@@ -225,7 +225,7 @@
   },
   "treasure": {
     "title": "寻宝",
-    "requires_vnav": "需要旅行插件（vnavmesh）。",
+    "requires_travel": "需要旅行插件（MappingTheRealm）。",
     "waiting_navmesh": "正在等待地图就绪……",
     "start_hunt": "开始寻宝",
     "start_hunt_tooltip": "走到每个青铜和白银宝箱处开箱，并跳过空位置。",

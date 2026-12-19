@@ -9,7 +9,6 @@ using BOCCHI.Common.Services;
 using BOCCHI.Common.Services.Paths;
 using Dalamud.Plugin.Services;
 using Ocelot.Chain;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Pathfinding;
 using Ocelot.States.Score;
 
@@ -21,7 +20,6 @@ public class WaitingForCriticalEncounterHandler
     IObjectTable objects,
     ICondition conditions,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IChainManager manager,
     ICriticalEncounterRepository repo,
     ICriticalEncounterContext context,
@@ -95,7 +93,7 @@ public class WaitingForCriticalEncounterHandler
     {
         base.Enter();
         memory.Forget<GoalPathStepMemory>();
-        PathStepSoftStop.Stop(manager, pathfinder, vnav);
+        PathStepSoftStop.Stop(manager, pathfinder);
 
         if (TryGetGoalEncounter(out CriticalEncounter ce))
         {
@@ -127,7 +125,6 @@ public class WaitingForCriticalEncounterHandler
         }
 
         pathfinder.Stop();
-        vnav.Stop();
 
         if (!config.StayMountedWhileWaitingForCe
             && DismountAssist.IsMounted(conditions))

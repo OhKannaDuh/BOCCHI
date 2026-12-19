@@ -16,7 +16,6 @@ using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using Ocelot.Chain;
 using Ocelot.Extensions;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
@@ -36,7 +35,6 @@ public sealed class CarrotHunterService
     IPlayer player,
     ICondition conditions,
     IObjectTable objects,
-    IVNavmeshIpc vnav,
     IPathfinder pathfinder,
     IZoneProvider zones,
     IAutomationModeGuard modeGuard,
@@ -123,9 +121,9 @@ public sealed class CarrotHunterService
 
     public int FortuneCarrotsRemaining => InventoryItemAssist.Count(FortuneCarrotItemId);
 
-    public bool IsVnavAvailable => vnav.IsAvailable();
+    public bool IsTravelAvailable => mtr.IsAvailable;
 
-    public bool IsVnavReady => vnav.IsNavmeshReady() && mtr.IsAvailable;
+    public bool IsTravelReady => mtr.IsMeshReady();
 
     public void OnStop()
     {
@@ -164,7 +162,7 @@ public sealed class CarrotHunterService
 
     private void Start(bool managed)
     {
-        if (!IsVnavAvailable || !IsVnavReady)
+        if (!IsTravelAvailable || !IsTravelReady)
         {
             BocchiChat.PrintError(chat, uiConfig, translator.T(".treasure.carrot_hunt_needs_travel"));
             return;
@@ -261,9 +259,9 @@ public sealed class CarrotHunterService
             return;
         }
 
-        if (!IsVnavReady)
+        if (!IsTravelReady)
         {
-            vnav.Stop();
+            pathfinder.Stop();
             return;
         }
 
@@ -330,10 +328,7 @@ public sealed class CarrotHunterService
 
     private void TickIdle()
     {
-        if (vnav.IsRunning())
-        {
-            vnav.Stop();
-        }
+        pathfinder.Stop();
 
         if (TryRestartLoop())
         {
@@ -429,7 +424,7 @@ public sealed class CarrotHunterService
 
     private void OnReturnArrived()
     {
-        vnav.Stop();
+        pathfinder.Stop();
         if (returnThenStop)
         {
             BocchiChat.Print(chat, uiConfig, translator.T(".treasure.carrot_hunt_finished"));
@@ -1331,7 +1326,7 @@ public sealed class CarrotHunterService
             Phase = CarrotHuntPhase.Pathing;
         }
 
-        vnav.Stop();
+        pathfinder.Stop();
     }
 
     private bool CanTrustEmptyCarrotPad(Vector3 authoredPosition)
@@ -1456,7 +1451,7 @@ public sealed class CarrotHunterService
             finishedAuthoredIds.Add(authored.Id);
         }
 
-        vnav.Stop();
+        pathfinder.Stop();
         RecalculateAndAdvance();
     }
 
@@ -1476,7 +1471,7 @@ public sealed class CarrotHunterService
             }
         }
 
-        vnav.Stop();
+        pathfinder.Stop();
 
         // Don't stop right away here, or "Cast Return after hunt" is skipped.
         if (!treasureConfig.CarrotHuntScoutWithoutItem && !InventoryItemAssist.Has(FortuneCarrotItemId))
@@ -1577,10 +1572,7 @@ public sealed class CarrotHunterService
             return false;
         }
 
-        if (vnav.IsRunning())
-        {
-            vnav.Stop();
-        }
+        pathfinder.Stop();
 
         return true;
     }
@@ -1626,7 +1618,6 @@ public sealed class CarrotHunterService
         chainManager.CancelWhere(name => name.StartsWith("CarrotHunt", StringComparison.Ordinal));
         campReturn.Detach();
         travelLeg.Cancel();
-        vnav.Stop();
         pathfinder.Stop();
     }
 

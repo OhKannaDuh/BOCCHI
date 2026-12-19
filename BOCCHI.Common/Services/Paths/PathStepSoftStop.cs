@@ -1,5 +1,4 @@
 using Ocelot.Chain;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Pathfinding;
 
 namespace BOCCHI.Common.Services.Paths;
@@ -14,10 +13,9 @@ public static class PathStepSoftStop
     public static void Cancel(IChainManager chains) =>
         chains.CancelWhere(IsPathStepChain);
 
-    public static void Stop(IChainManager chains, IPathfinder pathfinder, IVNavmeshIpc? vnav = null)
+    public static void Stop(IChainManager chains, IPathfinder pathfinder)
     {
         Cancel(chains);
         pathfinder.Stop();
-        vnav?.Stop();
     }
 }

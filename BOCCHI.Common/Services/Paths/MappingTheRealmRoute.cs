@@ -7,9 +7,7 @@ using Ocelot.Chain.Middleware.Chain;
 using Ocelot.Chain.Middleware.Step;
 using Ocelot.Chain.Steps;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Logger;
-using Ocelot.Services.Pathfinding;
 using System.Numerics;
 using ECommonsPlayer = ECommons.GameHelpers.Player;
 
@@ -25,67 +23,51 @@ public static class MappingTheRealmRoute
 
     private static readonly TimeSpan BusyWait = TimeSpan.FromSeconds(2);
 
-    public const float ShardFreeDistance = 250f;
-
-    // MTR plans every shard both ways (~7 s) before a short trip it then walks anyway.
-    public static MovementOptions? ForDistance(MovementOptions? options, float distance) =>
-        distance < ShardFreeDistance
-            ? (options ?? new MovementOptions()) with { UseAetherytes = false, UseAethernet = false, UseWarps = false }
-            : options;
-
-    private const float WidenStep = 3f;
+    private const float ReturnMinDistance = 250f;
 
     private const float ArrivalTolerance = 1.5f;
+
+    private const int Attempts = 2;
 
     private const float ReturnCost = 150f;
 
     // Returning without this check made a 608 y ride into a 1016 y trip (Eye to Eye from a North Horn CE).
     public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp, IEnumerable<Vector3>? shards = null) =>
         camp is { } at
-        && from.Distance2D(goal) >= ShardFreeDistance
+        && from.Distance2D(goal) >= ReturnMinDistance
         && from.Distance2D(at) > NavigationConstants.CampRadius
         && (shards ?? []).Append(at).Min(hub => hub.Distance2D(goal)) + ReturnCost < from.Distance2D(goal);
 
     public static IEnumerable<Vector3> UnlockedShards(IZone zone) =>
         zone.GetAetherytes().Where(a => zone.IsUsableAethernetDestination(a.Id)).Select(a => a.Position);
 
-    // Not PointOnFloor first: it can return ground far outside its box, and pot trips ended up to 11 y off.
-    public static Vector3 AreaTarget(Vector3 destination, IVNavmeshIpc vnav, IPathfinder pathfinder) =>
-        vnav.TryFindPointOnMesh(destination, FloorSnapExtents, FloorSnapExtents, out Vector3 nearest)
-            ? nearest
-            : pathfinder.SnapToMesh(destination, FloorSnapExtents);
+    public static Vector3 AreaTarget(Vector3 destination, IMappingTheRealmIpc mtr) =>
+        mtr.GetNearestPointOnMesh(destination, FloorSnapExtents, FloorSnapExtents)
+        ?? mtr.GetFloor(destination, FloorSnapExtents)
+        ?? destination;
 
-    public static float AreaRadius(int attempt, float radius, float? widenTo) =>
-        widenTo is { } cap && cap > radius ? MathF.Min(radius + (WidenStep * (attempt - 1)), cap) : radius;
-
-    public static int Attempts(float radius, float? widenTo) =>
-        widenTo is { } cap && cap > radius ? 1 + (int)MathF.Ceiling((cap - radius) / WidenStep) : 2;
-
-    public static bool MayTryPartial(string reason, float radius, float? widenTo, uint? baseId) =>
+    public static bool MayTryPartial(string reason, float radius, float? partialWithin, uint? baseId) =>
         baseId == null
-        && (widenTo == null || widenTo > radius)
+        && (partialWithin == null || partialWithin > radius)
         && (reason.Contains("Could not reach ground", StringComparison.Ordinal)
             || reason.Contains("No MappingTheRealm route", StringComparison.Ordinal));
 
     public static IChain Build(
         IChain chain,
         IMappingTheRealmIpc mtr,
-        IPathfinder pathfinder,
-        IVNavmeshIpc vnav,
         ILogger logger,
         uint territory,
         Vector3 destination,
         float radius,
         MovementOptions? options = null,
         uint? baseId = null,
-        float? widenTo = null)
+        float? partialWithin = null)
     {
         Task? route = null;
-        Task<Vector3>? partial = null;
         Vector3 target = destination;
         string call = string.Empty;
         string? noRoute = null;
-        int attempts = baseId != null ? 2 : Attempts(radius, widenTo);
+        bool partial = false;
         int attempt = 0;
         DateTime giveUpAt = DateTime.MaxValue;
         DateTime startBy = DateTime.MaxValue;
@@ -95,9 +77,9 @@ public static class MappingTheRealmRoute
             .UseMiddleware(new RetryChainMiddleware(logger)
             {
                 DelayMs = 500,
-                MaxAttempts = attempts + 1,
-                ShouldRetryOnResult = _ => attempt < attempts || noRoute != null,
-                ShouldRetryOnException = _ => attempt < attempts,
+                MaxAttempts = Attempts + 1,
+                ShouldRetryOnResult = _ => !partial && (attempt < Attempts || noRoute != null),
+                ShouldRetryOnException = _ => attempt < Attempts,
             })
             .UseStepMiddleware<RunOnMainThreadMiddleware>()
             .Then(_ =>
@@ -109,8 +91,8 @@ public static class MappingTheRealmRoute
                 busyBy = DateTime.UtcNow + BusyWait;
                 return StepResult.Success();
             }, "Plan MappingTheRealm route")
-            // MTR and vnavmesh handle one route at a time; one asked for while they are busy fails.
-            .Then(new WaitUntilStep(_ => new ValueTask<bool>((vnav.IsNavmeshReady() && (!mtr.IsPathing() || DateTime.UtcNow > busyBy)) || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for MappingTheRealm to be free"))
+            // MTR handles one route at a time; one asked for while it is busy fails.
+            .Then(new WaitUntilStep(_ => new ValueTask<bool>((mtr.IsMeshReady() && (!mtr.IsPathing() || DateTime.UtcNow > busyBy)) || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for MappingTheRealm to be free"))
             .Then((_, token) =>
             {
                 if (!mtr.IsAvailable)
@@ -121,30 +103,28 @@ public static class MappingTheRealmRoute
                 if (baseId is { } objectId)
                 {
                     call = "PathToInteractable";
-                    route = mtr.PathToInteractable(territory, destination, objectId, radius, token,
-                        ForDistance(options, ECommonsPlayer.Position.Distance2D(destination)));
+                    route = mtr.PathToInteractable(territory, destination, objectId, radius, token, options);
                 }
                 else
                 {
                     // Snap to the ground: the area check includes height, so a point in the air found no area.
-                    target = AreaTarget(destination, vnav, pathfinder);
-                    MovementOptions? request = ForDistance(options, ECommonsPlayer.Position.Distance2D(target));
-                    float area = AreaRadius(attempt, radius, widenTo);
-                    if (attempt > attempts)
+                    target = AreaTarget(destination, mtr);
+                    if (noRoute != null)
                     {
-                        logger.Warning("MappingTheRealm found no full route ({Reason}), trying PathToAllowPartial", noRoute ?? string.Empty);
+                        logger.Warning("MappingTheRealm found no full route ({Reason}), trying PathToAllowPartial", noRoute);
+                        partial = true;
                         call = "PathToAllowPartial";
-                        route = partial = mtr.PathToAllowPartial(territory, target, token, request);
+                        route = mtr.PathToAllowPartial(territory, target, token, options);
                     }
-                    else if (area > 0f)
+                    else if (radius > 0f)
                     {
                         call = "PathToArea";
-                        route = mtr.PathToArea(territory, target, area, true, token, request);
+                        route = mtr.PathToArea(territory, target, radius, true, token, options);
                     }
                     else
                     {
                         call = "PathTo";
-                        route = mtr.PathTo(territory, target, token, request);
+                        route = mtr.PathTo(territory, target, token, options);
                     }
                 }
                 giveUpAt = DateTime.UtcNow + RouteTimeout;
@@ -154,22 +134,40 @@ public static class MappingTheRealmRoute
             .Then(new WaitUntilStep(_ => new ValueTask<bool>(route?.IsCompleted != false || DateTime.UtcNow > giveUpAt), TimeSpan.MaxValue, name: "Wait for MappingTheRealm route"))
             .Then(_ =>
             {
-                string reason = route?.Exception?.GetBaseException().Message ?? "timed out";
-                if (route is { IsCompletedSuccessfully: true })
+                if (route is { IsCanceled: true })
                 {
-                    float left = partial is { IsCompletedSuccessfully: true } ? Vector3.Distance(partial.Result, target) : 0f;
-                    if (left <= MathF.Max(AreaRadius(attempts, radius, widenTo), ArrivalTolerance))
+                    return StepResult.Canceled();
+                }
+
+                string reason = route?.Exception?.GetBaseException().Message ?? "timed out";
+                if (partial)
+                {
+                    // MTR also reports a failure when you already stand as close as it can get.
+                    float left = Vector3.Distance(ECommonsPlayer.Position, target);
+                    if (left <= MathF.Max(partialWithin ?? radius, ArrivalTolerance))
                     {
                         return StepResult.Success();
                     }
 
-                    reason = FormattableString.Invariant($"stopped {left:f1} yalms short");
+                    if (route is { IsCompletedSuccessfully: true })
+                    {
+                        reason = FormattableString.Invariant($"stopped {left:f1} yalms short");
+                    }
+
+                    reason = $"{reason} Full route: {noRoute}";
+                }
+                else if (route is { IsCompletedSuccessfully: true })
+                {
+                    return StepResult.Success();
                 }
 
                 mtr.Stop();
-                string fullRoute = partial != null ? $" Full route: {noRoute}" : string.Empty;
-                noRoute = mtr.HasPartialPaths && MayTryPartial(reason, radius, widenTo, baseId) ? reason : null;
-                return StepResult.Failure($"MappingTheRealm could not finish the route ({call}): {reason}{fullRoute}");
+                if (!partial)
+                {
+                    noRoute = MayTryPartial(reason, radius, partialWithin, baseId) ? reason : null;
+                }
+
+                return StepResult.Failure($"MappingTheRealm could not finish the route ({call}): {reason}");
             }, "MappingTheRealm route result");
     }
 }

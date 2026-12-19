@@ -17,7 +17,7 @@ public class StackingHandler
     MappingTheRealmTrips trips
 ) : FlowStateHandler<FarmerPhase>(FarmerPhase.Stacking)
 {
-    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::Stack", widenTo: 0f);
+    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::Stack", partialWithin: 0f);
 
     private bool hasRunStack;
 

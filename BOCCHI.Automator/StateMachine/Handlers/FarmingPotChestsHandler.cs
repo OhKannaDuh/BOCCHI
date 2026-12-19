@@ -16,7 +16,6 @@ using ECommons.Throttlers;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Chain;
 using Ocelot.Extensions;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Pathfinding.Extensions;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
@@ -41,6 +40,7 @@ public class FarmingPotChestsHandler
     IPluginLog pluginLog,
     AutoRotationController autoRotation,
     MappingTheRealmTrips trips,
+    IMappingTheRealmIpc mtr,
     AutomatorConfig automatorConfig,
     TreasureConfig treasureConfig,
     NinjaHideAssist ninjaHide,
@@ -48,7 +48,6 @@ public class FarmingPotChestsHandler
     IAutomatorContext context,
     IFateContext fateContext,
     PandoraAutoOpenHold pandoraAutoOpen,
-    IVNavmeshIpc vnav,
     PotChestLocationSyncService potChests,
     IDataManager data,
     ILogger<FarmingPotChestsHandler> logger
@@ -92,10 +91,6 @@ public class FarmingPotChestsHandler
 
     private bool defendingInCombat;
 
-    private Vector3? walkInTarget;
-
-    private DateTimeOffset walkInSince;
-
     private readonly OutrunTimer outrun = new();
 
     public override StatePriority GetScore()
@@ -118,7 +113,6 @@ public class FarmingPotChestsHandler
         StopWalking();
         activeChain = null;
         outrun.Reset();
-        walkInTarget = null;
         pandoraAutoOpen.Hold();
         hide.Clear();
 
@@ -550,7 +544,7 @@ public class FarmingPotChestsHandler
         IGameObject? live = FindUnopenedRevealNear(target) ?? FindUnopenedChestNear(target);
         Vector3 pathTarget = live?.Position ?? target;
         // Go to the snapped point; aiming at a spot off the mesh kept re-pathing in place.
-        if (!TreasurePathing.TryResolvePathable(pathTarget, player.Position.Y, vnav, skipIfOffMesh: live == null, out Vector3 pathable))
+        if (!TreasurePathing.TryResolvePathable(pathTarget, player.Position.Y, mtr, skipIfOffMesh: live == null, out Vector3 pathable))
         {
             logger.Warning(
                 "Pot treasure: no navmesh at {Label} {Pos:F0} — skipping candidate ({Remaining} left)",
@@ -577,12 +571,6 @@ public class FarmingPotChestsHandler
                 SkipCurrentCandidate(farm);
             }
 
-            return;
-        }
-
-        if (WalkingIn(pathable, distance))
-        {
-            farm.SettledAtUtc = DateTimeOffset.MinValue;
             return;
         }
 
@@ -626,36 +614,6 @@ public class FarmingPotChestsHandler
 
     // MTR may stop further out than asked; that is as close as it gets.
     private bool ArrivedNear(Vector3 target) => trip.Arrived && trip.Target.Distance2D(target) <= 2f;
-
-    // A retried trip can stop up to 15 y out, and the chest only appears from close by.
-    private bool WalkingIn(Vector3 pathable, float distance)
-    {
-        if (distance <= OpenTreasureCofferChain.MaxOpenAttemptDistance)
-        {
-            return false;
-        }
-
-        if (walkInTarget?.Distance2D(pathable) is not <= 2f)
-        {
-            walkInTarget = pathable;
-            walkInSince = DateTimeOffset.UtcNow;
-            pathfinder.PathfindAndMoveTo(new(pathable));
-            return true;
-        }
-
-        TimeSpan walking = DateTimeOffset.UtcNow - walkInSince;
-        if (walking < TimeSpan.FromSeconds(1) || (!pathfinder.IsIdle() && walking < TimeSpan.FromSeconds(10)))
-        {
-            return true;
-        }
-
-        if (!pathfinder.IsIdle())
-        {
-            pathfinder.Stop();
-        }
-
-        return false;
-    }
 
     // MTR ignores a second request for the same spot, so open from where the trip stopped if that is in reach.
     private bool CloseEnoughToOpen(Vector3 coffer)
@@ -827,7 +785,7 @@ public class FarmingPotChestsHandler
         Vector3 chestPosition = farm.Chests.Peek();
         IGameObject? liveChest = FindChestNear(chestPosition);
         Vector3 pathTarget = liveChest?.Position ?? chestPosition;
-        if (!TreasurePathing.TryResolvePathable(pathTarget, player.Position.Y, vnav, skipIfOffMesh: liveChest == null, out Vector3 pathable))
+        if (!TreasurePathing.TryResolvePathable(pathTarget, player.Position.Y, mtr, skipIfOffMesh: liveChest == null, out Vector3 pathable))
         {
             SkipCurrentBlindChest(farm, pathTarget, "no navmesh at blind chest");
             return;
@@ -849,11 +807,6 @@ public class FarmingPotChestsHandler
                     SkipCurrentBlindChest(farm, chestPosition, "no navmesh at blind chest");
                 }
 
-                return;
-            }
-
-            if (WalkingIn(pathable, distance))
-            {
                 return;
             }
 
@@ -915,7 +868,7 @@ public class FarmingPotChestsHandler
             return true;
         }
 
-        if (!TreasurePathing.TryResolvePathable(destination, player.Position.Y, vnav, skipIfOffMesh, out Vector3 pathable))
+        if (!TreasurePathing.TryResolvePathable(destination, player.Position.Y, mtr, skipIfOffMesh, out Vector3 pathable))
         {
             return false;
         }

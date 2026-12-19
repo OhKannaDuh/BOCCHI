@@ -614,7 +614,7 @@ public class IllegalModeTreasureFillerService
     private void TryStartPendingMapHunt(AutomaticTreasureSurveyMemory survey)
     {
         if (memory.TryRemember<NavigationInterruptedMemory>(out NavigationInterruptedMemory _)
-            || !hunter.IsVnavAvailable
+            || !hunter.IsTravelAvailable
             || TriageSession.IsActive(memory))
         {
             return;
@@ -712,7 +712,7 @@ public class IllegalModeTreasureFillerService
             return false;
         }
 
-        if (!hunter.IsVnavAvailable || survey.IsBusy)
+        if (!hunter.IsTravelAvailable || survey.IsBusy)
         {
             return false;
         }
@@ -758,7 +758,7 @@ public class IllegalModeTreasureFillerService
             automator.SetSuspendedForTreasure(true);
         }
 
-        if (!hunter.IsVnavReady)
+        if (!hunter.IsTravelReady)
         {
             if (!fromSurvey)
             {

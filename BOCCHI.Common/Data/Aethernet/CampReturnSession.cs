@@ -3,7 +3,6 @@ using BOCCHI.Common.Services.Paths;
 using Dalamud.Plugin.Services;
 using Ocelot.Chain;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Pathfinding;
 using System.Numerics;
 using ECommonsPlayer = ECommons.GameHelpers.Player;
@@ -18,8 +17,7 @@ public sealed class CampReturnSession(
     IZoneProvider zones,
     ICondition conditions,
     IGameGui gui,
-    IPathfinder pathfinder,
-    IVNavmeshIpc vnav)
+    IPathfinder pathfinder)
 {
     public enum TickResult
     {
@@ -43,7 +41,6 @@ public sealed class CampReturnSession(
         chainManager.CancelWhere(name => name.StartsWith(chainPrefix, StringComparison.Ordinal));
         chain = null;
         pathfinder.Stop();
-        vnav.Stop();
     }
 
     public void Detach()
@@ -52,18 +49,13 @@ public sealed class CampReturnSession(
         chain = null;
     }
 
-    public TickResult Tick(
-        bool blockedFromReturn,
-        bool waitForPathfindIdleOnArrive = false,
-        Action? onCombatWalk = null)
+    public TickResult Tick(bool blockedFromReturn)
     {
         IZone zone = zones.GetZone();
         Vector3 playerPosition = ECommonsPlayer.Position;
         if (zone.IsInBasecamp() && chain is null)
         {
-            return waitForPathfindIdleOnArrive && vnav.IsPathfinding()
-                ? TickResult.InProgress
-                : TickResult.Arrived;
+            return TickResult.Arrived;
         }
 
         if (blockedFromReturn)
@@ -74,14 +66,12 @@ public sealed class CampReturnSession(
                 chain = null;
             }
 
-            onCombatWalk?.Invoke();
             EnsureWalkTowardCamp(zone, playerPosition);
             return TickResult.InProgress;
         }
 
         if (chain is not null)
         {
-            // Don't call vnav.Stop() while Return is running; it stuttered every tick.
             if (!chain.IsCompleted)
             {
                 return TickResult.InProgress;
@@ -96,22 +86,18 @@ public sealed class CampReturnSession(
 
         if (zone.IsInBasecamp())
         {
-            return waitForPathfindIdleOnArrive && vnav.IsPathfinding()
-                ? TickResult.InProgress
-                : TickResult.Arrived;
+            return TickResult.Arrived;
         }
 
         walk.Cancel();
         pathfinder.Stop();
-        vnav.Stop();
         chain = chainManager.Manage(
             ReturnToBaseCamp.Append(
                 chains.Create(chainPrefix),
                 zones,
                 conditions,
                 gui,
-                pathfinder,
-                vnav));
+                pathfinder));
         return TickResult.InProgress;
     }
 

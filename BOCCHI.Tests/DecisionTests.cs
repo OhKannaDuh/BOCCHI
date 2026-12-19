@@ -18,20 +18,6 @@ namespace BOCCHI.Tests;
 public class DecisionTests
 {
     [Fact]
-    public void ShortTripsSkipShardsAndKeepTheCallersOptions()
-    {
-        MovementOptions? shortTrip = MappingTheRealmRoute.ForDistance(MovementOptions.OnFoot, 120f);
-        Assert.Equal(false, shortTrip?.UseAethernet);
-        Assert.Equal(false, shortTrip?.UseAetherytes);
-        Assert.Equal(false, shortTrip?.UseWarps);
-        Assert.Equal(false, shortTrip?.UseMount);
-
-        Assert.Equal(false, MappingTheRealmRoute.ForDistance(null, 30f)?.UseAethernet);
-        Assert.Null(MappingTheRealmRoute.ForDistance(null, 400f));
-        Assert.Same(MovementOptions.OnFoot, MappingTheRealmRoute.ForDistance(MovementOptions.OnFoot, 400f));
-    }
-
-    [Fact]
     public void TheSpotTheHuntSwitchedToStaysFirstWhateverTheRebuildFilters()
     {
         Assert.Equal([1790u], LiveDivert.RouteStart([1820u, 1790u], 1790u, id => id == 1804u));
@@ -48,12 +34,11 @@ public class DecisionTests
         IZone zone = StandIn.For<IZone>(z => z.Answers("get_TerritoryType", (ushort)1252));
         return new(
             "Test",
-            MappingTheRealmTrips.WidenTo,
+            MappingTheRealmTrips.PartialWithin,
             StandIn.For<IChainFactory>(f => f.Answers("Create", _ => chain)),
             manager,
             StandIn.For<IMappingTheRealmIpc>(),
             StandIn.For<IPathfinder>(),
-            StandIn.For<Ocelot.Ipc.VNavmesh.IVNavmeshIpc>(),
             StandIn.For<IZoneProvider>(z => z.Answers("GetZone", zone)),
             StandIn.For<Dalamud.Plugin.Services.ICondition>(),
             StandIn.For<Dalamud.Plugin.Services.IGameGui>(),
@@ -105,9 +90,10 @@ public class DecisionTests
         Vector3 coffer = new(100f, 0f, 100f);
 
         leg.Go(coffer, 2f, baseId: 1849);
-        leg.Cancel();
+        Assert.False(leg.Failed);
         leg.Go(coffer, 2f, baseId: 1849);
         Assert.True(leg.HeadsForObject);
+        Assert.Equal(2, trips);
     }
 
     [Fact]
@@ -155,15 +141,19 @@ public class DecisionTests
     }
 
     [Fact]
-    public void AFateWhoseCentreHasNoGroundIsRetriedWithAWiderLanding()
+    public void AMobYouCannotGetToIsSkipped()
     {
-        Assert.Equal(5f, MappingTheRealmRoute.AreaRadius(1, 5f, 15f));
-        Assert.Equal(8f, MappingTheRealmRoute.AreaRadius(2, 5f, 15f));
-        Assert.Equal(15f, MappingTheRealmRoute.AreaRadius(5, 5f, 15f));
-        Assert.Equal(5, MappingTheRealmRoute.Attempts(5f, 15f));
-        Assert.Equal(5f, MappingTheRealmRoute.AreaRadius(2, 5f, null));
-        Assert.Equal(25f, MappingTheRealmRoute.AreaRadius(3, 25f, 15f));
-        Assert.Equal(2, MappingTheRealmRoute.Attempts(25f, 15f));
+        BOCCHI.MobFarmer.Services.UnreachableMobWatch watch = new();
+        DateTime start = new(2026, 12, 19);
+        Assert.False(watch.ShouldSkip(1, 40f, routeFailed: true, start));
+        Assert.False(watch.ShouldSkip(1, 40f, routeFailed: true, start));
+        Assert.False(watch.ShouldSkip(1, 40f, routeFailed: true, start));
+        Assert.True(watch.ShouldSkip(1, 40f, routeFailed: true, start));
+
+        Assert.False(watch.ShouldSkip(2, 40f, routeFailed: false, start));
+        Assert.False(watch.ShouldSkip(2, 30f, routeFailed: false, start.AddSeconds(29)));
+        Assert.False(watch.ShouldSkip(2, 30f, routeFailed: false, start.AddSeconds(58)));
+        Assert.True(watch.ShouldSkip(2, 30f, routeFailed: false, start.AddSeconds(59)));
     }
 
     [Fact]
@@ -172,26 +162,17 @@ public class DecisionTests
         const string noGround = "Could not reach ground within 15 yalms of <1, 2, 3> after 0 route attempt(s).";
         Assert.True(MappingTheRealmRoute.MayTryPartial(noGround, 5f, 15f, null));
         Assert.True(MappingTheRealmRoute.MayTryPartial("No MappingTheRealm route was found to T1252", 5f, null, null));
-        Assert.False(MappingTheRealmRoute.MayTryPartial("vnavmesh stopped following the path", 5f, 15f, null));
+        Assert.False(MappingTheRealmRoute.MayTryPartial("Movement stopped before reaching the destination", 5f, 15f, null));
         Assert.False(MappingTheRealmRoute.MayTryPartial(noGround, 25f, 15f, null));
         Assert.False(MappingTheRealmRoute.MayTryPartial(noGround, 1f, 0f, null));
         Assert.False(MappingTheRealmRoute.MayTryPartial(noGround, 2f, 15f, 1849));
     }
 
-    private static Ocelot.Ipc.VNavmesh.IVNavmeshIpc Mesh(Vector3? nearest) =>
-        StandIn.For<Ocelot.Ipc.VNavmesh.IVNavmeshIpc>(v => v
-            .Answers("IsAvailable", true)
-            .Answers("IsNavmeshReady", true)
-            .Answers("TryFindPointOnMesh", a =>
-            {
-                a[3] = nearest ?? (Vector3)a[0]!;
-                return nearest != null;
-            })
-            .Answers("TryFindPointOnFloor", a =>
-            {
-                a[2] = new Vector3(344.2f, 96.13f, 185.62f);
-                return true;
-            }));
+    private static IMappingTheRealmIpc Mesh(Vector3? nearest, Vector3? floor = null) =>
+        StandIn.For<IMappingTheRealmIpc>(m => m
+            .Answers("IsMeshReady", true)
+            .Answers("GetNearestPointOnMesh", _ => nearest)
+            .Answers("GetFloor", _ => floor));
 
     [Fact]
     public void APotSpotIsNotMovedToGroundBesideIt()
@@ -209,10 +190,10 @@ public class DecisionTests
         Vector3 spot = new(341.44f, 96f, 194.75f);
         Vector3 under = spot with { Y = 95.9f };
         Vector3 floor = spot with { Y = 60f };
-        IPathfinder wide = StandIn.For<IPathfinder>(p => p.Answers("SnapToMesh", floor));
 
-        Assert.Equal(under, MappingTheRealmRoute.AreaTarget(spot, Mesh(under), wide));
-        Assert.Equal(floor, MappingTheRealmRoute.AreaTarget(spot, Mesh(null), wide));
+        Assert.Equal(under, MappingTheRealmRoute.AreaTarget(spot, Mesh(under, floor)));
+        Assert.Equal(floor, MappingTheRealmRoute.AreaTarget(spot, Mesh(null, floor)));
+        Assert.Equal(spot, MappingTheRealmRoute.AreaTarget(spot, Mesh(null)));
     }
 
     [Fact]
@@ -358,18 +339,18 @@ public class DecisionTests
             "2026-11-29 10:30:13.102 +01:00 [INF] [BOCCHI] Chose FATE 1",
             "   at BOCCHI.Something()",
             "2026-11-29 10:30:13.200 +01:00 [INF] [OtherPlugin] not ours",
-            "2026-11-29 10:30:13.300 +01:00 [DBG] [vnavmesh] BGPart: noise",
+            "2026-11-29 10:30:13.300 +01:00 [DBG] [BOCCHI] [EzIPC Subscriber] Attempting to assign IPC method noise",
             "2026-11-29 10:30:13.400 +01:00 [WRN] [MappingTheRealm] no route",
             "2026-11-29 10:30:13.500 +01:00 [VRB] [WrathCombo] chatty",
         ];
         lines.AddRange(Enumerable.Range(0, BOCCHI.Services.Logging.DalamudLog.HelperEntries + 5)
             .Select(i => $"2026-11-29 10:31:00.{i % 1000:000} +01:00 [INF] [WrathCombo] line {i}"));
 
-        List<string> kept = BOCCHI.Services.Logging.DalamudLog.Filter(lines, ["BOCCHI", "MappingTheRealm", "vnavmesh"], ["WrathCombo"]);
+        List<string> kept = BOCCHI.Services.Logging.DalamudLog.Filter(lines, ["BOCCHI", "MappingTheRealm"], ["WrathCombo"]);
 
         Assert.Equal("2026-11-29 10:30:13.102 +01:00 [INF] [BOCCHI] Chose FATE 1\n   at BOCCHI.Something()", kept[0]);
         Assert.Contains(kept, x => x.Contains("no route"));
-        Assert.DoesNotContain(kept, x => x.Contains("not ours") || x.Contains("BGPart") || x.Contains("chatty"));
+        Assert.DoesNotContain(kept, x => x.Contains("not ours") || x.Contains("noise") || x.Contains("chatty"));
         Assert.Equal(BOCCHI.Services.Logging.DalamudLog.HelperEntries, kept.Count(x => x.Contains("[WrathCombo]")));
         Assert.Contains(kept, x => x.EndsWith($"line {BOCCHI.Services.Logging.DalamudLog.HelperEntries + 4}"));
     }

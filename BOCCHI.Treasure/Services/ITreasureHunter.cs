@@ -33,9 +33,9 @@ public interface ITreasureHunter
 
     bool ManagedByMobFarmer { get; set; }
 
-    bool IsVnavAvailable { get; }
+    bool IsTravelAvailable { get; }
 
-    bool IsVnavReady { get; }
+    bool IsTravelReady { get; }
 
     void Toggle();
 

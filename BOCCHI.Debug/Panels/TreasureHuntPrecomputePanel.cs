@@ -5,7 +5,7 @@ using BOCCHI.Treasure.Services;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
-using Ocelot.Ipc.VNavmesh;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Services.UI;
 using System.Diagnostics;
 using System.Numerics;
@@ -19,7 +19,7 @@ public sealed class TreasureHuntPrecomputePanel
     IZoneProvider zones,
     IDataManager data,
     IDalamudPluginInterface plugin,
-    IVNavmeshIpc vnav,
+    IMappingTheRealmIpc mtr,
     IPluginLog log,
     IBrandingService branding,
     IUIService ui
@@ -58,9 +58,9 @@ public sealed class TreasureHuntPrecomputePanel
             return;
         }
 
-        if (!vnav.IsNavmeshReady())
+        if (!mtr.IsMeshReady())
         {
-            ui.Text("vnavmesh not ready.", branding.DalamudRed);
+            ui.Text("MappingTheRealm not ready.", branding.DalamudRed);
         }
 
         if (ImGui.Button("Refresh layout treasures"))
@@ -98,16 +98,16 @@ public sealed class TreasureHuntPrecomputePanel
             ui.LabelledValue("Elapsed", stopwatch.Elapsed.ToString(@"mm\:ss"));
         }
 
-        ui.Text("Bakes node↔node and node↔aethernet walk distances via vnav (same as South Horn).", branding.DalamudGrey);
+        ui.Text("Bakes node↔node and node↔aethernet walk distances via MappingTheRealm.", branding.DalamudGrey);
         ui.Text("Stay in the zone with navmesh loaded. Can take a long time (~5k pathfinds).", branding.DalamudGrey);
 
         ImGui.Checkbox("Include full walk paths (huge, unused by routing)", ref includeFullPaths);
 
         if (ImGui.Button("Run bake"))
         {
-            if (!vnav.IsNavmeshReady())
+            if (!mtr.IsMeshReady())
             {
-                lastError = "vnavmesh not ready; wait for the navmesh to load.";
+                lastError = "MappingTheRealm not ready; wait for the navmesh to load.";
                 return;
             }
 
@@ -177,7 +177,7 @@ public sealed class TreasureHuntPrecomputePanel
                     }
 
                     ct.ThrowIfCancellationRequested();
-                    List<Vector3> path = await vnav.Pathfind(treasure.Position, other.Position, false);
+                    Vector3[] path = await mtr.CalculatePath(treasure.Position, other.Position, ct);
                     if (IsFound(path))
                     {
                         schema.NodeToNodeDistances[treasure.Id].Add(new(other.Id, PathLength(path), ToHuntPath(path)));
@@ -190,7 +190,7 @@ public sealed class TreasureHuntPrecomputePanel
                 {
                     ct.ThrowIfCancellationRequested();
 
-                    List<Vector3> fromShard = await vnav.Pathfind(destination, treasure.Position, false);
+                    Vector3[] fromShard = await mtr.CalculatePath(destination, treasure.Position, ct);
                     if (IsFound(fromShard))
                     {
                         schema.AethernetToNodeDistances[hunt].Add(new(treasure.Id, PathLength(fromShard), ToHuntPath(fromShard)));
@@ -198,7 +198,7 @@ public sealed class TreasureHuntPrecomputePanel
 
                     progress++;
 
-                    List<Vector3> toShard = await vnav.Pathfind(treasure.Position, destination, false);
+                    Vector3[] toShard = await mtr.CalculatePath(treasure.Position, destination, ct);
                     if (IsFound(toShard))
                     {
                         schema.NodeToAethernetDistances[treasure.Id].Add(new(hunt, PathLength(toShard), ToHuntPath(toShard)));
@@ -249,10 +249,10 @@ public sealed class TreasureHuntPrecomputePanel
         }
     }
 
-    // A failed vnav query returns an empty path; written as distance 0 the planner would treat it as free.
-    private bool IsFound(List<Vector3> path)
+    // A failed query returns an empty path; written as distance 0 the planner would treat it as free.
+    private bool IsFound(Vector3[] path)
     {
-        if (path.Count >= 2)
+        if (path.Length >= 2)
         {
             return true;
         }
@@ -282,10 +282,10 @@ public sealed class TreasureHuntPrecomputePanel
         return written;
     }
 
-    private static float PathLength(List<Vector3> path)
+    private static float PathLength(Vector3[] path)
     {
         float length = 0f;
-        for(int i = 1; i < path.Count; i++)
+        for(int i = 1; i < path.Length; i++)
         {
             length += Vector3.Distance(path[i - 1], path[i]);
         }
@@ -293,7 +293,7 @@ public sealed class TreasureHuntPrecomputePanel
         return length;
     }
 
-    private List<HuntPosition>? ToHuntPath(List<Vector3> path) =>
+    private List<HuntPosition>? ToHuntPath(Vector3[] path) =>
         includeFullPaths
             ? path.Select(p => new HuntPosition { X = p.X, Y = p.Y, Z = p.Z }).ToList()
             : null;

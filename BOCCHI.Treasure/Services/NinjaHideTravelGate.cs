@@ -2,7 +2,6 @@ using BOCCHI.Common.Config;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 
@@ -14,7 +13,6 @@ public sealed class NinjaHideTravelGate(
     IPlayer player,
     ICondition conditions,
     TreasureConfig config,
-    IVNavmeshIpc vnav,
     IPathfinder pathfinder,
     IPluginLog log)
 {
@@ -75,7 +73,6 @@ public sealed class NinjaHideTravelGate(
             return true;
         }
 
-        vnav.Stop();
         pathfinder.Stop();
         return false;
     }

@@ -24,7 +24,7 @@ public class ApproachingKnowledgeCrystalHandler
     MappingTheRealmTrips trips
 ) : FlowStateHandler<BuffState>(BuffState.ApproachingKnowledgeCrystal)
 {
-    private readonly MappingTheRealmTrip trip = trips.Create("Buff::Crystal", widenTo: 4.5f);
+    private readonly MappingTheRealmTrip trip = trips.Create("Buff::Crystal", partialWithin: 4.5f);
 
     private const float CrystalInteractionRange = 5f;
 

@@ -5,7 +5,6 @@ using BOCCHI.Common.Services.Paths;
 using Dalamud.Plugin.Services;
 using Ocelot.Chain;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 
@@ -19,7 +18,6 @@ public class PathStepExecutor
     IZoneProvider zones,
     IGameGui gui,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IMappingTheRealmIpc mtr,
     ILogger<PathStepExecutor> logger
 ) : IPathStepExecutor
@@ -28,15 +26,14 @@ public class PathStepExecutor
     {
         IChain chain = step.PathStepData switch
         {
-            Pathfind travel => BuildPathfindChain(travel.destination, travel.range, travel.RetryRange),
+            Pathfind travel => BuildPathfindChain(travel.destination, travel.range, travel.PartialWithin),
 
             Return => ReturnToBaseCamp.Append(
                 chains.Create($"{PathStepSoftStop.Prefix}Return"),
                 zones,
                 conditions,
                 gui,
-                pathfinder,
-                vnav),
+                pathfinder),
 
             var _ => throw new ArgumentOutOfRangeException()
         };
@@ -44,15 +41,13 @@ public class PathStepExecutor
         return manager.Manage(chain);
     }
 
-    private IChain BuildPathfindChain(System.Numerics.Vector3 destination, float range, float? retryRange) =>
+    private IChain BuildPathfindChain(System.Numerics.Vector3 destination, float range, float? partialWithin) =>
         MappingTheRealmRoute.Build(
             chains.Create(FormattableString.Invariant($"{PathStepSoftStop.Prefix}Pathfind({destination.X:f0}, {destination.Y:f0}, {destination.Z:f0}; range {range:f1})")),
             mtr,
-            pathfinder,
-            vnav,
             logger,
             zones.GetZone().TerritoryType,
             destination,
             range,
-            widenTo: retryRange);
+            partialWithin: partialWithin);
 }

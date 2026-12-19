@@ -8,7 +8,6 @@ using BOCCHI.Common.Services;
 using BOCCHI.MobFarmer.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
@@ -29,7 +28,6 @@ public sealed class ShoppingService(
     Func<IMobFarmer> farmerFactory,
     ICondition conditions,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IPlayer player,
     MappingTheRealmTrips trips,
     ILogger<ShoppingService> logger
@@ -276,7 +274,6 @@ public sealed class ShoppingService(
         }
 
         pathfinder.Stop();
-        vnav.Stop();
 
         moneyAtStart = ActiveMoney();
         StartResponse start = knightshopper.Start(CurrencyId.OccultCrescent);
@@ -435,7 +432,6 @@ public sealed class ShoppingService(
         forcedSession = false;
         campReturn.Cancel();
         pathfinder.Stop();
-        vnav.Stop();
 
         if (cancelKnightshopper && id is { } cancelId)
         {

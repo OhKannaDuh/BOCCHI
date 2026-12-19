@@ -10,7 +10,6 @@ using BOCCHI.Common.Services.Paths;
 using Dalamud.Plugin.Services;
 using Ocelot.Chain;
 using Ocelot.Extensions;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.Translation;
@@ -26,7 +25,6 @@ public class WaitingForForkedTowerHandler
     IObjectTable objects,
     ICondition conditions,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IChainManager manager,
     IZoneProvider zones,
     AutomatorConfig config,
@@ -69,7 +67,7 @@ public class WaitingForForkedTowerHandler
     {
         base.Enter();
         memory.Forget<GoalPathStepMemory>();
-        PathStepSoftStop.Stop(manager, pathfinder, vnav);
+        PathStepSoftStop.Stop(manager, pathfinder);
 
         if (!TryGetGoalTower(out CriticalEncounterId id, out _))
         {
@@ -96,7 +94,6 @@ public class WaitingForForkedTowerHandler
         }
 
         pathfinder.Stop();
-        vnav.Stop();
 
         if (!config.StayMountedWhileWaitingForCe
             && DismountAssist.IsMounted(conditions))

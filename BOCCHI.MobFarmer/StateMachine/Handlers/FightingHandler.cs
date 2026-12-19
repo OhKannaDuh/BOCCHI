@@ -29,7 +29,7 @@ public class FightingHandler
     public override void Enter()
     {
         base.Enter();
-        // Stop walking first: BossMod can't dodge while vnavmesh moves you.
+        // Stop walking first: BossMod can't dodge while MappingTheRealm moves you.
         pathfinder.Stop();
         combat.EnableFighting();
     }

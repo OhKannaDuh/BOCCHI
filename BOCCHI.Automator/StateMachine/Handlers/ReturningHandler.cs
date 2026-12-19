@@ -20,7 +20,6 @@ using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Ocelot.Actions;
 using Ocelot.Extensions;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Gate;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
@@ -43,7 +42,6 @@ public class ReturningHandler
     AutoRotationController autoRotation,
     ITreasureHunter hunter,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IObjectTable objects,
     AutomatorConfig config,
     ILogger<ReturningHandler> logger
@@ -134,7 +132,6 @@ public class ReturningHandler
         base.Enter();
         autoRotation.DisableAi();
         pathfinder.Stop();
-        vnav.Stop();
         addons.RegisterListener(AddonEvent.PostSetup, "SelectYesno", SelectYesNoListener);
 
         // Restart the timer, or a long Triage uses it up and Return is skipped.
@@ -269,7 +266,6 @@ public class ReturningHandler
         if (OccultReturn.CanCast())
         {
             pathfinder.Stop();
-            vnav.Stop();
             logger.Debug("Casting Occult Return to camp");
             OccultReturn.Cast();
             return;
@@ -284,7 +280,6 @@ public class ReturningHandler
     private void OnReturnTimedOut(TimeSpan queued)
     {
         pathfinder.Stop();
-        vnav.Stop();
         OccultReturn.Cast();
 
         if (EzThrottler.Throttle("ReturningHandler::Timeout", 5000))

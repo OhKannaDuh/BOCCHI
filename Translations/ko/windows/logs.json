@@ -2,7 +2,7 @@
   "title": "BOCCHI — Logs",
   "search_hint": "로그 검색...",
   "save_report": "보고서 저장",
-  "save_report_tooltip": "버전, 설정, BOCCHI·MappingTheRealm·vnavmesh 로그를 zip으로 저장합니다. Discord에 문제를 보고할 때 첨부하세요.",
+  "save_report_tooltip": "버전, 설정, BOCCHI·MappingTheRealm 로그를 zip으로 저장합니다. Discord에 문제를 보고할 때 첨부하세요.",
   "report_saved": "보고서를 저장했습니다: {path}. Discord에 보고할 때 이 zip을 첨부하세요.",
   "report_failed": "보고서를 저장하지 못했습니다. 이유는 /xllog에서 확인하세요.",
   "clear": "지우기",

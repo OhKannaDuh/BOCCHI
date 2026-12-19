@@ -14,7 +14,6 @@ using Dalamud.Plugin.Services;
 using Ocelot.Chain;
 using Ocelot.Extensions;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Lifecycle;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
@@ -34,7 +33,6 @@ public class Automator
     IAutomatorContext context,
     IChainManager manager,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IZoneProvider zones,
     IFateRepository fates,
     IPotCycleTracker potCycle,
@@ -135,7 +133,7 @@ public class Automator
 
     public void SoftStopPathfinding()
     {
-        PathStepSoftStop.Stop(manager, pathfinder, vnav);
+        PathStepSoftStop.Stop(manager, pathfinder);
     }
 
     // Every route goes through MappingTheRealm; without it a mode starts and then never moves.
@@ -441,7 +439,6 @@ public class Automator
         memory.Wipe();
         manager.CancelAll();
         pathfinder.Stop();
-        vnav.Stop();
         autoRotation.TeardownForIllegalMode();
 
         if (stateMachine != null)

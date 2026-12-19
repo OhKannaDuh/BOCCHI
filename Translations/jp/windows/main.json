@@ -181,7 +181,7 @@
       "off": "[BOCCHI] ポット＆トレジャー オフ",
       "off_left_zone": "[BOCCHI] クレセントアイルを離れたためポット＆トレジャー オフ",
       "description": "すべてのマジックポットとその宝箱をやり、合間にトレジャーハントをします。",
-      "requires_vnav": "[BOCCHI] ポット＆トレジャーには移動プラグイン（vnavmesh）が必要です。",
+      "requires_travel": "[BOCCHI] ポット＆トレジャーには移動プラグイン（MappingTheRealm）が必要です。",
       "resume_treasure_hunt": "トレジャーハントを再開",
       "resume_treasure_hunt_tooltip": "待たずに、次のトレジャーハントを今すぐ始めます。",
       "active_fates": "進行中のマジックポットFATE",
@@ -225,7 +225,7 @@
   },
   "treasure": {
     "title": "トレジャーハンター",
-    "requires_vnav": "移動プラグイン（vnavmesh）が必要です。",
+    "requires_travel": "移動プラグイン（MappingTheRealm）が必要です。",
     "waiting_navmesh": "マップの準備を待っています…",
     "start_hunt": "トレジャーハント開始",
     "start_hunt_tooltip": "銅と銀の宝箱をすべて回って開け、空の場所は飛ばします。",

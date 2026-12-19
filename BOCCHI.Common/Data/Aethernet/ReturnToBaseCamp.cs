@@ -4,7 +4,6 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Pathfinding;
 
 namespace BOCCHI.Common.Data.Aethernet;
@@ -18,8 +17,7 @@ public static class ReturnToBaseCamp
         IZoneProvider zones,
         ICondition conditions,
         IGameGui gui,
-        IPathfinder pathfinder,
-        IVNavmeshIpc vnav)
+        IPathfinder pathfinder)
     {
         string chainName = chain.Name;
 
@@ -27,7 +25,6 @@ public static class ReturnToBaseCamp
             .Then(_ =>
                 {
                     pathfinder.Stop();
-                    vnav.Stop();
 
                     if (zones.GetZone().IsInBasecamp())
                     {

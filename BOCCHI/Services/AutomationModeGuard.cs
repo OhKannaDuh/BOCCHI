@@ -10,7 +10,6 @@ using BOCCHI.Treasure.Services;
 using Dalamud.Plugin.Services;
 using Ocelot.Chain;
 using Ocelot.Ipc.MappingTheRealm;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.Translation;
 using Ocelot.Windows;
@@ -27,7 +26,6 @@ public class AutomationModeGuard
     AutomatorConfig automatorConfig,
     IBuffRunner buffRunner,
     IPathfinder pathfinder,
-    IVNavmeshIpc vnav,
     IMappingTheRealmIpc mtr,
     IChainManager chains,
     IChatGui chat,
@@ -265,7 +263,6 @@ public class AutomationModeGuard
             }
 
             pathfinder.Stop();
-            vnav.Stop();
             mtr.Stop();
             chains.CancelAll();
             BocchiChat.Print(chat, uiConfig, translator.T(".status.emergency_stop_done"));

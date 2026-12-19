@@ -27,7 +27,7 @@ public class WaitingHandler
 
     private const float PathArriveRange = 2f;
 
-    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::ToSpot", widenTo: 0f);
+    private readonly MappingTheRealmTrip trip = trips.Create("MobFarmer::ToSpot", partialWithin: 0f);
 
     private DateTime? readySinceUtc;
 

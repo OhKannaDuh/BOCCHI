@@ -181,7 +181,7 @@
       "off": "[BOCCHI] 항아리 & 보물 찾기 꺼짐",
       "off_left_zone": "[BOCCHI] 초승달 섬을 떠나 항아리 & 보물 찾기 꺼짐",
       "description": "모든 항아리와 그 상자를 하고, 그 사이에 보물 찾기를 합니다.",
-      "requires_vnav": "[BOCCHI] 항아리 & 보물 찾기에는 이동 플러그인(vnavmesh)이 필요합니다.",
+      "requires_travel": "[BOCCHI] 항아리 & 보물 찾기에는 이동 플러그인(MappingTheRealm)이 필요합니다.",
       "resume_treasure_hunt": "보물 찾기 재개",
       "resume_treasure_hunt_tooltip": "기다리지 않고 지금 바로 다음 보물 찾기를 시작합니다.",
       "active_fates": "진행 중인 항아리 돌발",
@@ -225,7 +225,7 @@
   },
   "treasure": {
     "title": "보물 찾기",
-    "requires_vnav": "이동 플러그인(vnavmesh)이 필요합니다.",
+    "requires_travel": "이동 플러그인(MappingTheRealm)이 필요합니다.",
     "waiting_navmesh": "맵이 준비될 때까지 기다리는 중…",
     "start_hunt": "보물 찾기 시작",
     "start_hunt_tooltip": "청동과 은 보물상자를 모두 돌며 열고, 빈 위치는 건너뜁니다.",

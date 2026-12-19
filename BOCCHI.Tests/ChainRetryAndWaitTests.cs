@@ -1,8 +1,14 @@
 using System.Collections.Concurrent;
+using System.Numerics;
+using BOCCHI.Common.Services.Paths;
+using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
 using Ocelot.Chain.Middleware.Chain;
+using Ocelot.Chain.Middleware.Step;
 using Ocelot.Chain.Thread;
+using Ocelot.Ipc.MappingTheRealm;
+using Ocelot.Services.Logger;
 using Xunit;
 
 namespace BOCCHI.Tests;
@@ -137,6 +143,38 @@ public class ChainRetryAndWaitTests
         Assert.Contains("named failing step", result.ErrorMessage);
         Assert.Contains("original failure", result.ErrorMessage);
         Assert.Same(exception, Assert.IsType<InvalidOperationException>(result.Exception).InnerException);
+    }
+
+    [Theory]
+    [InlineData("canceled", "PathToArea")]
+    [InlineData("MappingTheRealm is already executing a route.", "PathToArea,PathToArea")]
+    [InlineData("Could not reach ground within 5 yalms", "PathToArea,PathToAllowPartial")]
+    public async Task ARouteIsAskedForAgainOnlyWhenThatCanHelp(string outcome, string expected)
+    {
+        using FakeMainThread main = new();
+        using Microsoft.Extensions.DependencyInjection.ServiceProvider services = new ServiceCollection()
+            .AddSingleton<IMainThread>(main)
+            .AddSingleton<ILogger>(new QuietLog<ChainRetryAndWaitTests>())
+            .AddTransient<LogChainMiddleware>()
+            .AddTransient<RunOnMainThreadMiddleware>()
+            .BuildServiceProvider();
+        Task Ended() => outcome == "canceled"
+            ? Task.FromCanceled(new CancellationToken(true))
+            : Task.FromException(new InvalidOperationException(outcome));
+        IMappingTheRealmIpc mtr = StandIn.For<IMappingTheRealmIpc>(m => m
+            .Answers("get_IsAvailable", true)
+            .Answers("IsMeshReady", true)
+            .Answers("PathToArea", _ => Ended())
+            .Answers("PathToAllowPartial", _ => Ended()));
+        List<string> Asked() => ((StandIn)(object)mtr).Calls.Where(c => c.StartsWith("PathTo", StringComparison.Ordinal)).ToList();
+        IChain chain = MappingTheRealmRoute.Build(
+            new Chain("route", services), mtr, new QuietLog<ChainRetryAndWaitTests>(), 1252, new Vector3(500f, 0f, 500f), 5f, partialWithin: 15f);
+
+        ChainResult result = await chain.ExecuteAsync();
+
+        Assert.Equal(expected, string.Join(",", Asked()));
+        Assert.Equal(outcome == "canceled", result.IsCanceled);
+        Assert.False(result.IsSuccess);
     }
 
     private sealed class ServiceProvider(IMainThread main) : IServiceProvider
