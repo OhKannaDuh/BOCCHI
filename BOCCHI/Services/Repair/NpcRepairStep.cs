@@ -2,6 +2,8 @@ using BOCCHI.Common.Services.Paths;
 using BOCCHI.Common.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
+using Dalamud.Plugin;
+using Dalamud.Plugin.Ipc;
 using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
 using ECommons.UIHelpers.AddonMasterImplementations;
@@ -12,6 +14,7 @@ using Ocelot.Chain.Extensions;
 using Ocelot.Chain.Middleware.Step;
 using Ocelot.Extensions;
 using Ocelot.Services.PlayerState;
+using System.Numerics;
 
 namespace BOCCHI.Services.Repair;
 
@@ -19,6 +22,8 @@ public class NpcRepairStep
 (
     IChainFactory chains,
     ICondition condition,
+    IClientState clientState,
+    IDalamudPluginInterface plugin,
     IGameGui gui,
     IObjectTable objects,
     IDataManager data,
@@ -28,6 +33,11 @@ public class NpcRepairStep
 ) : ChainRecipe(chains)
 {
     private readonly MappingTheRealmTrip walk = trips.Create("NpcRepair::Walk");
+
+    private readonly ICallGateSubscriber<CancellationToken, Task<(uint, string, uint, Vector3)[]>> getMenders =
+        plugin.GetIpcSubscriber<CancellationToken, Task<(uint, string, uint, Vector3)[]>>("MappingTheRealm.GetMenders");
+
+    private Task<(uint, string, uint, Vector3)[]>? menders;
 
     public override string Name => "NpcRepair";
 
@@ -135,7 +145,7 @@ public class NpcRepairStep
                 out IGameObject npc,
                 out _))
         {
-            return StepResult.Failure("No mender nearby");
+            return WalkToZoneMender();
         }
 
         float dist = npc.Position.Distance2D(player.Position);
@@ -161,5 +171,42 @@ public class NpcRepairStep
             (FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)npc.Address,
             false);
         return StepResult.Failure("Interacted");
+    }
+
+    private StepResult WalkToZoneMender()
+    {
+        try
+        {
+            menders ??= getMenders.InvokeFunc(CancellationToken.None);
+        }
+        catch
+        {
+            return StepResult.Failure("No mender nearby");
+        }
+
+        if (!menders.IsCompleted)
+        {
+            return StepResult.Failure("Finding a mender");
+        }
+
+        if (!menders.IsCompletedSuccessfully)
+        {
+            menders = null;
+            return StepResult.Failure("No mender nearby");
+        }
+
+        // MappingTheRealm's own nearest mender may be in another zone, which would leave the Occult Crescent.
+        if (!RepairNpc.TryPickZoneMender(menders.Result, clientState.TerritoryType, player.Position, out uint baseId, out Vector3 position))
+        {
+            return StepResult.Failure("No mender in this zone");
+        }
+
+        if (!walk.IsRunning && EzThrottler.Throttle("NpcRepair::Path", 1000))
+        {
+            walk.Cancel();
+            walk.Go(position, RepairNpc.InteractRadius - 1f, baseId: baseId);
+        }
+
+        return StepResult.Failure("Walking to a mender");
     }
 }

@@ -1239,7 +1239,8 @@ public class TreasureHunterService
             return true;
         }
 
-        if (!TryNavigateToward(present.Position, present.BaseId))
+        // MappingTheRealm's object approach is for NPCs and event objects, not treasure coffers.
+        if (!TryNavigateToward(present.Position, OpenTreasureCofferChain.PreferredOpenDistance))
         {
             return false;
         }
@@ -1274,7 +1275,7 @@ public class TreasureHunterService
     private bool TravelToEmptyLookingPad(HuntPathfinderStep step, Vector3 destination)
     {
         LogCofferWait(step.NodeId, $"no live coffer found at the pad yet ({StepDistance:F1}y away)");
-        if (!TryNavigateToward(destination))
+        if (!TryNavigateToward(destination, HuntDistances.SpotArrivalRadius))
         {
             return false;
         }
@@ -1361,7 +1362,7 @@ public class TreasureHunterService
         return result == CampReturnSession.TickResult.Arrived;
     }
 
-    private bool TryNavigateToward(Vector3 destination, uint? baseId = null)
+    private bool TryNavigateToward(Vector3 destination, float radius)
     {
         if (!ApplyNinjaHideGate())
         {
@@ -1370,7 +1371,7 @@ public class TreasureHunterService
         }
 
         bool stayOnFoot = hide.StayOnFoot();
-        travelLeg.Go(destination, HuntDistances.ArrivalRadius(baseId), stayOnFoot ? MovementOptions.OnFoot : null, baseId, returnFirst: !stayOnFoot);
+        travelLeg.Go(destination, radius, stayOnFoot ? MovementOptions.OnFoot : null, returnFirst: !stayOnFoot);
 
         // A fight breaks the route; retry it instead of skipping the coffer.
         if (travelLeg.Failed && conditions[ConditionFlag.InCombat])

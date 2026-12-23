@@ -70,4 +70,30 @@ internal static class RepairNpc
 
         return -1;
     }
+
+    public static bool TryPickZoneMender(
+        (uint BaseId, string Name, uint TerritoryId, Vector3 Position)[] menders,
+        uint territory,
+        Vector3 from,
+        out uint baseId,
+        out Vector3 position)
+    {
+        baseId = 0;
+        position = default;
+        float best = float.MaxValue;
+        foreach ((uint id, _, uint zone, Vector3 at) in menders)
+        {
+            float dist = Vector3.Distance(at, from);
+            if (zone != territory || dist >= best)
+            {
+                continue;
+            }
+
+            best = dist;
+            baseId = id;
+            position = at;
+        }
+
+        return baseId != 0;
+    }
 }

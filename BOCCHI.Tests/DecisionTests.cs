@@ -18,6 +18,22 @@ namespace BOCCHI.Tests;
 public class DecisionTests
 {
     [Fact]
+    public void ZoneMender_PicksNearestInThisZone()
+    {
+        (uint, string, uint, Vector3)[] menders =
+        [
+            (1, "far", 1252, new Vector3(100, 0, 0)),
+            (2, "other zone", 129, new Vector3(1, 0, 0)),
+            (3, "near", 1252, new Vector3(10, 0, 0)),
+        ];
+
+        Assert.True(BOCCHI.Services.Repair.RepairNpc.TryPickZoneMender(menders, 1252, Vector3.Zero, out uint id, out Vector3 at));
+        Assert.Equal(3u, id);
+        Assert.Equal(new Vector3(10, 0, 0), at);
+        Assert.False(BOCCHI.Services.Repair.RepairNpc.TryPickZoneMender(menders, 1, Vector3.Zero, out _, out _));
+    }
+
+    [Fact]
     public void TheSpotTheHuntSwitchedToStaysFirstWhateverTheRebuildFilters()
     {
         Assert.Equal([1790u], LiveDivert.RouteStart([1820u, 1790u], 1790u, id => id == 1804u));
