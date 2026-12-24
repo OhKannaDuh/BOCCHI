@@ -17,6 +17,16 @@ namespace BOCCHI.Tests;
 
 public class DecisionTests
 {
+    [Theory]
+    [InlineData(AutoRepairMethod.MenderNpc, false, true)]
+    [InlineData(AutoRepairMethod.PreferMender, false, false)]
+    [InlineData(AutoRepairMethod.PreferMender, true, true)]
+    [InlineData(AutoRepairMethod.SelfRepair, true, false)]
+    public void OnlyTheMenderSettingWalksToAFarMender(AutoRepairMethod method, bool nearby, bool expected)
+    {
+        Assert.Equal(expected, BOCCHI.Services.Repair.RepairService.ShouldUseMender(method, nearby));
+    }
+
     [Fact]
     public void ZoneMender_PicksNearestInThisZone()
     {

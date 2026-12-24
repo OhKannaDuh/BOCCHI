@@ -5,6 +5,7 @@ using BOCCHI.Treasure.Services;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using Genesis;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Services.UI;
 using System.Diagnostics;
@@ -94,7 +95,7 @@ public sealed class TreasureHuntPrecomputePanel
 
         if (finished && lastOutputPath != null)
         {
-            ui.Text($"Wrote {lastOutputPath}", branding.DalamudYellow);
+            ui.Text($"Wrote {lastOutputPath}", new(Theme.Colors.Accent.Heading));
             ui.LabelledValue("Elapsed", stopwatch.Elapsed.ToString(@"mm\:ss"));
         }
 

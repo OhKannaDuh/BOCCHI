@@ -271,7 +271,7 @@ public class OperationalStatusBar
             return;
         }
 
-        ImGui.TextColored(main.Paused ? BocchiUi.Warn : BocchiUi.Good, main.Label);
+        ImGui.TextColored(main.Paused ? BocchiUi.Warn : Theme.Colors.Accent.Main, main.Label);
 
         bool showGoal = IllegalModeActive
                         || CompletionistActive

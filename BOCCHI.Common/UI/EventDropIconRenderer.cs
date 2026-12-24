@@ -5,6 +5,7 @@ using Dalamud.Interface.Textures;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
+using Genesis;
 using Lumina.Excel.Sheets;
 using Ocelot.Services.Translation;
 using Ocelot.Windows;
@@ -80,9 +81,7 @@ public class EventDropIconRenderer(
 
         int count = InventoryManager.Instance()->GetInventoryItemCount(itemId);
         int needed = Math.Max(0, 3 - count);
-        Vector4 border = needed > 0
-            ? new Vector4(0.3f, 0.85f, 0.39f, 1f)
-            : new Vector4(0.95f, 0.26f, 0.21f, 1f);
+        Vector4 border = needed > 0 ? Theme.Colors.Accent.Main : Theme.Colors.Muted;
 
         DrawIcon(item.Icon, border, $"Demiatma_{itemId}_{activityId}");
 

@@ -5,6 +5,7 @@ using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
+using Genesis;
 using Lumina.Excel.Sheets;
 using Ocelot.Services.UI;
 using System.Numerics;
@@ -47,7 +48,7 @@ public sealed class AethernetDebugPanel
         WatchTarget(target);
 
         ImGui.Separator();
-        ui.Text("Current target", branding.DalamudYellow);
+        ui.Text("Current target", new(Theme.Colors.Accent.Heading));
 
         if (target == null || !IsAethernetCandidate(target))
         {
@@ -62,7 +63,7 @@ public sealed class AethernetDebugPanel
         {
             Capture pendingCapture = pending.Value;
             ImGui.Separator();
-            ui.Text("Pending capture", branding.DalamudYellow);
+            ui.Text("Pending capture", new(Theme.Colors.Accent.Heading));
             RenderCapture(pendingCapture);
 
             if (ImGui.Button("Set Destination from player"))
@@ -93,7 +94,7 @@ public sealed class AethernetDebugPanel
         if (captures.Count > 0)
         {
             ImGui.Separator();
-            ui.Text($"Captured ({captures.Count})", branding.DalamudYellow);
+            ui.Text($"Captured ({captures.Count})", new(Theme.Colors.Accent.Heading));
 
             if (ImGui.Button("Copy all snippets"))
             {
@@ -123,7 +124,7 @@ public sealed class AethernetDebugPanel
         }
 
         ImGui.Separator();
-        ui.Text("Nearby live aetheryte objects", branding.DalamudYellow);
+        ui.Text("Nearby live aetheryte objects", new(Theme.Colors.Accent.Heading));
         ui.Text("These BaseIds come from the game — use Target + Capture to author them.", branding.DalamudGrey);
         if (objects.LocalPlayer is { } player)
         {
@@ -140,7 +141,7 @@ public sealed class AethernetDebugPanel
         }
 
         ImGui.Separator();
-        ui.Text("Zone authored (in code — /xlreload after edits)", branding.DalamudYellow);
+        ui.Text("Zone authored (in code — /xlreload after edits)", new(Theme.Colors.Accent.Heading));
         foreach(AethernetData authored in zones.GetZone().GetAetherytes())
         {
             string stub = authored.BaseId == 0 ? " STUB" : "";

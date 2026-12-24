@@ -32,10 +32,6 @@
     "show_buff_section": {
       "label": "버프 적용 버튼 표시"
     },
-    "use_dalamud_theme": {
-      "label": "Dalamud 테마 사용",
-      "tooltip": "BOCCHI의 모든 창에서 남색과 분홍색 대신 내 Dalamud 테마의 색을 사용합니다."
-    },
     "show_bocchi_chat_prefix": {
       "label": "BOCCHI 채팅 메시지 표시",
       "tooltip": "BOCCHI의 메시지를 [BOCCHI] 표시와 함께 채팅에 출력합니다. 오늘의 메시지는 항상 표시됩니다."

@@ -4,6 +4,11 @@
   "quick_settings": "快捷设置",
   "title": "BOCCHI",
   "unsupported_zone": "请前往新月岛（新月岛南部或北部）以使用 BOCCHI。",
+  "themes": {
+    "kage": "Kage 主题",
+    "punish": "Punish 主题",
+    "dalamud": "Dalamud 主题：使用你在 Dalamud 中设置的颜色"
+  },
   "support": {
     "kofi_tooltip": "♥ Ko-fi（这样你就能继续出门晒太阳了）"
   },

@@ -8,3 +8,10 @@
 ### Combat
 - Combat now works with Wrath Combo or BossMod only. If you used another rotation plugin, check "Combat rotation" in the settings
 - Modes no longer start while another version of BossMod is loaded; BOCCHI tells you which plugin to turn off
+
+### Repair
+- With "Mender" selected, BOCCHI now walks to the mender even when it isn't close by
+
+### Look
+- New dark look with a purple accent, instead of navy and pink
+- Pick your theme with the three dots at the top right of the main window: Kage, Punish or Dalamud (your own Dalamud colors). They replace the "Use Dalamud theme" setting; if you had that on, it stays that way

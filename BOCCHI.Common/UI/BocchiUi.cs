@@ -17,9 +17,9 @@ public static class BocchiUi
 
     public static Vector4 Muted => Theme.Colors.Muted;
 
-    public static readonly Vector4 Good = new(0.55f, 0.92f, 0.62f, 1f);
-    public static readonly Vector4 Warn = new(0.96f, 0.77f, 0.26f, 1f);
-    public static readonly Vector4 Bad = new(1.00f, 0.45f, 0.25f, 1f);
+    public static Vector4 Warn => Theme.Warning;
+
+    public static Vector4 Bad => Theme.Danger;
 
     public static void SectionTitle(string text)
     {
@@ -87,7 +87,7 @@ public static class BocchiUi
     public static void DrawStatusChip(string label, StatusChipKind kind) =>
         Widgets.Chip(label, kind switch
         {
-            StatusChipKind.Ok => Good,
+            StatusChipKind.Ok => Theme.Colors.Accent.Main,
             StatusChipKind.Warn => Warn,
             _ => Muted,
         });
@@ -98,7 +98,7 @@ public static class BocchiUi
         float labelW = string.IsNullOrEmpty(overlay) ? 0f : ImGui.CalcTextSize(overlay).X + gap;
         float y = ImGui.GetCursorPosY();
         ImGui.SetCursorPosY(y + (ImGui.GetTextLineHeight() * 0.4f));
-        Widgets.Bar(fraction, Math.Max(48f, width - labelW), fraction >= 1f ? Good : Theme.Colors.Accent.Main);
+        Widgets.Bar(fraction, Math.Max(48f, width - labelW), Theme.Colors.Accent.Main);
         if (!string.IsNullOrEmpty(overlay))
         {
             ImGui.SameLine(0f, gap);

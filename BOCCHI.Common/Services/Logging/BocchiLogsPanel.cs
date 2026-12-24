@@ -138,7 +138,7 @@ public sealed class BocchiLogsPanel
         ImGui.TableNextColumn();
         if (log.Count > 1)
         {
-            ImGui.TextColored(new Vector4(1f, 0.55f, 0.1f, 1f), $"x{log.Count}");
+            ImGui.TextColored(Theme.Colors.Text, $"x{log.Count}");
         }
         else
         {
@@ -154,10 +154,9 @@ public sealed class BocchiLogsPanel
 
     private static Vector4 LevelColor(BocchiLogLevel level) => level switch
     {
-        BocchiLogLevel.Error => new Vector4(1f, 0.35f, 0.35f, 1f),
-        BocchiLogLevel.Warning => new Vector4(1f, 0.9f, 0.2f, 1f),
-        BocchiLogLevel.Info => new Vector4(0.4f, 0.9f, 1f, 1f),
-        BocchiLogLevel.Debug => new Vector4(0.75f, 0.75f, 0.75f, 1f),
-        _ => new Vector4(0.55f, 0.55f, 0.55f, 1f),
+        BocchiLogLevel.Error => Theme.Danger,
+        BocchiLogLevel.Warning => Theme.Warning,
+        BocchiLogLevel.Info => Theme.Colors.Text,
+        _ => Theme.Colors.Muted,
     };
 }

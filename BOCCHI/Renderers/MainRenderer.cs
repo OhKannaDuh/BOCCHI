@@ -34,6 +34,7 @@ public class MainRenderer
     AutomatorConfig automatorConfig,
     MobFarmerConfig mobFarmerConfig,
     IConfigRenderer configRenderer,
+    IConfigSaver configSaver,
     ITranslator<MainWindow> translator
 ) : IMainRenderer
 {
@@ -67,6 +68,10 @@ public class MainRenderer
     public void Render()
     {
         ConfigGroup = null;
+        if (!Minimized)
+        {
+            DrawThemeDots();
+        }
 
         if (!zones.GetZone().IsOccultCrescentZone())
         {
@@ -103,6 +108,15 @@ public class MainRenderer
         }
 
         DrawQuickSettings(selected);
+    }
+
+    private void DrawThemeDots()
+    {
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + Widgets.Available - Widgets.ThemeDotsWidth);
+        if (Widgets.ThemeDots(choice => translator.T($".themes.{choice.ToString().ToLowerInvariant()}")))
+        {
+            configSaver.Save();
+        }
     }
 
     private void DrawCards(List<IDynamicRenderer> trackers)

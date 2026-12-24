@@ -47,7 +47,7 @@ public class NpcRepairStep
             .UseStepMiddleware(new RetryStepMiddleware
             {
                 DelayMs = 250,
-                MaxAttempts = 120
+                MaxAttempts = 240
             })
             .Then(_ => Tick(), "NpcRepair::Run");
     }
@@ -173,6 +173,7 @@ public class NpcRepairStep
         return StepResult.Failure("Interacted");
     }
 
+    // Must succeed when there is no mender: a failure here would skip the self-repair that follows.
     private StepResult WalkToZoneMender()
     {
         try
@@ -181,7 +182,7 @@ public class NpcRepairStep
         }
         catch
         {
-            return StepResult.Failure("No mender nearby");
+            return StepResult.Success();
         }
 
         if (!menders.IsCompleted)
@@ -192,13 +193,13 @@ public class NpcRepairStep
         if (!menders.IsCompletedSuccessfully)
         {
             menders = null;
-            return StepResult.Failure("No mender nearby");
+            return StepResult.Success();
         }
 
         // MappingTheRealm's own nearest mender may be in another zone, which would leave the Occult Crescent.
         if (!RepairNpc.TryPickZoneMender(menders.Result, clientState.TerritoryType, player.Position, out uint baseId, out Vector3 position))
         {
-            return StepResult.Failure("No mender in this zone");
+            return StepResult.Success();
         }
 
         if (!walk.IsRunning && EzThrottler.Throttle("NpcRepair::Path", 1000))

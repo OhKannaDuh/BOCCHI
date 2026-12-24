@@ -4,6 +4,11 @@
   "quick_settings": "クイック設定",
   "title": "BOCCHI",
   "unsupported_zone": "BOCCHI を使うには、クレセントアイル（南征編または北征編）へ行ってください。",
+  "themes": {
+    "kage": "Kageテーマ",
+    "punish": "Punishテーマ",
+    "dalamud": "Dalamudテーマ：Dalamudで設定した色"
+  },
   "support": {
     "kofi_tooltip": "♥ Ko-fi（外で芝生に触れ続けられるように）"
   },

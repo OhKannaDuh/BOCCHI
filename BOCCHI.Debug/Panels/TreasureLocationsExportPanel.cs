@@ -6,6 +6,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.LayoutEngine;
 using FFXIVClientStructs.Interop;
 using FFXIVClientStructs.STD;
+using Genesis;
 using Ocelot.Services.UI;
 using System.Numerics;
 using System.Text.Json;
@@ -70,7 +71,7 @@ public sealed class TreasureLocationsExportPanel
 
         if (lastRefreshSummary != null)
         {
-            ui.Text(lastRefreshSummary, branding.DalamudYellow);
+            ui.Text(lastRefreshSummary, new(Theme.Colors.Accent.Heading));
         }
 
         ui.LabelledValue("Layout spots", treasures.Count);
@@ -103,7 +104,7 @@ public sealed class TreasureLocationsExportPanel
 
         if (lastOutputPath != null)
         {
-            ui.Text($"Wrote {lastOutputPath}", branding.DalamudYellow);
+            ui.Text($"Wrote {lastOutputPath}", new(Theme.Colors.Accent.Heading));
         }
 
         if (treasures.Count > 0 && ImGui.Button("Write treasure_locations.json"))

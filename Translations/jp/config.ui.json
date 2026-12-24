@@ -32,10 +32,6 @@
     "show_buff_section": {
       "label": "バフ付与ボタンを表示"
     },
-    "use_dalamud_theme": {
-      "label": "Dalamud のテーマを使う",
-      "tooltip": "BOCCHI のすべてのウィンドウで、紺とピンクの代わりに自分の Dalamud テーマの色を使います。"
-    },
     "show_bocchi_chat_prefix": {
       "label": "BOCCHI チャットメッセージを表示",
       "tooltip": "BOCCHI のメッセージを [BOCCHI] 付きでチャットに表示します。今日のメッセージは常に表示されます。"

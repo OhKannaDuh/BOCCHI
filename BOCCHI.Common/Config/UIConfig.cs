@@ -143,11 +143,16 @@ public class UIConfig : IAutoConfig
     [Checkbox(Order = 2, Section = "general")]
     public bool ShowBocchiChatPrefix { get; set; } = true;
 
-    [Checkbox(Order = 2, Section = "general")]
     public bool UseDalamudTheme
     {
         get => Theme.UseDalamudTheme;
         set => Theme.UseDalamudTheme = value;
+    }
+
+    public ThemeChoice SelectedTheme
+    {
+        get => Theme.Choice;
+        set => Theme.Choice = value;
     }
 
     public bool AnyEventDropsEnabled => ShowDemiatmaDrops || ShowNoteDrops || ShowSoulShardDrops;

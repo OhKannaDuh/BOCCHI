@@ -17,6 +17,7 @@ using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using FFXIVClientStructs.STD;
+using Genesis;
 using Lumina.Excel.Sheets;
 using Ocelot.Extensions;
 using Ocelot.Services.UI;
@@ -292,7 +293,7 @@ public sealed unsafe class OccultStateDebugPanel(
             byte foray = ((BattleChara*)battle.Address)->ForayInfo.Level;
             ui.Text(
                 $"{battle.Name}  NameId={battle.NameId}  BaseId={battle.BaseId}  foray={foray}  {dist.ToString("0.0", CultureInfo.InvariantCulture)}y",
-                branding.DalamudYellow);
+                new(Theme.Colors.Accent.Heading));
         }
 
         if (hits == 0)

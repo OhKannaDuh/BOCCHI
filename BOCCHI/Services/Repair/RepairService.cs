@@ -6,6 +6,7 @@ using ECommons;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Ocelot.Chain;
+using Ocelot.Chain.Extensions;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 
@@ -71,18 +72,15 @@ public class RepairService(
             out _,
             out _);
 
-        if (ShouldUseMender(menderNearby))
+        if (ShouldUseMender(config.AutoRepairMethod, menderNearby))
         {
             log.Debug("Repair chain: mender NPC (nearby={Nearby})", menderNearby);
-            chain.Then<NpcRepairStep>();
+            chain.Then<NpcRepairStep>()
+                .Then(() => ShouldRepair() ? StepResult.Success() : StepResult.Break(), "Repairs::StillNeeded")
+                .Then<RepairStep>();
         }
         else
         {
-            if (config.AutoRepairMethod == AutoRepairMethod.MenderNpc && !menderNearby)
-            {
-                log.Warning("Mender NPC selected but none nearby — falling back to self-repair");
-            }
-
             log.Debug("Repair chain: self-repair (method={Method}, menderNearby={Nearby})",
                 config.AutoRepairMethod,
                 menderNearby);
@@ -92,9 +90,9 @@ public class RepairService(
         return chain;
     }
 
-    private bool ShouldUseMender(bool menderNearby) => config.AutoRepairMethod switch
+    internal static bool ShouldUseMender(AutoRepairMethod method, bool menderNearby) => method switch
     {
-        AutoRepairMethod.MenderNpc => menderNearby,
+        AutoRepairMethod.MenderNpc => true,
         AutoRepairMethod.PreferMender => menderNearby,
         _ => false,
     };

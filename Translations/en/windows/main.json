@@ -4,6 +4,11 @@
   "quick_settings": "Quick settings",
   "title": "BOCCHI",
   "unsupported_zone": "Go to Occult Crescent (South or North Horn) to use BOCCHI.",
+  "themes": {
+    "kage": "Kage theme",
+    "punish": "Punish theme",
+    "dalamud": "Dalamud theme: the colors you set in Dalamud"
+  },
   "support": {
     "kofi_tooltip": "♥ Ko-fi (so you can keep touching grass)"
   },

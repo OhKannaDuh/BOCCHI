@@ -4,6 +4,11 @@
   "quick_settings": "빠른 설정",
   "title": "BOCCHI",
   "unsupported_zone": "BOCCHI를 사용하려면 초승달 섬(남부 또는 북부)으로 이동하세요.",
+  "themes": {
+    "kage": "Kage 테마",
+    "punish": "Punish 테마",
+    "dalamud": "Dalamud 테마: Dalamud에서 설정한 색상"
+  },
   "support": {
     "kofi_tooltip": "♥ Ko-fi (밖에 나가 풀밭도 만질 수 있게)"
   },

@@ -66,11 +66,6 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
 
     protected override void Bootstrap(IServiceCollection services)
     {
-        Theme.SetAccent(new Accent(
-            new Vector4(0.910f, 0.467f, 0.624f, 1f),
-            new Vector4(1.000f, 0.702f, 0.796f, 1f),
-            new Vector4(0.557f, 0.271f, 0.376f, 1f),
-            new Vector4(0.941f, 0.616f, 0.729f, 1f)));
         BootstrapOcelotModules(services);
         BootstrapConfiguration(services, plugin, logger);
 

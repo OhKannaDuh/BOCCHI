@@ -95,7 +95,7 @@ public class CompletionistRenderer
             }
 
             (string label, string noteName) = cached;
-            Vector4 color = owned ? BocchiUi.Good : BocchiUi.Muted;
+            Vector4 color = owned ? Theme.Colors.Text : BocchiUi.Muted;
             FontAwesomeIcon icon = owned ? FontAwesomeIcon.Check : FontAwesomeIcon.Times;
 
             if (entry.WorldPosition is { } position)
@@ -205,11 +205,11 @@ public class CompletionistRenderer
 
             if (maxed)
             {
-                DrawIconRow(FontAwesomeIcon.Star, BocchiUi.Header, name);
+                DrawIconRow(FontAwesomeIcon.Star, Theme.Colors.Accent.Main, name);
             }
             else if (unlocked)
             {
-                DrawIconRow(FontAwesomeIcon.Check, BocchiUi.Good, name);
+                DrawIconRow(FontAwesomeIcon.Check, Theme.Colors.Text, name);
             }
             else
             {
