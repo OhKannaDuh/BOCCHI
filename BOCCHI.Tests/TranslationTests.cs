@@ -146,7 +146,7 @@ public class TranslationTests
             .Concat(new[] { "needs_plugin", "reborn_loaded", "no_boss_mod" }
                 .Select(k => $"windows.main.automation.combat_setup.{k}"));
 
-        Assert.Empty(keys.Where(k => !Texts.Value["en"].ContainsKey(k)));
+        Assert.DoesNotContain(keys, k => !Texts.Value["en"].ContainsKey(k));
     }
 
     [Fact]

@@ -46,6 +46,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="ClientStructsExposed.UnknownFieldGenerator" Version="0.1.3"/>
+        <PackageReference Include="ClientStructsExposed.UnknownFieldGenerator" Version="0.1.3" PrivateAssets="all"/>
     </ItemGroup>
 </Project>
