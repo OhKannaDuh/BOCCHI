@@ -1,7 +1,8 @@
 # 5.1.0.0
 
 ### Travel
-- BOCCHI now needs MappingTheRealm 1.2.3.4 or newer for all walking and travel; older versions no longer work
+- BOCCHI now needs MappingTheRealm 2.0 or newer for all walking and travel; older versions no longer work
+- MappingTheRealm moved to the main Puni.sh repository; the Dependencies page can add it and install the plugin for you
 - vnavmesh is no longer needed for BOCCHI
 - Mob Farmer gives up sooner on enemies it can't get to
 

@@ -188,6 +188,7 @@ public class DecisionTests
         const string noGround = "Could not reach ground within 15 yalms of <1, 2, 3> after 0 route attempt(s).";
         Assert.True(MappingTheRealmRoute.MayTryPartial(noGround, 5f, 15f, null));
         Assert.True(MappingTheRealmRoute.MayTryPartial("No MappingTheRealm route was found to T1252", 5f, null, null));
+        Assert.True(MappingTheRealmRoute.MayTryPartial("The shard menu did not open. No alternative route was found to T1252", 5f, null, null));
         Assert.False(MappingTheRealmRoute.MayTryPartial("Movement stopped before reaching the destination", 5f, 15f, null));
         Assert.False(MappingTheRealmRoute.MayTryPartial(noGround, 25f, 15f, null));
         Assert.False(MappingTheRealmRoute.MayTryPartial(noGround, 1f, 0f, null));

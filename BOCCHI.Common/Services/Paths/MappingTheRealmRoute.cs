@@ -50,7 +50,8 @@ public static class MappingTheRealmRoute
         baseId == null
         && (partialWithin == null || partialWithin > radius)
         && (reason.Contains("Could not reach ground", StringComparison.Ordinal)
-            || reason.Contains("No MappingTheRealm route", StringComparison.Ordinal));
+            || reason.Contains("No MappingTheRealm route", StringComparison.Ordinal)
+            || reason.Contains("No alternative route was found", StringComparison.Ordinal));
 
     public static IChain Build(
         IChain chain,
