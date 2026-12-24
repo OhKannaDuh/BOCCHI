@@ -150,7 +150,13 @@ public sealed class Mp3SoundPlayer(IDalamudPluginInterface plugin, IPluginLog lo
 
     private void OnPlaybackStopped(object? sender, StoppedEventArgs e)
     {
-        lock (gate)
+        // Dispose waits for this thread while holding the lock, so waiting here would freeze the game.
+        if (!Monitor.TryEnter(gate))
+        {
+            return;
+        }
+
+        try
         {
             // A late stop from the previous sound must not cut off the one playing now.
             if (!ReferenceEquals(sender, waveOut))
@@ -159,6 +165,10 @@ public sealed class Mp3SoundPlayer(IDalamudPluginInterface plugin, IPluginLog lo
             }
 
             DisposeAudio();
+        }
+        finally
+        {
+            Monitor.Exit(gate);
         }
     }
 
