@@ -4,22 +4,20 @@
     "net10.0-windows7.0": {
       "NAudio": {
         "type": "Direct",
-        "requested": "[2.3.0, )",
-        "resolved": "2.3.0",
-        "contentHash": "xN+Lzlu9DmXqBiL6XkP0VZmgTxZPdSGjVSWtKG9HKuar3LhIYNOIYQETieigS+QDS+nrs1QmHbBWWOru0nWA5A==",
+        "requested": "[3.4.0, )",
+        "resolved": "3.4.0",
+        "contentHash": "DbDVOA+LboKfdVhZQAuyjZi2aV1ofgdYi+D+8IV2WchlGufJXVRPBtfxfJE0u2JbqXoAJ4Q1/lpRnQw1aCAh4Q==",
         "dependencies": {
-          "NAudio.Asio": "2.3.0",
-          "NAudio.Core": "2.3.0",
-          "NAudio.Midi": "2.3.0",
-          "NAudio.Wasapi": "2.3.0",
-          "NAudio.WinForms": "2.3.0",
-          "NAudio.WinMM": "2.3.0"
+          "NAudio.Core": "3.4.0",
+          "NAudio.Midi": "3.4.0",
+          "NAudio.Wasapi": "3.4.0",
+          "NAudio.WinMM": "3.4.0"
         }
       },
       "ECommons": {
         "type": "Transitive",
-        "resolved": "3.2.1.30",
-        "contentHash": "ZtTw5M0iZafys+bHMT2x1MVOCPZNt5Q3xN9cD2SaLVagaEUge4HEvpA/fK9m4ByJoLg402U7fOEPlfIkb9cZ8Q=="
+        "resolved": "3.2.1.31",
+        "contentHash": "WV7KKHls7YcXGjjI7Wa8JsaesWeLfBC/yQTvETQyiR6m50ekmB6UnD98BzCXXt0XpVRJoLctq4xcbchrgwVfng=="
       },
       "KamiToolKit": {
         "type": "Transitive",
@@ -28,65 +26,53 @@
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "Transitive",
-        "resolved": "10.0.7",
-        "contentHash": "91F/o3emPV/+xY/ip3s2LqDNF14kjttlVtq0BXgg6p4MnCzeSZxnUJm+t6WRrtD3JdGo88/oX+z7OwK4y8PZuw==",
+        "resolved": "11.0.1",
+        "contentHash": "jP60yZEsYAVbGHSGHF8oi/QBdDo+X1D0iH21/19Wv5BcUxhCILwjNS3qMAn+IDLiAceN9wXCvBx1VWUaT6Z4YQ==",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.7"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "11.0.1"
         }
       },
       "Microsoft.Extensions.DependencyInjection.Abstractions": {
         "type": "Transitive",
-        "resolved": "10.0.7",
-        "contentHash": "Z6mfFEaFcwCfSboxJwOLfu7/31npCY9q70WUamHW/vRQhDvBKOT4Vf9YkZj5J6hLvJpb0oDEYfHunQZj0xxvKw=="
+        "resolved": "11.0.1",
+        "contentHash": "mvuQFlzKlwR+g6igrL1So6G1IpOCDwbAHe46fMoynN1nE9G9QS8v6AZYiefkUYS0wq91kr69AgMufn0MuvvDig=="
       },
       "Microsoft.NETCore.Platforms": {
         "type": "Transitive",
         "resolved": "1.1.0",
         "contentHash": "kz0PEW2lhqygehI/d6XsPCQzD7ff7gUJaVGPVETX611eadGsA3A877GdSlU0LRVMCTH/+P3o2iDTak+S08V2+A=="
       },
-      "NAudio.Asio": {
-        "type": "Transitive",
-        "resolved": "2.3.0",
-        "contentHash": "I+rAAPT8vmSEw4d4ie+AoSkrvNK6ylRrXznnjQKS+qZgTA9Jnt1Pxe0EaU8nXxOOq5h8ucBSWccBEw6I/J0nkQ==",
-        "dependencies": {
-          "NAudio.Core": "2.3.0"
-        }
-      },
       "NAudio.Core": {
         "type": "Transitive",
-        "resolved": "2.3.0",
-        "contentHash": "jMd7r6dB6tAtXhOYL58ntPqwERNm1/Rhw5MKOIYvsnXzuX+PTGsa2VMam6n0npZYSwlSidKa4GAm4bFcXFUlcg=="
+        "resolved": "3.4.0",
+        "contentHash": "O3zk7vTHEqe1escA5HSZKf8AxLVnlJd53MHrfYVsq6ejnveksW7Yg4PJzb4T1tfiNBabAY75Xng1Bfa+XOXdMQ==",
+        "dependencies": {
+          "System.Numerics.Tensors": "9.0.0"
+        }
       },
       "NAudio.Midi": {
         "type": "Transitive",
-        "resolved": "2.3.0",
-        "contentHash": "t8wvPFPHHQOHhoNMCaDE8OiYZoJuxmY4H6UPBtmnf+xx7oQuajFCqlG4Q00ID+tiEyj471WeVb4Nkylr4tDoow==",
+        "resolved": "3.4.0",
+        "contentHash": "H6WXg2BmVqT8VRz/2P+ZS1OpNm8b645s2oB7+P9m+0XSkl8UJkzvP0kRVyNMdtcpRmdSyLpsDFffqaKgCXxMvA==",
         "dependencies": {
-          "NAudio.Core": "2.3.0"
+          "NAudio.Core": "3.4.0"
         }
       },
       "NAudio.Wasapi": {
         "type": "Transitive",
-        "resolved": "2.3.0",
-        "contentHash": "y5K2BxrLnvohgu5znzg5wRsai3YcuNXfrpo68i7PmCQqpK5MC/R24e5aO3OyN/XhfRr12e0QYV0OnUWEHi5SzA==",
+        "resolved": "3.4.0",
+        "contentHash": "h7i7uyPSCQoYpI8rjmIeNRqmYNBVyhMERIXmkxvqbI8Sla82vIq6OsDmgZw8Zj3si1iutgIzyk/gCr+Pj9aM2A==",
         "dependencies": {
-          "NAudio.Core": "2.3.0"
-        }
-      },
-      "NAudio.WinForms": {
-        "type": "Transitive",
-        "resolved": "2.3.0",
-        "contentHash": "vyKqFUlAZrZ0QPcCM1T+zimjYgC1cNDloHaiOdtV4S1eK4AGu3Dz1EE4yy/WgcneJwQNjGFaELY7b2TsL+g56w==",
-        "dependencies": {
-          "NAudio.WinMM": "2.3.0"
+          "NAudio.Core": "3.4.0"
         }
       },
       "NAudio.WinMM": {
         "type": "Transitive",
-        "resolved": "2.3.0",
-        "contentHash": "5G1dRjsZm50T3luyuqcmI2BSvj3K4ZJaD/x776/0Epj88qOsOryDZG40+MufwIk1UFJSFWhRobBqtJYFc8Ss4g==",
+        "resolved": "3.4.0",
+        "contentHash": "6+AgTkt+XV63JWOLz51fNt2t0Q6Z3xa7CaiNNYiJBjHQSi1Tbh8ZQdmJ6koJNYI3xXoUgmYjPvWfHsi4Nap+Og==",
         "dependencies": {
-          "NAudio.Core": "2.3.0"
+          "NAudio.Core": "3.4.0",
+          "NAudio.Midi": "3.4.0"
         }
       },
       "NETStandard.Library": {
@@ -164,6 +150,11 @@
           "SharpDX": "4.2.0"
         }
       },
+      "System.Numerics.Tensors": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
+      },
       "WrathCombo.API": {
         "type": "Transitive",
         "resolved": "0.5.8",
@@ -172,8 +163,8 @@
       "FFXIVOcelot": {
         "type": "Project",
         "dependencies": {
-          "ECommons": "[3.2.1.30, )",
-          "Microsoft.Extensions.DependencyInjection": "[10.0.7, )"
+          "ECommons": "[3.2.1.31, )",
+          "Microsoft.Extensions.DependencyInjection": "[11.0.1, )"
         }
       },
       "FFXIVOcelot.Chain": {
@@ -186,7 +177,7 @@
       "FFXIVOcelot.ECommons": {
         "type": "Project",
         "dependencies": {
-          "ECommons": "[3.2.1.30, )",
+          "ECommons": "[3.2.1.31, )",
           "FFXIVOcelot": "[1.0.0, )"
         }
       },

@@ -10,7 +10,7 @@ public sealed class Mp3SoundPlayer(IDalamudPluginInterface plugin, IPluginLog lo
 {
     private readonly object gate = new();
     private Mp3FileReader? reader;
-    private WaveOutEvent? waveOut;
+    private WaveOut? waveOut;
 
     private string BuiltInDirectory => Path.Combine(plugin.AssemblyLocation.DirectoryName ?? ".", "Sounds");
 
@@ -114,7 +114,7 @@ public sealed class Mp3SoundPlayer(IDalamudPluginInterface plugin, IPluginLog lo
             {
                 DisposeAudio();
                 reader = new Mp3FileReader(path);
-                waveOut = new WaveOutEvent();
+                waveOut = new WaveOut();
                 waveOut.PlaybackStopped += OnPlaybackStopped;
                 waveOut.Init(reader);
                 waveOut.Play();
