@@ -148,6 +148,7 @@ public class ChainRetryAndWaitTests
     [Theory]
     [InlineData("canceled", "PathToArea")]
     [InlineData("MappingTheRealm is already executing a route.", "PathToArea,PathToArea")]
+    [InlineData("Local movement is active. Stop it before starting travel.", "PathToArea,PathToArea")]
     [InlineData("Could not reach ground within 5 yalms", "PathToArea,PathToAllowPartial")]
     [InlineData("Step 2/3 (Use Aethernet): The Aethernet menu did not open for crystal 2014664.", "PathToArea")]
     public async Task ARouteIsAskedForAgainOnlyWhenThatCanHelp(string outcome, string expected)
@@ -162,10 +163,17 @@ public class ChainRetryAndWaitTests
         Task Ended() => outcome == "canceled"
             ? Task.FromCanceled(new CancellationToken(true))
             : Task.FromException(new InvalidOperationException(outcome));
+        int movingChecks = outcome.StartsWith("Local movement", StringComparison.Ordinal) ? 0 : 3;
+        bool askedWhileMoving = false;
         IMappingTheRealmIpc mtr = StandIn.For<IMappingTheRealmIpc>(m => m
             .Answers("get_IsAvailable", true)
             .Answers("IsMeshReady", true)
-            .Answers("PathToArea", _ => Ended())
+            .Answers("IsMoving", _ => ++movingChecks < 3)
+            .Answers("PathToArea", _ =>
+            {
+                askedWhileMoving |= movingChecks < 3;
+                return Ended();
+            })
             .Answers("PathToAllowPartial", _ => Ended()));
         List<string> Asked() => ((StandIn)(object)mtr).Calls.Where(c => c.StartsWith("PathTo", StringComparison.Ordinal)).ToList();
         IChain chain = MappingTheRealmRoute.Build(
@@ -177,6 +185,7 @@ public class ChainRetryAndWaitTests
         // Callers ask again as soon as a trip fails.
         Assert.Equal(outcome != "canceled", took.ElapsedMilliseconds >= 450);
 
+        Assert.False(askedWhileMoving);
         Assert.Equal(expected, string.Join(",", Asked()));
         Assert.Equal(outcome == "canceled", result.IsCanceled);
         Assert.False(result.IsSuccess);

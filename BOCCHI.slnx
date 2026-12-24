@@ -1,0 +1,60 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Ocelot/">
+    <Project Path="Ocelot/Ocelot.Chain/Ocelot.Chain.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Ocelot/Ocelot.ECommons/Ocelot.ECommons.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Ocelot/Ocelot.Pathfinding/Ocelot.Pathfinding.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Ocelot/Ocelot.Pictomancy/Ocelot.Pictomancy.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Ocelot/Ocelot.Rotation/Ocelot.Rotation.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Ocelot/Ocelot.UI/Ocelot.UI.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Ocelot/Ocelot/Ocelot.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+  </Folder>
+  <Project Path="BOCCHI.Automator/BOCCHI.Automator.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="BOCCHI.Buff/BOCCHI.Buff.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="BOCCHI.Common/BOCCHI.Common.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="BOCCHI.Debug/BOCCHI.Debug.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="BOCCHI.MobFarmer/BOCCHI.MobFarmer.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="BOCCHI.Tests/BOCCHI.Tests.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="BOCCHI.Trackers/BOCCHI.Trackers.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="BOCCHI.Treasure/BOCCHI.Treasure.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="BOCCHI.World/BOCCHI.World.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="BOCCHI/BOCCHI.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+</Solution>

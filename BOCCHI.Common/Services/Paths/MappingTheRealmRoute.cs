@@ -92,7 +92,7 @@ public static class MappingTheRealmRoute
                 return StepResult.Success();
             }, "Plan MappingTheRealm route")
             // MTR handles one route at a time; one asked for while it is busy fails.
-            .Then(new WaitUntilStep(_ => new ValueTask<bool>((mtr.IsMeshReady() && (!mtr.IsPathing() || DateTime.UtcNow > busyBy)) || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for MappingTheRealm to be free"))
+            .Then(new WaitUntilStep(_ => new ValueTask<bool>((mtr.IsMeshReady() && ((!mtr.IsPathing() && !mtr.IsMoving()) || DateTime.UtcNow > busyBy)) || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for MappingTheRealm to be free"))
             .Then((_, token) =>
             {
                 if (!mtr.IsAvailable)
@@ -162,7 +162,8 @@ public static class MappingTheRealmRoute
                 }
 
                 mtr.Stop();
-                busy = reason.Contains("already executing a route", StringComparison.Ordinal);
+                busy = reason.Contains("already executing a route", StringComparison.Ordinal)
+                    || reason.Contains("Local movement is active", StringComparison.Ordinal);
                 if (!partial)
                 {
                     noRoute = MayTryPartial(reason, radius, partialWithin, baseId) ? reason : null;

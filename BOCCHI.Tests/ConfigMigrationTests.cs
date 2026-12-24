@@ -21,7 +21,7 @@ public class ConfigMigrationTests
     private static string RepoFile(params string[] parts)
     {
         DirectoryInfo? dir = new(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "BOCCHI.sln")))
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "BOCCHI.slnx")))
         {
             dir = dir.Parent;
         }

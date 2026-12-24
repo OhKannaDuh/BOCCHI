@@ -44,13 +44,13 @@ if [ "$LOCAL_ONLY" -gt 0 ]; then
 fi
 
 
-SLN_FILE=$(find . -maxdepth 1 -name "*.sln" | head -n 1 || true)
+SLN_FILE=$(find . -maxdepth 1 -name "*.slnx" | head -n 1 || true)
 if [ -z "$SLN_FILE" ]; then
-  echo "Error: no solution (.sln) file found in repo root."
+  echo "Error: no solution (.slnx) file found in repo root."
   exit 1
 fi
 
-PROJECT=$(basename "$SLN_FILE" .sln)
+PROJECT=$(basename "$SLN_FILE" .slnx)
 if [ -z "$PROJECT" ]; then
   echo "Error: could not determine project name from $SLN_FILE"
   exit 1

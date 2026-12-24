@@ -222,11 +222,11 @@ public class TranslationTests
     private static string RepositoryRoot()
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "BOCCHI.sln")))
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "BOCCHI.slnx")))
         {
             directory = directory.Parent;
         }
 
-        return directory?.FullName ?? throw new DirectoryNotFoundException("BOCCHI.sln not found above the test folder");
+        return directory?.FullName ?? throw new DirectoryNotFoundException("BOCCHI.slnx not found above the test folder");
     }
 }
