@@ -13,7 +13,8 @@ public static class ReportText
     private static readonly string[] TravelRows =
     [
         "UseMount", "UseFlight", "MountId", "UseSprint", "MinRunDistance", "MinMountDistance", "MaxWalkDistance",
-        "UseAetherytes", "UseAethernet", "UseMountRoulette",
+        "MinimumGilReserve", "UsePaidTravelSavingsThreshold", "MinimumPaidTravelSavingsSeconds", "UseAetherytes",
+        "MinimumTeleportDistance", "UseAethernet", "UseWarps", "UseChocoboPorter", "UseMountRoulette",
     ];
 
     // Never copy text settings: players can type anything, and the report is posted publicly.
@@ -54,14 +55,13 @@ public static class ReportText
     }
 
     // Only these rows: the file also has other characters' ids.
-    public static string TravelSettings(string json, string? contentId)
+    public static string TravelSettings(string json, string? characterJson)
     {
-        JObject config = JObject.Parse(json);
         StringBuilder text = new("MappingTheRealm travel settings\n");
-        AddTravelRows(text, "General", config);
-        if (contentId != null && config["CharacterSettings"]?[contentId] is JObject character)
+        AddTravelRows(text, "General", JObject.Parse(json));
+        if (characterJson != null)
         {
-            AddTravelRows(text, "This character", character);
+            AddTravelRows(text, "This character", JObject.Parse(characterJson));
         }
 
         return text.ToString();

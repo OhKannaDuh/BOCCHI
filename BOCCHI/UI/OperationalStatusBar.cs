@@ -5,21 +5,20 @@ using BOCCHI.Common;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.StateMemory;
-using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;
 using BOCCHI.Common.UI;
 using BOCCHI.MobFarmer.Services;
 using BOCCHI.Treasure;
 using BOCCHI.Treasure.Services;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
-using Dalamud.Interface.Components;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Plugin.Services;
 using Genesis;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
 using Ocelot.Windows;
+using System.Numerics;
 
 namespace BOCCHI.UI;
 
@@ -33,8 +32,6 @@ public class OperationalStatusBar
     IBuffRunner buffRunner,
     UIConfig uiConfig,
     IAutomatorMemory memory,
-    IPotCycleTracker potCycle,
-    IZoneProvider zones,
     IDataManager data,
     ITranslator<MainWindow> translator
 )
@@ -84,45 +81,57 @@ public class OperationalStatusBar
         bool Running,
         Action Toggle,
         string? Hint = null,
-        string? Blocked = null);
+        string? Blocked = null,
+        bool StopHere = false);
 
     public void Render(bool minimized, MainWindowSection selected)
     {
         List<Mode> modes = RunningModes();
-        float width = ImGui.GetContentRegionAvail().X;
-        if (minimized)
+        Mode? main = modes.FirstOrDefault();
+        float right = ImGui.GetCursorScreenPos().X + Widgets.Available - (minimized ? 0f : Widgets.ThemeDotsWidth + ImGui.GetStyle().ItemSpacing.X);
+        Widgets.Title(
+            main?.Label ?? translator.T(".status.idle"),
+            main == null ? Theme.Colors.Muted : main.Paused ? BocchiUi.Warn : Theme.Colors.Accent.Main);
+        if (main != null)
         {
-            Widgets.CardRow("status_minimized", (width, modes.Count > 0, () => DrawStatus(modes, true, selected)));
-            return;
+            SameLineIfFits(ButtonWidth(translator.T(".status.stop")), right);
+            DrawStop(main);
+        }
+        else if (minimized)
+        {
+            SameLineIfFits(ButtonWidth(translator.T(Actions(selected)[0].StartLabel)), right);
+            DrawStart(selected);
         }
 
-        float buttonWidth = uiConfig.ShowBuffSection
-            ? ImGuiComponents.GetIconButtonWithTextWidth(FontAwesomeIcon.Flask, BuffLabel) + (Widgets.CardPadding * 2f)
-            : 0f;
-        float potWidth = Math.Max(width * 0.34f, buttonWidth);
-        Widgets.CardRow(
-            "status",
-            (width - potWidth - Widgets.CardGap, modes.Count > 0, () => DrawStatus(modes, false, selected)),
-            (potWidth, false, DrawPots));
+        if (!minimized && uiConfig.ShowBuffSection)
+        {
+            SameLineIfFits(ButtonWidth(BuffLabel), right);
+            DrawBuffAction();
+        }
+
+        if (main != null)
+        {
+            DrawStatus(modes, main, minimized);
+        }
     }
 
-    public void RenderActions(MainWindowSection section, float right)
+    // Returns where the buttons start.
+    public float RenderActions(MainWindowSection section, Vector2 pos, Vector2 size)
     {
-        bool first = true;
-        foreach (ModeAction action in Actions(section))
+        float gap = 4f * ImGuiHelpers.GlobalScale;
+        List<ModeAction> actions = Actions(section).Where(a => !a.Running || a.StopHere).ToList();
+        float left = pos.X + size.X - gap - actions.Sum(a => ButtonWidth(Label(a)) + gap) + gap;
+        float start = left;
+        foreach (ModeAction action in actions)
         {
-            FontAwesomeIcon icon = action.Running ? FontAwesomeIcon.Stop : FontAwesomeIcon.Play;
-            string label = translator.T(action.Label);
-            if (!first)
-            {
-                SameLineIfFits(ImGuiComponents.GetIconButtonWithTextWidth(icon, label), right);
-            }
-
-            first = false;
+            ImGui.SetCursorScreenPos(new Vector2(left, pos.Y + ((size.Y - ImGui.GetFrameHeight()) / 2f)));
+            string label = Label(action);
+            left += ButtonWidth(label) + gap;
             bool blocked = !action.Running && action.Blocked != null;
             using (ImRaii.Disabled(blocked))
             {
-                if (ModeButton(icon, label, action.Running))
+                string id = $"{label}##{action.Label}";
+                if (action.Running ? Widgets.DangerButton(id) : ImGui.Button(id))
                 {
                     action.Toggle();
                 }
@@ -133,7 +142,13 @@ public class OperationalStatusBar
                 ImGui.SetTooltip(Tooltip(action, blocked));
             }
         }
+
+        return start;
     }
+
+    private string Label(ModeAction action) => translator.T(action.Running ? ".status.stop" : action.Label);
+
+    private static float ButtonWidth(string label) => ImGui.CalcTextSize(label).X + (ImGui.GetStyle().FramePadding.X * 2f);
 
     private string Tooltip(ModeAction action, bool blocked)
     {
@@ -150,15 +165,6 @@ public class OperationalStatusBar
         return action.Hint is { } hint
             ? $"{translator.T(action.StartLabel)}\n{translator.T(hint)}"
             : translator.T(action.StartLabel);
-    }
-
-    private static bool ModeButton(FontAwesomeIcon icon, string label, bool stop)
-    {
-        using var colors = ImRaii.PushColor(ImGuiCol.Button, BocchiUi.Bad with { W = 0.20f }, stop)
-            .Push(ImGuiCol.ButtonHovered, BocchiUi.Bad with { W = 0.32f }, stop)
-            .Push(ImGuiCol.ButtonActive, BocchiUi.Bad with { W = 0.42f }, stop)
-            .Push(ImGuiCol.Text, BocchiUi.Bad, stop);
-        return ImGuiComponents.IconButtonWithText(icon, label);
     }
 
     private IReadOnlyList<ModeAction> Actions(MainWindowSection section) => section switch
@@ -189,7 +195,8 @@ public class OperationalStatusBar
                 StandaloneTreasureHuntActive && !hunter.ManagedByMobFarmer,
                 hunter.Toggle,
                 ".treasure.start_hunt_tooltip",
-                ManagedHunt() ?? (carrotHunter.Running ? ".treasure.managed_by_carrot" : TravelBlocked(hunter.IsTravelAvailable, hunter.IsTravelReady))),
+                ManagedHunt() ?? (carrotHunter.Running ? ".treasure.managed_by_carrot" : TravelBlocked(hunter.IsTravelAvailable, hunter.IsTravelReady)),
+                HuntHidden),
             new ModeAction(
                 ".status.carrot_hunt",
                 ".treasure.start_carrot_hunt",
@@ -238,6 +245,8 @@ public class OperationalStatusBar
         }
     }
 
+    private bool HuntHidden => hunter.Paused && (hunter.ManagedByIllegalModeFiller || hunter.ManagedByMobFarmer);
+
     private string? ManagedHunt() =>
         hunter.ManagedByPotsTreasure ? ".treasure.managed_by_pots"
         : hunter.ManagedByMobFarmer ? ".treasure.managed_by_mob_farmer"
@@ -246,33 +255,21 @@ public class OperationalStatusBar
     private static string? TravelBlocked(bool available, bool ready) =>
         !available ? ".treasure.requires_travel" : ready ? null : ".treasure.waiting_navmesh";
 
-    private void DrawPots()
+    private void DrawStop(Mode mode)
     {
-        PotTimerUi.DrawCard(potCycle, zones, data, translator);
-        if (uiConfig.ShowBuffSection)
+        if (Widgets.DangerButton($"{translator.T(".status.stop")}##{mode.StopLabel}"))
         {
-            ImGui.Spacing();
-            DrawBuffAction();
+            mode.Stop();
+        }
+
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetTooltip(translator.T(mode.StopLabel));
         }
     }
 
-    private void DrawStatus(List<Mode> modes, bool minimized, MainWindowSection selected)
+    private void DrawStatus(List<Mode> modes, Mode main, bool minimized)
     {
-        Mode? main = modes.FirstOrDefault();
-        if (main == null)
-        {
-            BocchiUi.MutedText(translator.T(".status.idle"));
-            if (minimized)
-            {
-                ImGui.Spacing();
-                DrawStart(selected);
-            }
-
-            return;
-        }
-
-        ImGui.TextColored(main.Paused ? BocchiUi.Warn : Theme.Colors.Accent.Main, main.Label);
-
         bool showGoal = IllegalModeActive
                         || CompletionistActive
                         || (PotsTreasureActive && PotsTreasure.Phase == PotsTreasurePhase.DoingPots);
@@ -291,21 +288,27 @@ public class OperationalStatusBar
             string text = string.IsNullOrEmpty(mode.Detail) ? mode.Label
                 : mode == main ? mode.Detail
                 : $"{mode.Label}: {mode.Detail}";
-            ImGui.TextColored(mode.Paused ? BocchiUi.Warn : Theme.Colors.Accent.Bright, text);
-            if (minimized)
+            if (mode != main)
             {
-                continue;
+                ImGui.AlignTextToFramePadding();
             }
 
-            if (ImGui.IsItemClicked())
+            ImGui.TextColored(mode.Paused ? BocchiUi.Warn : Theme.Colors.Text, text);
+            if (!minimized && ImGui.IsItemClicked())
             {
                 ExpandSectionRequest = mode.Section;
             }
 
-            if (ImGui.IsItemHovered())
+            if (!minimized && ImGui.IsItemHovered())
             {
                 ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
                 ImGui.SetTooltip(translator.T(".status.click_section"));
+            }
+
+            if (mode != main)
+            {
+                ImGui.SameLine();
+                DrawStop(mode);
             }
         }
 
@@ -317,12 +320,6 @@ public class OperationalStatusBar
         if (showGoal)
         {
             DrawRouteAndChests();
-        }
-
-        ImGui.Spacing();
-        if (ModeButton(FontAwesomeIcon.Stop, translator.T(main.StopLabel), true))
-        {
-            main.Stop();
         }
     }
 
@@ -358,7 +355,7 @@ public class OperationalStatusBar
         ModeAction action = Actions(section)[0];
         using (ImRaii.Disabled(action.Blocked != null))
         {
-            if (ModeButton(FontAwesomeIcon.Play, translator.T(action.StartLabel), false))
+            if (ImGui.Button(translator.T(action.StartLabel)))
             {
                 action.Toggle();
             }
@@ -410,8 +407,7 @@ public class OperationalStatusBar
                 Farmer.Suspended));
         }
 
-        if (StandaloneTreasureHuntActive
-            && !(hunter.Paused && (hunter.ManagedByIllegalModeFiller || hunter.ManagedByMobFarmer)))
+        if (StandaloneTreasureHuntActive && !HuntHidden)
         {
             modes.Add(new Mode(
                 translator.T(".status.treasure_hunt"),
@@ -480,7 +476,7 @@ public class OperationalStatusBar
         bool running = buffRunner.IsRunning;
         using (ImRaii.Disabled(!canStart && !running))
         {
-            if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Flask, BuffLabel))
+            if (ImGui.Button(BuffLabel))
             {
                 if (running)
                 {
@@ -513,7 +509,7 @@ public class OperationalStatusBar
 
         if (running)
         {
-            BocchiUi.DrawStatusChip(translator.T(".buffs.applying"), BocchiUi.StatusChipKind.Warn);
+            ImGui.TextColored(BocchiUi.Warn, translator.T(".buffs.applying"));
         }
     }
 

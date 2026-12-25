@@ -387,13 +387,14 @@ public class DecisionTests
     {
         string json = """
             { "UseMount": true, "MountId": 71, "SomethingPrivate": "x",
-              "CharacterSettings": { "111": { "UseSprint": false }, "222": { "UseSprint": true } } }
+              "CharacterSettings": { "222": { "UseSprint": true } } }
             """;
 
-        string travel = BOCCHI.Services.Logging.ReportText.TravelSettings(json, "111");
+        string travel = BOCCHI.Services.Logging.ReportText.TravelSettings(json, """{ "UseSprint": false, "MinimumGilReserve": 5000, "OtherPrivate": 1 }""");
 
         Assert.Contains("UseMount: true", travel);
-        Assert.Contains("UseSprint: false", travel);
+        Assert.Contains("This character:\n  UseSprint: false\n  MinimumGilReserve: 5000\n", travel);
+        Assert.DoesNotContain("OtherPrivate", travel);
         Assert.DoesNotContain("222", travel);
         Assert.DoesNotContain("SomethingPrivate", travel);
         Assert.Equal("Player (hidden) at C:\\Users\\(hidden)", BOCCHI.Services.Logging.ReportText.Scrub("Player Kage Bunshin at C:\\Users\\matti", ["Kage Bunshin", "matti"]));

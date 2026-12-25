@@ -6,6 +6,7 @@ using BOCCHI.Treasure;
 using BOCCHI.UI;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Genesis;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +17,6 @@ using Ocelot.Rotation.Services;
 using Ocelot.Services.PluginStatus;
 using Ocelot.Services.Translation;
 using Ocelot.Services.WindowManager;
-using Ocelot.UI;
 using Ocelot.Windows;
 using System.Numerics;
 
@@ -38,7 +38,7 @@ public class MainRenderer
     ITranslator<MainWindow> translator
 ) : IMainRenderer
 {
-    private static readonly (MainWindowSection Section, string ConfigGroup, FontAwesomeIcon Icon)[] Cards =
+    private static readonly (MainWindowSection Section, string ConfigGroup, FontAwesomeIcon Icon)[] Modes =
     [
         (MainWindowSection.Automation, "automation", FontAwesomeIcon.Skull),
         (MainWindowSection.PotsTreasure, "treasure", FontAwesomeIcon.MortarPestle),
@@ -82,10 +82,22 @@ public class MainRenderer
         bool completionist = selected == MainWindowSection.Automation && showCompletionist;
         statusBar.Render(Minimized, completionist ? MainWindowSection.Completionist : selected);
         FollowRunningMode();
-        ConfigGroup = Cards.First(c => c.Section == selected).ConfigGroup;
+        ConfigGroup = Modes.First(c => c.Section == selected).ConfigGroup;
         if (Minimized)
         {
             return;
+        }
+
+        List<IDynamicRenderer> all = OrderedRenderers;
+        List<IDynamicRenderer> trackers = all.Where(r => r.Section == MainWindowSection.Trackers).ToList();
+        List<IDynamicRenderer> rates = trackers.Where(t => t is not ActiveTreasureTrackerRenderer).ToList();
+        if (rates.Count > 0)
+        {
+            Widgets.TextWrapped(CompactText(rates), Theme.Colors.Muted);
+            if (ImGui.IsItemHovered())
+            {
+                DrawTooltip(rates);
+            }
         }
 
         using var body = ImRaii.Child("##bocchi_body", new Vector2(0, -1), false);
@@ -94,92 +106,107 @@ public class MainRenderer
             return;
         }
 
-        List<IDynamicRenderer> all = OrderedRenderers;
-        DrawCards(all.Where(r => r.Section == MainWindowSection.Trackers).ToList());
-
-        if (OcelotWidgets.SectionHeader(GetSectionTitle(MainWindowSection.World), "world"))
+        Widgets.Section(GetSectionTitle(MainWindowSection.World));
+        foreach (IDynamicRenderer renderer in all.Where(r => r.Section == MainWindowSection.World))
         {
-            DrawPanels(all.Where(r => r.Section == MainWindowSection.World));
+            renderer.Render();
         }
 
-        if (OcelotWidgets.SectionHeader(GetSectionTitle(selected), $"details_{selected}"))
-        {
-            DrawDetails(all);
-        }
-
+        Widgets.Section(translator.T(".sections.modes"));
+        DrawModes(trackers.Where(t => t is ActiveTreasureTrackerRenderer).ToList());
+        ImGui.Spacing();
+        using var id = ImRaii.PushId($"details_{selected}");
+        using var card = Widgets.Card();
+        DrawDetails(all);
         DrawQuickSettings(selected);
     }
 
     private void DrawThemeDots()
     {
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + Widgets.Available - Widgets.ThemeDotsWidth);
+        Vector2 start = ImGui.GetCursorPos();
+        ImGui.SetCursorPosX(start.X + Widgets.Available - Widgets.ThemeDotsWidth);
         if (Widgets.ThemeDots(choice => translator.T($".themes.{choice.ToString().ToLowerInvariant()}")))
         {
             configSaver.Save();
         }
+
+        ImGui.SetCursorPos(start);
     }
 
-    private void DrawCards(List<IDynamicRenderer> trackers)
-    {
-        float width = (ImGui.GetContentRegionAvail().X - Widgets.CardGap) / 2f;
-        for (int i = 0; i < Cards.Length; i += 2)
-        {
-            Widgets.CardRow($"cards{i}", Card(Cards[i]), Card(Cards[i + 1]));
-        }
+    private static string CompactText(List<IDynamicRenderer> trackers) =>
+        string.Join("  ·  ", trackers.Select(t => t.CompactText).Where(t => !string.IsNullOrEmpty(t)));
 
-        (float, bool, Action) Card((MainWindowSection Section, string ConfigGroup, FontAwesomeIcon Icon) card) =>
-            (width, card.Section == selected, () => DrawCard(card.Section, card.Icon, width - (Widgets.CardPadding * 2f), trackers));
+    private void DrawModes(List<IDynamicRenderer> treasure)
+    {
+        using var spacing = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemSpacing with { Y = 3f * ImGuiHelpers.GlobalScale });
+        float nameWidth = Modes.Max(m => ImGui.CalcTextSize(GetSectionTitle(m.Section)).X);
+        foreach ((MainWindowSection section, _, FontAwesomeIcon icon) in Modes)
+        {
+            DrawMode(section, icon, nameWidth, section == MainWindowSection.Treasure ? treasure : []);
+        }
     }
 
-    private void DrawCard(MainWindowSection section, FontAwesomeIcon icon, float width, List<IDynamicRenderer> trackers)
+    private void DrawMode(MainWindowSection section, FontAwesomeIcon icon, float nameWidth, List<IDynamicRenderer> trackers)
     {
-        float right = ImGui.GetCursorScreenPos().X + width;
-        List<IDynamicRenderer> shown = section switch
-        {
-            MainWindowSection.Automation => trackers.Where(t => t is not ActiveTreasureTrackerRenderer).ToList(),
-            MainWindowSection.Treasure => trackers.Where(t => t is ActiveTreasureTrackerRenderer).ToList(),
-            _ => [],
-        };
-
-        string? summary = section switch
-        {
-            MainWindowSection.PotsTreasure => PotTimerUi.FormatCompact(potCycle, zones, translator),
-            MainWindowSection.MobFarmer => $"{translator.T(".automation.mob_farmer.selected_mobs")}: {mobFarmerConfig.Mobs.Count}",
-            _ => string.Join("  ·  ", shown.Select(t => t.CompactText).Where(t => !string.IsNullOrEmpty(t))),
-        };
-
-        ImGui.BeginGroup();
-        Widgets.IconTile(icon, ImGui.GetTextLineHeight() * 2f, section == selected);
-        ImGui.SameLine(0f, 8f);
-        ImGui.BeginGroup();
-        ImGui.TextUnformatted(GetSectionTitle(section));
-        if (!string.IsNullOrEmpty(summary))
-        {
-            BocchiUi.MutedText(summary);
-        }
-
-        ImGui.EndGroup();
-        ImGui.Dummy(new Vector2(width, 0f));
-        ImGui.EndGroup();
-
-        if (ImGui.IsItemClicked() && section != selected)
+        float scale = ImGuiHelpers.GlobalScale;
+        Vector2 pos = ImGui.GetCursorScreenPos();
+        Vector2 size = new(Widgets.Available, 34f * scale);
+        if (Widgets.ListRow($"##mode_{section}", size.Y, section == selected) && section != selected)
         {
             Select(section == MainWindowSection.Automation && statusBar.CompletionistActive ? MainWindowSection.Completionist : section);
         }
 
+        ImGui.SetItemAllowOverlap();
         if (ImGui.IsItemHovered())
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-            DrawCardTooltip(shown);
+            DrawTooltip(trackers, translator.T(".status.click_section"));
         }
 
-        statusBar.RenderActions(section, right);
+        Vector2 end = ImGui.GetCursorScreenPos();
+        float right = statusBar.RenderActions(section, pos, size);
+        string summary = section switch
+        {
+            MainWindowSection.PotsTreasure => PotTimerUi.FormatCompact(potCycle, zones, translator) ?? "",
+            MainWindowSection.MobFarmer => $"{translator.T(".automation.mob_farmer.selected_mobs")}: {mobFarmerConfig.Mobs.Count}",
+            _ => CompactText(trackers),
+        };
+
+        ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+        Vector4 accent = Theme.Colors.Accent.Main;
+        float top = pos.Y + ((size.Y - ImGui.GetTextLineHeight()) / 2f);
+        float left = pos.X + (38f * scale);
+        ImGui.PushClipRect(pos, new Vector2(Math.Max(pos.X, right - (8f * scale)), pos.Y + size.Y), true);
+        using (ImRaii.PushFont(UiBuilder.IconFont))
+        {
+            string glyph = icon.ToIconString();
+            Vector2 center = pos + new Vector2(18f * scale, size.Y / 2f);
+            drawList.AddText(center - (ImGui.CalcTextSize(glyph) / 2f), ImGui.GetColorU32(IsRunning(section) ? accent : Theme.Colors.Muted), glyph);
+        }
+
+        drawList.AddText(new Vector2(left, top), ImGui.GetColorU32(section == selected ? accent : Theme.Colors.Text), GetSectionTitle(section));
+        drawList.AddText(new Vector2(left + nameWidth + (16f * scale), top), ImGui.GetColorU32(Theme.Colors.Muted), summary);
+        ImGui.PopClipRect();
+
+        ImGui.SetCursorScreenPos(end);
     }
 
-    private void DrawCardTooltip(List<IDynamicRenderer> trackers)
+    private bool IsRunning(MainWindowSection section) => section switch
+    {
+        MainWindowSection.PotsTreasure => statusBar.PotsTreasureActive,
+        MainWindowSection.Treasure => statusBar.StandaloneTreasureHuntActive || statusBar.CarrotHuntActive,
+        MainWindowSection.MobFarmer => statusBar.MobFarmerActive,
+        _ => statusBar.IllegalModeActive || statusBar.CompletionistActive,
+    };
+
+    private static void DrawTooltip(List<IDynamicRenderer> trackers, string? text = null)
     {
         using var tooltip = ImRaii.Tooltip();
-        BocchiUi.MutedText(translator.T(".status.click_section"));
+        if (text != null)
+        {
+            BocchiUi.MutedText(text);
+        }
+
         if (trackers.Count == 0)
         {
             return;
@@ -258,39 +285,24 @@ public class MainRenderer
         }
 
         DrawMissingPlugin(selected);
-        DrawPanels(all.Where(r => r.Section == shown));
+        foreach (IDynamicRenderer renderer in all.Where(r => r.Section == shown))
+        {
+            using var id = ImRaii.PushId(renderer.GetType().Name);
+            renderer.Render();
+        }
     }
 
     private static bool KindButton(string label, bool active) =>
         Widgets.ChoiceButton($"{label}##automation_kind", active, active ? Theme.Colors.Accent.Bright : Theme.Colors.Muted);
 
-    private static void DrawPanels(IEnumerable<IDynamicRenderer> panels)
-    {
-        foreach (IDynamicRenderer renderer in panels)
-        {
-            if (renderer.SubsectionTitle is { } title)
-            {
-                BocchiUi.SectionTitle(title);
-            }
-
-            using var id = ImRaii.PushId($"{renderer.Section}_{renderer.GetType().Name}");
-            using (Widgets.Card())
-            {
-                renderer.Render();
-            }
-        }
-    }
-
     private void DrawQuickSettings(MainWindowSection tab)
     {
-        if (!QuickSettings.Tabs.TryGetValue(tab, out (Type Config, string Property)[]? fields)
-            || !OcelotWidgets.SectionHeader(translator.T(".quick_settings"), $"quick_settings_{tab}"))
+        if (!QuickSettings.Tabs.TryGetValue(tab, out (Type Config, string Property)[]? fields))
         {
             return;
         }
 
-        using var id = ImRaii.PushId($"quick_settings_{tab}");
-        using var card = Widgets.Card();
+        Widgets.Section(translator.T(".quick_settings"));
         foreach ((Type configType, string property) in fields)
         {
             if (services.GetService(configType) is IAutoConfig config)

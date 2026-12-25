@@ -22,11 +22,13 @@
     "completionist": "收集者",
     "potstreasure": "魔法罐与寻宝",
     "mobfarmer": "刷怪",
-    "world": "危命与紧急遭遇战",
+    "world": "当前区域",
+    "modes": "模式",
     "treasure": "寻宝",
     "automation_normal": "普通"
   },
   "status": {
+    "stop": "停止",
     "automator": "违规模式",
     "completionist": "收集者",
     "pots_treasure": "魔法罐与寻宝",
@@ -46,8 +48,8 @@
     "open_dependencies": "打开依赖"
   },
   "pot_timer": {
-    "active": "魔法罐危命任务进行中",
     "next": "下一场魔法罐",
+    "next_side": "下一场，{side}",
     "unknown": "下一个魔法罐：未知。做一次魔法罐危命后 BOCCHI 就能知道计时。",
     "chip_active": "进行中",
     "south_horn": "新月岛南部",
@@ -189,8 +191,6 @@
       "requires_travel": "[BOCCHI] 魔法罐与寻宝需要旅行插件（MappingTheRealm）。",
       "resume_treasure_hunt": "继续寻宝",
       "resume_treasure_hunt_tooltip": "不再等待：现在就开始下一轮寻宝。",
-      "active_fates": "进行中的魔法罐危命",
-      "no_active_fate": "当前没有魔法罐危命任务。",
       "phases": {
         "off": "关",
         "hunting": "寻宝",
@@ -209,22 +209,23 @@
     "demiatma_not_needed": "不需要（持有{count}个）"
   },
   "world": {
+    "none": "目前没有进行中的内容。",
+    "flag": "在地图上标记 {title}",
+    "kind_fate": "危命",
+    "kind_critical_encounter": "紧急遭遇战",
+    "kind_tower": "塔",
+    "kind_pot": "魔法罐",
     "fates": {
-      "title": "危命任务",
-      "none": "当前没有进行中的危命任务。",
       "state_preparation": "准备中",
       "state_running": "进行中",
       "state_ending": "即将结束"
     },
     "critical_encounters": {
-      "title": "紧急遭遇战",
-      "none": "当前没有进行中的紧急遭遇战。",
       "state_inactive": "未开启",
       "state_register": "报名中",
       "state_warmup": "即将开始",
       "state_battle": "进行中",
       "registering": "可报名",
-      "warmup": "即将开始",
       "unnamed": "紧急遭遇战 #{id}"
     }
   },

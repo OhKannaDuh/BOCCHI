@@ -22,11 +22,13 @@
     "completionist": "コンプリーショニスト",
     "potstreasure": "ポット＆トレジャー",
     "mobfarmer": "モブファーム",
-    "world": "FATE・CE",
+    "world": "エリアの状況",
+    "modes": "モード",
     "treasure": "トレジャーハンター",
     "automation_normal": "通常"
   },
   "status": {
+    "stop": "停止",
     "automator": "不正モード",
     "completionist": "コンプリーショニスト",
     "pots_treasure": "ポット＆トレジャー",
@@ -46,8 +48,8 @@
     "open_dependencies": "依存関係を開く"
   },
   "pot_timer": {
-    "active": "マジックポットFATE進行中",
     "next": "次のマジックポット",
+    "next_side": "次、{side}",
     "unknown": "次のポット：不明。ポット FATE を 1 回やるとタイマーが分かります。",
     "chip_active": "進行中",
     "south_horn": "南征編",
@@ -189,8 +191,6 @@
       "requires_travel": "[BOCCHI] ポット＆トレジャーには移動プラグイン（MappingTheRealm）が必要です。",
       "resume_treasure_hunt": "トレジャーハントを再開",
       "resume_treasure_hunt_tooltip": "待たずに、次のトレジャーハントを今すぐ始めます。",
-      "active_fates": "進行中のマジックポットFATE",
-      "no_active_fate": "現在マジックポットFATEはありません。",
       "phases": {
         "off": "オフ",
         "hunting": "トレジャーハント",
@@ -209,22 +209,23 @@
     "demiatma_not_needed": "不要（{count}個所持）"
   },
   "world": {
+    "none": "現在発生中のものはありません。",
+    "flag": "{title} にマップフラグを立てる",
+    "kind_fate": "FATE",
+    "kind_critical_encounter": "CE",
+    "kind_tower": "塔",
+    "kind_pot": "ポット",
     "fates": {
-      "title": "FATE",
-      "none": "進行中の FATE はありません。",
       "state_preparation": "準備中",
       "state_running": "進行中",
       "state_ending": "終了中"
     },
     "critical_encounters": {
-      "title": "クリティカルエンカウント",
-      "none": "進行中のクリティカルエンカウントはありません。",
       "state_inactive": "待機",
       "state_register": "受付中",
       "state_warmup": "まもなく開始",
       "state_battle": "進行中",
       "registering": "受付中",
-      "warmup": "まもなく開始",
       "unnamed": "クリティカルエンカウント #{id}"
     }
   },

@@ -125,21 +125,30 @@ public sealed class BocchiReport
     {
         try
         {
-            string path = Path.Combine(plugin.ConfigDirectory.Parent?.FullName ?? string.Empty, "MappingTheRealm.json");
+            string folder = plugin.ConfigDirectory.Parent?.FullName ?? string.Empty;
+            string path = Path.Combine(folder, "MappingTheRealm.json");
             if (!File.Exists(path))
             {
                 return null;
             }
 
-            using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            using StreamReader reader = new(stream);
-            return ReportText.TravelSettings(reader.ReadToEnd(), contentId);
+            string? character = ulong.TryParse(contentId, CultureInfo.InvariantCulture, out ulong id)
+                ? Path.Combine(folder, "MappingTheRealm", "Navigation", string.Create(CultureInfo.InvariantCulture, $"world-travel-{id:X16}.json"))
+                : null;
+            return ReportText.TravelSettings(ReadShared(path), File.Exists(character) ? ReadShared(character) : null);
         }
         catch (Exception ex)
         {
             logger.Warning(ex, "Could not read MappingTheRealm's settings for the report");
             return null;
         }
+    }
+
+    private static string ReadShared(string path)
+    {
+        using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using StreamReader reader = new(stream);
+        return reader.ReadToEnd();
     }
 
     private void OpenFolder(string file)

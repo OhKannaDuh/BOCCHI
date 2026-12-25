@@ -74,6 +74,8 @@ public static class MappingTheRealmRoute
         DateTime giveUpAt = DateTime.MaxValue;
         DateTime startBy = DateTime.MaxValue;
         DateTime busyBy = DateTime.MaxValue;
+        // Without this, a trip still running when you leave the Crescent travels back into it.
+        options = (options ?? new MovementOptions()) with { StayInZone = true };
         return chain
             .UseMiddleware<LogChainMiddleware>()
             .UseMiddleware(new RetryChainMiddleware(logger)

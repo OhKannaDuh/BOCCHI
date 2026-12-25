@@ -10,22 +10,22 @@ namespace BOCCHI.Common.Config;
 [ConfigGroup("automation", GroupOrder = 0, Order = 0, Icon = FontAwesomeIcon.SlidersH)]
 public class AutomatorConfig : IAutoConfig
 {
-    [Checkbox(Order = 0, Section = "activities")]
+    [Checkbox(Switch = true, Order = 0, Section = "activities")]
     public bool ShouldDoFates { get; set; } = true;
 
     [Checkbox(Order = 1, Section = "activities")]
     public bool PreferPotFates { get; set; } = false;
 
-    [Checkbox(Order = 2, Section = "activities")]
+    [Checkbox(Switch = true, Order = 2, Section = "activities")]
     public bool ShouldFarmPotChests { get; set; } = false;
 
-    [Checkbox(Order = 2, Section = "activities")]
+    [Checkbox(Switch = true, Order = 2, Section = "activities")]
     public bool ShouldFarmRerollPotChests { get; set; } = true;
 
-    [Checkbox(Order = 3, Section = "activities")]
+    [Checkbox(Switch = true, Order = 3, Section = "activities")]
     public bool ShouldPrepositionToPots { get; set; } = true;
 
-    [Checkbox(Order = 4, Section = "activities")]
+    [Checkbox(Switch = true, Order = 4, Section = "activities")]
     public bool ShouldDoCriticalEncounters { get; set; } = true;
 
     [JsonIgnore]
@@ -70,10 +70,10 @@ public class AutomatorConfig : IAutoConfig
     [Checkbox(Order = 9, Section = "travel")]
     public bool StopAfterReturn { get; set; } = false;
 
-    [Checkbox(Order = 6, Section = "activities")]
+    [Checkbox(Switch = true, Order = 6, Section = "activities")]
     public bool PhantomJobsLevelingMode { get; set; } = false;
 
-    [Checkbox(Order = 11, Section = "triage")]
+    [Checkbox(Switch = true, Order = 11, Section = "triage")]
     public bool EnableTriageMode { get; set; } = false;
 
     [TriageRaiseJob(Order = 12, Indent = 1, Requires = nameof(EnableTriageMode), Section = "triage")]
@@ -82,7 +82,7 @@ public class AutomatorConfig : IAutoConfig
     [IntRange(0, 30, Order = 12, Indent = 1, Requires = nameof(EnableTriageMode), Section = "triage")]
     public int TriageDelaySeconds { get; set; } = 0;
 
-    [Checkbox(Order = 13, Section = "treasure")]
+    [Checkbox(Switch = true, Order = 13, Section = "treasure")]
     public bool EnableAutomaticTreasureHuntDuringIllegalMode { get; set; } = false;
 
     [Checkbox(
@@ -107,6 +107,7 @@ public class AutomatorConfig : IAutoConfig
     public bool PauseAutoTreasureHuntForCriticalEncounter { get; set; } = false;
 
     [Checkbox(
+        Switch = true,
         Order = 17,
         Indent = 1,
         DisabledWhen = nameof(EnableAutomaticTreasureHuntDuringIllegalMode),
@@ -134,10 +135,10 @@ public class AutomatorConfig : IAutoConfig
     [EnumSelectDisplay<AutoRepairMethod, AutoRepairMethodDisplay>(Order = 22, Section = "repair")]
     public AutoRepairMethod AutoRepairMethod { get; set; } = AutoRepairMethod.SelfRepair;
 
-    [Checkbox(Order = 23, Section = "death")]
+    [Checkbox(Switch = true, Order = 23, Section = "death")]
     public bool AutoAcceptRaise { get; set; } = false;
 
-    [Checkbox(Order = 24, Section = "death")]
+    [Checkbox(Switch = true, Order = 24, Section = "death")]
     public bool ReturnToBaseCampAfterDeath { get; set; } = false;
 
     [IntRange(10, 300, Order = 25, Indent = 1, Requires = nameof(ReturnToBaseCampAfterDeath), Section = "death")]

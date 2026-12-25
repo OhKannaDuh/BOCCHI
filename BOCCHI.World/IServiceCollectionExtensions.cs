@@ -17,13 +17,12 @@ public static class IServiceCollectionExtensions
     {
         services.AddSingleton<EventDropIconRenderer>();
 
-        services.AddSingleton<IDynamicRenderer, FatesRenderer>();
+        services.AddSingleton<IDynamicRenderer, ZoneRenderer>();
         services.AddSingleton<IFateRepository, FateRepository>();
         services.AddSingleton<IFateFactory, FateFactory>();
         services.AddSingleton<IFateContext, FateContext>();
         services.AddSingleton<IFateScorer, FateScorer>();
 
-        services.AddSingleton<IDynamicRenderer, CriticalEncountersRenderer>();
         services.AddSingleton<ICriticalEncounterRepository, CriticalEncounterRepository>();
         services.AddSingleton<ICriticalEncounterFactory, CriticalEncounterFactory>();
         services.AddSingleton<ICriticalEncounterContext, CriticalEncounterContext>();

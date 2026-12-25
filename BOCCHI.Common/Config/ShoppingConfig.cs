@@ -8,7 +8,7 @@ namespace BOCCHI.Common.Config;
 [ConfigGroup("shopping", GroupOrder = 25, Heading = "activities", Icon = FontAwesomeIcon.ShoppingCart)]
 public class ShoppingConfig : IAutoConfig
 {
-    [Checkbox(Order = 0, Section = "auto")]
+    [Checkbox(Switch = true, Order = 0, Section = "auto")]
     public bool EnableAutoShop { get; set; } = false;
 
     [IntRange(0, 9999, Order = 1, Section = "auto", Requires = nameof(EnableAutoShop))]

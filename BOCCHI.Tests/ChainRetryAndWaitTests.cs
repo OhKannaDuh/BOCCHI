@@ -165,12 +165,14 @@ public class ChainRetryAndWaitTests
             : Task.FromException(new InvalidOperationException(outcome));
         int movingChecks = outcome.StartsWith("Local movement", StringComparison.Ordinal) ? 0 : 3;
         bool askedWhileMoving = false;
+        bool mayLeaveZone = false;
         IMappingTheRealmIpc mtr = StandIn.For<IMappingTheRealmIpc>(m => m
             .Answers("get_IsAvailable", true)
             .Answers("IsMeshReady", true)
             .Answers("IsMoving", _ => ++movingChecks < 3)
-            .Answers("PathToArea", _ =>
+            .Answers("PathToArea", args =>
             {
+                mayLeaveZone |= args.OfType<MovementOptions>().SingleOrDefault()?.StayInZone != true;
                 askedWhileMoving |= movingChecks < 3;
                 return Ended();
             })
@@ -186,6 +188,7 @@ public class ChainRetryAndWaitTests
         Assert.Equal(outcome != "canceled", took.ElapsedMilliseconds >= 450);
 
         Assert.False(askedWhileMoving);
+        Assert.False(mayLeaveZone);
         Assert.Equal(expected, string.Join(",", Asked()));
         Assert.Equal(outcome == "canceled", result.IsCanceled);
         Assert.False(result.IsSuccess);

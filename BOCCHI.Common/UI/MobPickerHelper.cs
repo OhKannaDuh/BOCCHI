@@ -1,8 +1,9 @@
 using BOCCHI.Common.Data.Mobs;
 using BOCCHI.Common.Data.Zones;
 using Dalamud.Bindings.ImGui;
-using Genesis;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Plugin.Services;
+using Genesis;
 using Ocelot.Services.UI;
 
 namespace BOCCHI.Common.UI;
@@ -81,8 +82,9 @@ public static class MobPickerHelper
         bool changed = false;
         foreach(Mob mob in selectableMobs)
         {
+            using var id = ImRaii.PushId((int)mob);
             bool isSelected = selectedMobs.Contains(mob);
-            if (!ImGui.Checkbox($"{MobData.GetDisplayName(mob, data, northHornLabel)}###mob_{(uint)mob}", ref isSelected))
+            if (!Widgets.CheckRow(MobData.GetDisplayName(mob, data, northHornLabel), ref isSelected))
             {
                 continue;
             }

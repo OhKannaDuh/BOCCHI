@@ -4,6 +4,7 @@ using BOCCHI.Common.Services;
 using BOCCHI.Common.UI;
 using BOCCHI.Treasure.Services;
 using Dalamud.Bindings.ImGui;
+using Genesis;
 using Ocelot.Extensions;
 using Ocelot.Services.PlayerState;
 using Ocelot.Services.Translation;
@@ -130,8 +131,7 @@ public class TreasureRenderer
             return;
         }
 
-        ImGui.Separator();
-        BocchiUi.SectionTitle(translator.T(".treasure.carrot_hunt_title"));
+        Widgets.Section(translator.T(".treasure.carrot_hunt_title"));
         if (!carrotHunter.Running)
         {
             BocchiUi.DrawIntro(translator.T(".treasure.carrot_hunt_description"));
@@ -191,8 +191,7 @@ public class TreasureRenderer
             return;
         }
 
-        ImGui.Separator();
-        BocchiUi.SectionTitle(translator.T(".treasure.nearby_title"));
+        Widgets.Section(translator.T(".treasure.nearby_title"));
 
         if (tracker.Treasures.Count <= 0)
         {

@@ -1,5 +1,4 @@
 using BOCCHI.Common.Data.Zones;
-using Dalamud.Bindings.ImGui;
 using Dalamud.Plugin.Services;
 using Lumina.Excel;
 using Ocelot.Services.Translation;
@@ -10,7 +9,9 @@ namespace BOCCHI.Common.UI;
 
 public static class PotTimerUi
 {
-    public static void DrawCard(
+    public readonly record struct NextPot(string Clock, string Name, string Detail, bool Here);
+
+    public static IEnumerable<NextPot> NextPots(
         IPotCycleTracker potCycle,
         IZoneProvider zones,
         IDataManager data,
@@ -18,32 +19,22 @@ public static class PotTimerUi
     {
         ExcelSheet<XIVFate> sheet = data.GetExcelSheet<XIVFate>();
         ushort territory = zones.GetZone().TerritoryType;
-        IReadOnlyList<PotCycleSnapshot> known = ShownCycles(potCycle, zones);
-
-        PotCycleSnapshot? here = known.FirstOrDefault(c => c.TerritoryTypeId == territory);
-        if (here is { CurrentActivePotFateId: not 0 })
+        foreach (PotCycleSnapshot snap in ShownCycles(potCycle, zones).Where(c => c is { CurrentActivePotFateId: 0, HasPredictedNextPot: true }))
         {
-            BocchiUi.SectionTitle(translator.T(".pot_timer.active"));
-            ImGui.TextUnformatted(FateLabel(sheet, here.CurrentActivePotFateId, translator));
-        }
-        else if (here is { HasPredictedNextPot: true })
-        {
-            BocchiUi.SectionTitle(translator.T(".pot_timer.next"));
-            ImGui.SetWindowFontScale(1.5f);
-            ImGui.TextUnformatted(FormatClock(Remaining(here)));
-            ImGui.SetWindowFontScale(1f);
-            BocchiUi.MutedText(FateLabel(sheet, here.PredictedNextPotFateId, translator));
-        }
-        else
-        {
-            BocchiUi.MutedText(translator.T(".pot_timer.unknown"));
-        }
-
-        foreach (PotCycleSnapshot other in known.Where(c => c.TerritoryTypeId != territory))
-        {
-            BocchiUi.MutedText($"{ZoneLabel(other.TerritoryTypeId, translator)}: {FormatClock(Remaining(other))}");
+            bool here = snap.TerritoryTypeId == territory;
+            string next = GeoLabel(snap.PredictedNextPotFateId, translator) is { } side
+                ? translator.T(".pot_timer.next_side", ("side", side))
+                : translator.T(".pot_timer.next");
+            yield return new NextPot(
+                FormatClock(Remaining(snap)),
+                FateName(sheet, snap.PredictedNextPotFateId),
+                here ? next : ZoneLabel(snap.TerritoryTypeId, translator),
+                here);
         }
     }
+
+    public static bool ActiveHere(IPotCycleTracker potCycle, IZoneProvider zones) =>
+        potCycle.KnownCycles.Any(c => c.TerritoryTypeId == zones.GetZone().TerritoryType && c.CurrentActivePotFateId != 0);
 
     // Other zones are not refreshed, so they only show a countdown that is still running.
     private static IReadOnlyList<PotCycleSnapshot> ShownCycles(IPotCycleTracker potCycle, IZoneProvider zones)
@@ -116,15 +107,6 @@ public static class PotTimerUi
             _ => $"#{territoryTypeId}",
         };
 
-    private static string FateLabel(
-        ExcelSheet<XIVFate> sheet,
-        int fateId,
-        ITranslator<MainWindow> translator)
-    {
-        string name = FateName(sheet, fateId);
-        return GeoLabel(fateId, translator) is { } geo ? $"{name} ({geo})" : name;
-    }
-
     private static string FateName(ExcelSheet<XIVFate> sheet, int fateId)
     {
         try
@@ -158,7 +140,7 @@ public static class PotTimerUi
             }
             : null;
 
-    private static string FormatClock(TimeSpan value)
+    public static string FormatClock(TimeSpan value)
     {
         if (value.TotalHours >= 1)
         {

@@ -7,6 +7,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
 using Dalamud.Plugin;
+using Genesis;
 using Ocelot.Config.Renderers;
 using Ocelot.Ipc.BossMod;
 using Ocelot.Ipc.MappingTheRealm;
@@ -32,20 +33,15 @@ public sealed class PluginDependencyStatusRenderer(
         BocchiUi.MutedWrapped(T(translator, "intro"));
         ImGui.Spacing();
 
-        BocchiUi.SectionTitle(T(translator, "required"));
-        ImGui.Spacing();
+        Widgets.Section(T(translator, "required"));
         Draw("MappingTheRealm", DependencyPlugins.MappingTheRealm, translator, TravelStatus);
 
-        ImGui.Spacing();
-        BocchiUi.SectionTitle(T(translator, "shopping"));
-        ImGui.Spacing();
+        Widgets.Section(T(translator, "shopping"));
         BocchiUi.MutedWrapped(T(translator, "shopping_intro"));
         ImGui.Spacing();
         Draw("Knightshopper", DependencyPlugins.Knightshopper, translator, (_, t) => IpcStatus(knightshopper.IsAvailable, t));
 
-        ImGui.Spacing();
-        BocchiUi.SectionTitle(T(translator, "optional"));
-        ImGui.Spacing();
+        Widgets.Section(T(translator, "optional"));
         if (automator.CombatAutorotation.UsesCombatAutomation())
         {
             BocchiUi.MutedWrapped(string.Format(T(translator, "using"), CombatAutorotationDisplay.Label(translator, automator.CombatAutorotation)));
@@ -102,7 +98,7 @@ public sealed class PluginDependencyStatusRenderer(
 
         ImGui.TextUnformatted(displayName);
         ImGui.SameLine(280f);
-        BocchiUi.DrawStatusChip(label, StatusKind(ok, pending));
+        ImGui.TextColored(pending ? BocchiUi.Warn : ok ? Theme.Colors.Accent.Main : BocchiUi.Muted, label);
 
         if (!ok)
         {
@@ -190,9 +186,6 @@ public sealed class PluginDependencyStatusRenderer(
 
         return ipc.Invoke(internalName, translator);
     }
-
-    private static BocchiUi.StatusChipKind StatusKind(bool ok, bool pending) =>
-        pending ? BocchiUi.StatusChipKind.Warn : ok ? BocchiUi.StatusChipKind.Ok : BocchiUi.StatusChipKind.Muted;
 
     private static string T(ITranslator translator, string field) =>
         translator.T($"{StatusKey}.{field}");

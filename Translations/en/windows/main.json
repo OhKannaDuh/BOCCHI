@@ -22,11 +22,13 @@
     "completionist": "Completionist",
     "potstreasure": "Pots & Treasure",
     "mobfarmer": "Mob Farmer",
-    "world": "FATEs & CEs",
+    "world": "In the zone",
+    "modes": "Modes",
     "treasure": "Treasure Hunter",
     "automation_normal": "Normal"
   },
   "status": {
+    "stop": "Stop",
     "automator": "Illegal Mode",
     "completionist": "Completionist",
     "pots_treasure": "Pots & Treasure",
@@ -46,8 +48,8 @@
     "open_dependencies": "Open Dependencies"
   },
   "pot_timer": {
-    "active": "Pot FATE active",
     "next": "Next pot",
+    "next_side": "Next, {side}",
     "unknown": "Next pot: unknown. Do one pot FATE and BOCCHI will know the timer.",
     "chip_active": "active",
     "south_horn": "South Horn",
@@ -189,8 +191,6 @@
       "requires_travel": "[BOCCHI] Pots & Treasure needs the travel plugin (MappingTheRealm).",
       "resume_treasure_hunt": "Resume treasure hunt",
       "resume_treasure_hunt_tooltip": "Don't wait: start another treasure hunt now.",
-      "active_fates": "Active pot FATE",
-      "no_active_fate": "No pot FATE up right now.",
       "phases": {
         "off": "Off",
         "hunting": "Treasure Hunt",
@@ -209,22 +209,23 @@
     "demiatma_not_needed": "Not needed ({count})"
   },
   "world": {
+    "none": "Nothing up right now.",
+    "flag": "Put a map flag on {title}",
+    "kind_fate": "FATE",
+    "kind_critical_encounter": "Encounter",
+    "kind_tower": "Tower",
+    "kind_pot": "Pot",
     "fates": {
-      "title": "FATEs",
-      "none": "No active FATEs.",
       "state_preparation": "Preparing",
       "state_running": "In progress",
       "state_ending": "Ending"
     },
     "critical_encounters": {
-      "title": "Critical Encounters",
-      "none": "No active Critical Encounters.",
       "state_inactive": "Inactive",
       "state_register": "Registering",
       "state_warmup": "Starting soon",
       "state_battle": "In progress",
       "registering": "Open now",
-      "warmup": "Starting soon",
       "unnamed": "Critical Encounter #{id}"
     }
   },

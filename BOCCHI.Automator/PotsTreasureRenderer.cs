@@ -1,9 +1,6 @@
 using BOCCHI.Automator.Services;
 using BOCCHI.Common;
 using BOCCHI.Common.Config;
-using BOCCHI.Common.Data.EventDrops;
-using BOCCHI.Common.Data.Fates;
-using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;
 using BOCCHI.Common.UI;
 using BOCCHI.Treasure;
@@ -20,11 +17,6 @@ public class PotsTreasureRenderer
     ITreasureHunter hunter,
     ICarrotHunter carrotHunter,
     TreasureConfig treasureConfig,
-    UIConfig uiConfig,
-    EventDropIconRenderer eventDrops,
-    IFateRepository fates,
-    IActivityNavigation navigation,
-    IZoneProvider zones,
     ITranslator<MainWindow> translator
 ) : IDynamicRenderer
 {
@@ -65,8 +57,6 @@ public class PotsTreasureRenderer
             }
         }
 
-        DrawActivePotFates();
-
         if (!PotsTreasure.Running)
         {
             return;
@@ -100,62 +90,6 @@ public class PotsTreasureRenderer
             }
 
             TreasureHuntStatusUi.DrawProgress(hunter, translator, treasureConfig);
-        }
-    }
-
-    private void DrawActivePotFates()
-    {
-        IZone zone = zones.GetZone();
-        if (!zone.IsOccultCrescentZone())
-        {
-            return;
-        }
-
-        List<Fate> potFates = fates.Snapshot()
-            .Where(f => zone.IsPotFate(f.Id.Value))
-            .ToList();
-
-        ImGui.Spacing();
-        BocchiUi.SectionTitle(translator.T(".automation.pots_treasure.active_fates"));
-
-        if (potFates.Count == 0)
-        {
-            BocchiUi.MutedText(translator.T(".automation.pots_treasure.no_active_fate"));
-            return;
-        }
-
-        bool showDrops = uiConfig.AnyEventDropsEnabled;
-        float dropExtra = EventDropIconRenderer.ListRowExtra(showDrops);
-        float maxHeight = EventDropIconRenderer.ListMaxHeight(showDrops);
-
-        using ImGuiSectionHelper.BoundedListScope list =
-            ImGuiSectionHelper.BoundedList("##pots_treasure_fates", potFates.Count, maxHeight, dropExtra);
-        if (!list.IsOpen)
-        {
-            return;
-        }
-
-        ZoneId zoneId = zone.ZoneId;
-        foreach (Fate fate in potFates)
-        {
-            string details = $"{FateStateText.For(translator, fate)} {fate.Progress}% · #{fate.Id.Value}";
-            if (fate.TimeRemainingSeconds > 0)
-            {
-                details += $" · {TimeSpan.FromSeconds(fate.TimeRemainingSeconds):mm\\:ss}";
-            }
-
-            ActivitySnapshotRenderer.RenderCompactWithActions(
-                translator,
-                navigation,
-                fate.Name,
-                details,
-                fate.Position,
-                $"pot_fate_{fate.Id.Value}");
-
-            if (FieldNoteTargets.TryGetDropsForFate(zoneId, fate.Id.Value, out EventDropInfo drops))
-            {
-                eventDrops.Render(fate.Id.Value, drops);
-            }
         }
     }
 

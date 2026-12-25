@@ -4,6 +4,7 @@ using BOCCHI.Common.UI;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game;
 using Dalamud.Plugin.Services;
+using Genesis;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
 using Ocelot.Config.Renderers;
@@ -98,7 +99,7 @@ public sealed partial class WrathOccultOptionBlacklistRenderer(
             ImGui.BeginDisabled();
         }
 
-        if (ImGui.Checkbox(option.Label, ref allowed) && !builtIn)
+        if (Widgets.CheckRow(option.Label, ref allowed) && !builtIn)
         {
             changed = allowed ? disabled.Remove(option.Name) : disabled.Add(option.Name);
         }

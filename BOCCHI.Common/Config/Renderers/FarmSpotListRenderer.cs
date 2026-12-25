@@ -101,7 +101,7 @@ public sealed class FarmSpotListRenderer(IPlayer player, IClientState client) : 
         }
 
         bool enabled = spot.Enabled;
-        if (Widgets.SwitchRow(T(translator, fieldKey, "enabled"), ref enabled) && enabled != spot.Enabled)
+        if (Widgets.CheckRow(T(translator, fieldKey, "enabled"), ref enabled) && enabled != spot.Enabled)
         {
             spot.Enabled = enabled;
             changed = true;
@@ -122,7 +122,7 @@ public sealed class FarmSpotListRenderer(IPlayer player, IClientState client) : 
         }
 
         bool useStack = spot.UseStackPoint;
-        if (Widgets.SwitchRow(T(translator, fieldKey, "use_stack"), ref useStack) && useStack != spot.UseStackPoint)
+        if (Widgets.CheckRow(T(translator, fieldKey, "use_stack"), ref useStack) && useStack != spot.UseStackPoint)
         {
             spot.UseStackPoint = useStack;
             if (useStack && spot.StackPoint is null)

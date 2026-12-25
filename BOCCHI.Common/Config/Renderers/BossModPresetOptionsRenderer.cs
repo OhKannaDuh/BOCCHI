@@ -59,7 +59,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
         }
 
         bool byRole = config.BossModMaxDistanceByRole;
-        if (Switch(translator, "max_distance_by_role", ref byRole))
+        if (Check(translator, "max_distance_by_role", ref byRole))
         {
             config.BossModMaxDistanceByRole = byRole;
             changed = true;
@@ -77,7 +77,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
         else
         {
             bool onHitbox = config.BossModMeleeOnHitbox;
-            if (Switch(translator, "melee_on_hitbox", ref onHitbox))
+            if (Check(translator, "melee_on_hitbox", ref onHitbox))
             {
                 config.BossModMeleeOnHitbox = onHitbox;
                 changed = true;
@@ -116,7 +116,7 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
         }
 
         bool separateDodge = config.BossModSeparateDodgeDelay;
-        if (Switch(translator, "separate_dodge_delay", ref separateDodge))
+        if (Check(translator, "separate_dodge_delay", ref separateDodge))
         {
             config.BossModSeparateDodgeDelay = separateDodge;
             changed = true;
@@ -141,8 +141,8 @@ public sealed class BossModPresetOptionsRenderer(ICombatRotationSession session,
         return changed;
     }
 
-    private static bool Switch(ITranslator translator, string key, ref bool value) =>
-        Widgets.SwitchRow(translator.T($"{MovementKey}.{key}.label"), ref value, Help(translator, key));
+    private static bool Check(ITranslator translator, string key, ref bool value) =>
+        Widgets.CheckRow(translator.T($"{MovementKey}.{key}.label"), ref value, Help(translator, key));
 
     private static bool Distance(ITranslator translator, string key, ref float value)
     {

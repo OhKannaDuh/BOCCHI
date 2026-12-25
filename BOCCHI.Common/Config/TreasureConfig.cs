@@ -10,7 +10,7 @@ namespace BOCCHI.Common.Config;
 [ConfigGroup("treasure", GroupOrder = 20, Heading = "activities", Icon = FontAwesomeIcon.Gem)]
 public class TreasureConfig : IAutoConfig
 {
-    [Checkbox(Order = 0, Section = "shared_maps")]
+    [Checkbox(Switch = true, Order = 0, Section = "shared_maps")]
     public bool EnableSharedMaps { get; set; } = true;
 
     [Checkbox(Order = 1, Section = "radar")]
@@ -25,7 +25,7 @@ public class TreasureConfig : IAutoConfig
     [JsonIgnore]
     public bool ShowPercentageActiveTreasureCount => false;
 
-    [Checkbox(Order = 5, Section = "completion")]
+    [Checkbox(Switch = true, Order = 5, Section = "completion")]
     public bool ReturnToBaseCampAfterHunt { get; set; } = true;
 
     [Checkbox(Order = 6, Section = "completion")]
@@ -40,7 +40,7 @@ public class TreasureConfig : IAutoConfig
     [Checkbox(Order = 9, Section = "carrot_hunt")]
     public bool CarrotHuntScoutWithoutItem { get; set; } = false;
 
-    [Checkbox(Order = 10, Section = "treasure_hunt")]
+    [Checkbox(Switch = true, Order = 10, Section = "treasure_hunt")]
     public bool CastTreasureSightDuringHunt { get; set; } = true;
 
     [JsonIgnore]
@@ -61,7 +61,7 @@ public class TreasureConfig : IAutoConfig
     [JsonIgnore]
     public float EmptyPadTrustDistance => 60f;
 
-    [Checkbox(Order = 16, Section = "treasure_hunt")]
+    [Checkbox(Switch = true, Order = 16, Section = "treasure_hunt")]
     public bool FightEnemiesYouCannotOutrun { get; set; } = true;
 
     [Checkbox(Order = 17, Section = "treasure_hunt")]

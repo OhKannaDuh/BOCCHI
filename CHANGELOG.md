@@ -14,5 +14,7 @@
 - With "Mender" selected, BOCCHI now walks to the mender even when it isn't close by
 
 ### Look
+- New main window: everything that is up in the zone is in one list, with the time or progress, a button to go there and a new button to put a flag on the map. The four modes are below it, and what is running is at the top with one Stop button
+- Settings are easier to read: sections instead of boxes, switches only for things BOCCHI does for you, tick boxes for the rest
 - New dark look with a purple accent, instead of navy and pink
 - Pick your theme with the three dots at the top right of the main window: Kage, Punish or Dalamud (your own Dalamud colors). They replace the "Use Dalamud theme" setting; if you had that on, it stays that way

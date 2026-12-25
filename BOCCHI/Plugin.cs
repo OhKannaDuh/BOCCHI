@@ -66,6 +66,7 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
 
     protected override void Bootstrap(IServiceCollection services)
     {
+        Theme.LoadTitleFont(plugin.UiBuilder);
         BootstrapOcelotModules(services);
         BootstrapConfiguration(services, plugin, logger);
 

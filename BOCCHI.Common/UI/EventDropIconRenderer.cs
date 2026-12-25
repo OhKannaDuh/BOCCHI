@@ -2,7 +2,6 @@
 using BOCCHI.Common.Data.EventDrops;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Textures;
-using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Genesis;
@@ -19,108 +18,53 @@ public class EventDropIconRenderer(
     UIConfig config,
     ITranslator<MainWindow> translator)
 {
-    public const float IconBoxSize = 50f;
+    private readonly record struct Drop(uint Icon, string Tooltip, bool Wanted);
 
-    public static float ListRowExtra(bool showDrops) =>
-        showDrops ? IconBoxSize + 4f : 0f;
-
-    public static float ListMaxHeight(bool showDrops) =>
-        showDrops ? 240f : 120f;
-
-    private bool WouldRender(EventDropInfo drops) =>
-        (drops.Demiatma is not null && config.ShowDemiatmaDrops)
-        || (drops.Notes is not null && config.ShowNoteDrops)
-        || (drops.SoulShard is not null && config.ShowSoulShardDrops);
-
-    public void Render(uint activityId, EventDropInfo drops)
+    public float Draw(EventDropInfo drops, Vector2 pos, float size)
     {
-        if (!WouldRender(drops))
+        ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+        float left = pos.X;
+        foreach (Drop drop in Shown(drops))
         {
-            return;
-        }
-
-        ImGui.Indent(12f);
-        uint rendered = 0;
-
-        if (drops.Demiatma is { } demiatma && config.ShowDemiatmaDrops)
-        {
-            RenderDemiatma(activityId, (uint)demiatma);
-            rendered++;
-        }
-
-        if (drops.Notes is { } notes && config.ShowNoteDrops)
-        {
-            if (rendered > 0)
+            Vector2 min = pos with { X = left };
+            Vector2 max = min + new Vector2(size);
+            drawList.AddImage(textures.GetFromGameIcon(new GameIconLookup(drop.Icon)).GetWrapOrEmpty().Handle, min, max);
+            drawList.AddRect(min, max, ImGui.GetColorU32(drop.Wanted ? Theme.Colors.Accent.Main : Theme.Colors.Muted));
+            if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, max))
             {
-                ImGui.SameLine();
+                ImGui.SetTooltip(drop.Tooltip);
             }
 
-            RenderItemIcon(activityId, (uint)notes, "Note", Vector4.One);
-            rendered++;
+            left = max.X + (size * 0.2f);
         }
 
-        if (drops.SoulShard is { } shard && config.ShowSoulShardDrops)
-        {
-            if (rendered > 0)
-            {
-                ImGui.SameLine();
-            }
-
-            RenderItemIcon(activityId, (uint)shard, "SoulShard", Vector4.One);
-        }
-
-        ImGui.Unindent(12f);
+        return left - pos.X;
     }
 
-    private unsafe void RenderDemiatma(uint activityId, uint itemId)
+    private IEnumerable<Drop> Shown(EventDropInfo drops)
     {
-        if (!data.GetExcelSheet<Item>().TryGetRow(itemId, out Item item))
+        if (drops.Demiatma is { } demiatma && config.ShowDemiatmaDrops && TryGetItem((uint)demiatma, out Item item))
         {
-            return;
-        }
-
-        int count = InventoryManager.Instance()->GetInventoryItemCount(itemId);
-        int needed = Math.Max(0, 3 - count);
-        Vector4 border = needed > 0 ? Theme.Colors.Accent.Main : Theme.Colors.Muted;
-
-        DrawIcon(item.Icon, border, $"Demiatma_{itemId}_{activityId}");
-
-        if (ImGui.IsItemHovered())
-        {
+            int count = Count(item.RowId);
+            int needed = Math.Max(0, 3 - count);
             string label = needed > 0
                 ? translator.T(".event_drops.demiatma_needed", ("count", needed))
                 : translator.T(".event_drops.demiatma_not_needed", ("count", count));
-            ImGui.SetTooltip($"{item.Name}: {label}");
+            yield return new Drop(item.Icon, $"{item.Name}: {label}", needed > 0);
         }
-    }
 
-    private void RenderItemIcon(uint activityId, uint itemId, string kind, Vector4 border)
-    {
-        if (!data.GetExcelSheet<Item>().TryGetRow(itemId, out Item item))
+        if (drops.Notes is { } notes && config.ShowNoteDrops && TryGetItem((uint)notes, out Item note))
         {
-            return;
+            yield return new Drop(note.Icon, note.Name.ToString(), true);
         }
 
-        DrawIcon(item.Icon, border, $"{kind}_{itemId}_{activityId}");
-
-        if (ImGui.IsItemHovered())
+        if (drops.SoulShard is { } shard && config.ShowSoulShardDrops && TryGetItem((uint)shard, out Item soulShard))
         {
-            ImGui.SetTooltip(item.Name.ToString());
+            yield return new Drop(soulShard.Icon, soulShard.Name.ToString(), true);
         }
     }
 
-    private void DrawIcon(uint iconId, Vector4 border, string id)
-    {
-        IDalamudTextureWrap icon = textures.GetFromGameIcon(new GameIconLookup(iconId)).GetWrapOrEmpty();
+    private bool TryGetItem(uint itemId, out Item item) => data.GetExcelSheet<Item>().TryGetRow(itemId, out item);
 
-        ImGui.PushStyleColor(ImGuiCol.Border, border);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
-
-        ImGui.BeginChild($"ImageBorder##{id}", new Vector2(IconBoxSize, IconBoxSize), true, ImGuiWindowFlags.NoScrollbar);
-        ImGui.Image(icon.Handle, new Vector2(IconBoxSize - 2f, IconBoxSize - 2f));
-        ImGui.EndChild();
-
-        ImGui.PopStyleVar();
-        ImGui.PopStyleColor();
-    }
+    private static unsafe int Count(uint itemId) => InventoryManager.Instance()->GetInventoryItemCount(itemId);
 }

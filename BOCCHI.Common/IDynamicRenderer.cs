@@ -17,8 +17,6 @@ public interface IDynamicRenderer
 
     MainWindowSection Section => MainWindowSection.Automation;
 
-    string? SubsectionTitle => null;
-
     string? CompactText => null;
 
     void Render();

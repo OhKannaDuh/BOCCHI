@@ -22,11 +22,13 @@
     "completionist": "컬렉터",
     "potstreasure": "항아리 & 보물 찾기",
     "mobfarmer": "몹 파머",
-    "world": "돌발·비상 조우",
+    "world": "현재 지역",
+    "modes": "모드",
     "treasure": "보물 찾기",
     "automation_normal": "일반"
   },
   "status": {
+    "stop": "정지",
     "automator": "자동 모드",
     "completionist": "컬렉터",
     "pots_treasure": "항아리 & 보물 찾기",
@@ -46,8 +48,8 @@
     "open_dependencies": "의존성 열기"
   },
   "pot_timer": {
-    "active": "항아리 돌발 진행 중",
     "next": "다음 항아리",
+    "next_side": "다음, {side}",
     "unknown": "다음 항아리: 알 수 없음. 항아리 돌발을 한 번 하면 타이머를 알 수 있습니다.",
     "chip_active": "진행 중",
     "south_horn": "남부",
@@ -189,8 +191,6 @@
       "requires_travel": "[BOCCHI] 항아리 & 보물 찾기에는 이동 플러그인(MappingTheRealm)이 필요합니다.",
       "resume_treasure_hunt": "보물 찾기 재개",
       "resume_treasure_hunt_tooltip": "기다리지 않고 지금 바로 다음 보물 찾기를 시작합니다.",
-      "active_fates": "진행 중인 항아리 돌발",
-      "no_active_fate": "지금은 항아리 돌발이 없습니다.",
       "phases": {
         "off": "꺼짐",
         "hunting": "보물 찾기",
@@ -209,22 +209,23 @@
     "demiatma_not_needed": "불필요 ({count})"
   },
   "world": {
+    "none": "지금 진행 중인 것이 없습니다.",
+    "flag": "{title}에 지도 깃발 표시",
+    "kind_fate": "돌발",
+    "kind_critical_encounter": "비상 조우",
+    "kind_tower": "탑",
+    "kind_pot": "항아리",
     "fates": {
-      "title": "돌발",
-      "none": "진행 중인 돌발이 없습니다.",
       "state_preparation": "준비 중",
       "state_running": "진행 중",
       "state_ending": "종료 중"
     },
     "critical_encounters": {
-      "title": "비상 조우",
-      "none": "진행 중인 비상 조우가 없습니다.",
       "state_inactive": "대기",
       "state_register": "등록 중",
       "state_warmup": "곧 시작",
       "state_battle": "진행 중",
       "registering": "등록 가능",
-      "warmup": "곧 시작",
       "unnamed": "비상 조우 #{id}"
     }
   },

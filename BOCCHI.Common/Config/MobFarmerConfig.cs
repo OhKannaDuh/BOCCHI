@@ -15,7 +15,7 @@ public class MobFarmerConfig : IAutoConfig
     [MobMultiSelect(Order = 0, Section = "targets")]
     public List<Mob> Mobs { get; set; } = [];
 
-    [Checkbox(Order = 1, Section = "targets")]
+    [Checkbox(Switch = true, Order = 1, Section = "targets")]
     public bool ShouldHandleTargeting { get; set; } = true;
 
     [JsonIgnore]
@@ -87,7 +87,7 @@ public class MobFarmerConfig : IAutoConfig
     [Checkbox(Order = 25, Section = "yields")]
     public bool YieldToPots { get; set; } = false;
 
-    [Checkbox(Order = 26, Section = "yields")]
+    [Checkbox(Switch = true, Order = 26, Section = "yields")]
     public bool CastTreasureSightAtFarm { get; set; } = false;
 
     [IntRange(5, 60, Order = 27, Indent = 1, Requires = nameof(CastTreasureSightAtFarm), Section = "yields")]

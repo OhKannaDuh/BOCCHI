@@ -1,6 +1,7 @@
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.UI;
 using Dalamud.Bindings.ImGui;
+using Genesis;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
 using System.Reflection;
@@ -65,7 +66,7 @@ internal static class DisabledActivityIdsHelper
                 ImGui.BeginDisabled();
             }
 
-            if (ImGui.Checkbox(label, ref enabled) && !forcedOn)
+            if (Widgets.CheckRow(label, ref enabled) && !forcedOn)
             {
                 if (enabled)
                 {

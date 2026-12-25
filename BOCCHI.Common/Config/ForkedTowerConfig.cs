@@ -18,6 +18,6 @@ public class ForkedTowerConfig : IAutoConfig
     [JsonIgnore]
     public float TrapDrawRange => 150f;
 
-    [Checkbox(Order = 3)]
+    [Checkbox(Switch = true, Order = 3)]
     public bool AutoRegisterInIllegalMode { get; set; } = false;
 }
