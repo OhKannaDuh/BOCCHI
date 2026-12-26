@@ -57,9 +57,7 @@ public class FarmingPotChestsHandler
 
     private const float RevealSearchRadius = 28f;
 
-    private const float PotChestHideApproachLead = 55f;
-
-    private const float PotChestHideThreatEnterFloor = 18f;
+    private const float PotChestHideApproachLead = 78f;
 
     private static readonly TimeSpan ChestSpawnWait = TimeSpan.FromSeconds(45);
 
@@ -1044,14 +1042,8 @@ public class FarmingPotChestsHandler
         return false;
     }
 
-    private (float Enter, float Exit) PotHideDistances()
-    {
-        float enter = PotHideThreatEnterDistance();
-        return (enter, Math.Max(treasureConfig.KnowledgeThreatExitDistance, enter));
-    }
-
-    private float PotHideThreatEnterDistance() =>
-        Math.Max(treasureConfig.KnowledgeThreatEnterDistance, PotChestHideThreatEnterFloor);
+    private (float Enter, float Exit) PotHideDistances() =>
+        (treasureConfig.KnowledgeThreatEnterDistance, treasureConfig.KnowledgeThreatExitDistance);
 
     private bool ShouldHideForDestination(Vector3 destination)
     {
@@ -1070,10 +1062,7 @@ public class FarmingPotChestsHandler
         }
 
         int hideAt = KnowledgeThreat.HideAtOrAbove(foray, treasureConfig.KnowledgeHideOffset);
-        float lead = PotHideThreatEnterDistance()
-                     + KnowledgeThreat.MountedThreatEnterBonus
-                     + PotChestHideApproachLead;
-        return KnowledgeThreat.TryFindThreat(objects, destination, hideAt, lead, out _, out _);
+        return KnowledgeThreat.TryFindThreat(objects, destination, hideAt, PotChestHideApproachLead, out _, out _);
     }
 
     private bool TryNarrowByHint(PotChestFarmMemory farm, PotTreasureHintEvent evt)

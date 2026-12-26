@@ -32,6 +32,7 @@ public class OperationalStatusBar
     IBuffRunner buffRunner,
     UIConfig uiConfig,
     IAutomatorMemory memory,
+    IAutomatorContext context,
     IDataManager data,
     ITranslator<MainWindow> translator
 )
@@ -270,6 +271,11 @@ public class OperationalStatusBar
 
     private void DrawStatus(List<Mode> modes, Mode main, bool minimized)
     {
+        if (context.StartedBy is { } plugin)
+        {
+            ImGui.TextColored(Theme.Colors.Accent.Main, translator.T(".status.started_by", ("plugin", plugin)));
+        }
+
         bool showGoal = IllegalModeActive
                         || CompletionistActive
                         || (PotsTreasureActive && PotsTreasure.Phase == PotsTreasurePhase.DoingPots);

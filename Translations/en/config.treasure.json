@@ -75,15 +75,11 @@
     },
     "use_ninja_hide_on_dangerous_routes": {
       "label": "Ninja Hide near strong enemies",
-      "tooltip": "Near a strong enemy, switch to Ninja, use Hide and walk the last part unseen. Used by Treasure Hunt, Carrot Hunt and pot chests."
+      "tooltip": "Near a strong enemy, switch to your Ninja gearset, use Hide and walk the last part unseen. Used by Treasure Hunt, Carrot Hunt and pot chests."
     },
     "use_occult_sprint_while_hidden": {
       "label": "Occult Sprint while Hidden",
       "tooltip": "While hidden, switch to Phantom Thief and use Occult Sprint."
-    },
-    "ninja_gearset_number": {
-      "label": "Ninja gearset number",
-      "tooltip": "The number of your Ninja gearset in the gearset list. 0 = don't switch gear. You then have to be on Ninja already."
     }
   }
 }

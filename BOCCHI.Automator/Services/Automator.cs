@@ -305,7 +305,7 @@ public class Automator
             return;
         }
 
-        if (justEnteredTower && forkedTowerConfig.AutoRegisterInIllegalMode && context.IsIllegalMode)
+        if (justEnteredTower && forkedTowerConfig.AutoRegisterInIllegalMode && context.IsIllegalMode && !context.HasRelicTargets)
         {
             DisableDueToEnteringForkedTower();
             return;

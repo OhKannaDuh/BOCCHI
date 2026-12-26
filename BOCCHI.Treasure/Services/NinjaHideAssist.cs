@@ -57,7 +57,7 @@ public sealed class NinjaHideAssist(
         }
     }
 
-    public bool EnsureReady(int ninjaGearsetNumber)
+    public bool EnsureReady()
     {
         quietSinceUtc = null;
         if (conditions[ConditionFlag.InCombat])
@@ -67,13 +67,12 @@ public sealed class NinjaHideAssist(
 
         if (!IsNinja)
         {
-            if (ninjaGearsetNumber <= 0)
+            if (FindNinjaGearsetNumber() is int ninja)
             {
-                return false;
+                RememberCurrentGearsetIfNeeded();
+                TryEquipGearsetNumber(ninja);
             }
 
-            RememberCurrentGearsetIfNeeded();
-            TryEquipGearset(ninjaGearsetNumber);
             return false;
         }
 
@@ -93,21 +92,25 @@ public sealed class NinjaHideAssist(
 
     public bool IsHideRecharging => IsNinja && !IsStealthed && Hide.GetRecastTime() > 0f;
 
-    public unsafe bool CanBecomeNinja(int gearsetNumber)
+    public bool CanBecomeNinja => IsNinja || FindNinjaGearsetNumber() != null;
+
+    private static unsafe int? FindNinjaGearsetNumber()
     {
-        if (IsNinja)
-        {
-            return true;
-        }
-
         RaptureGearsetModule* module = RaptureGearsetModule.Instance();
-        if (gearsetNumber <= 0 || module == null || !module->IsValidGearset(gearsetNumber - 1))
+        if (module == null)
         {
-            return false;
+            return null;
         }
 
-        RaptureGearsetModule.GearsetEntry* entry = module->GetGearset(gearsetNumber - 1);
-        return entry != null && entry->ClassJob == NinjaClassJobId;
+        for (int slot = 0; slot < module->Entries.Length; slot++)
+        {
+            if (module->IsValidGearset(slot) && module->Entries[slot].ClassJob == NinjaClassJobId)
+            {
+                return slot + 1;
+            }
+        }
+
+        return null;
     }
 
     public void TryOccultSprintWhileHidden()
@@ -151,7 +154,7 @@ public sealed class NinjaHideAssist(
             return;
         }
 
-        TryEquipGearsetNumber(previous, requireNinja: false);
+        TryEquipGearsetNumber(previous);
         if (TryGetActiveGearsetNumber() == previous)
         {
             gearsetBeforeNinja = null;
@@ -287,9 +290,6 @@ public sealed class NinjaHideAssist(
         Hide.Cast();
     }
 
-    private bool TryEquipGearset(int gearsetNumber) =>
-        TryEquipGearsetNumber(gearsetNumber, requireNinja: true);
-
     private void RememberCurrentGearsetIfNeeded()
     {
         if (gearsetBeforeNinja != null)
@@ -315,16 +315,11 @@ public sealed class NinjaHideAssist(
         return slot >= 0 ? slot + 1 : null;
     }
 
-    private unsafe bool TryEquipGearsetNumber(int gearsetNumber, bool requireNinja)
+    private unsafe bool TryEquipGearsetNumber(int gearsetNumber)
     {
         if (gearsetNumber <= 0)
         {
             return false;
-        }
-
-        if (requireNinja && IsNinja)
-        {
-            return true;
         }
 
         if (!EzThrottler.Throttle("NinjaHide::Gearset", 1500))
@@ -351,16 +346,6 @@ public sealed class NinjaHideAssist(
         if (entry == null || entry->ClassJob == 0)
         {
             log.Warning("Ninja Hide: gearset {Number} missing or empty", gearsetNumber);
-            return false;
-        }
-
-        if (requireNinja && entry->ClassJob != NinjaClassJobId)
-        {
-            log.Warning(
-                "Ninja Hide: gearset {Number} is ClassJob {Job}, expected Ninja ({Ninja})",
-                gearsetNumber,
-                entry->ClassJob,
-                NinjaClassJobId);
             return false;
         }
 

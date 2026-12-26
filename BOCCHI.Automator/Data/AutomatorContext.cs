@@ -24,7 +24,11 @@ public interface IAutomatorContext
 
     bool HasRelicTargets { get; }
 
-    void SetRelicTargets(IEnumerable<uint> fateIds, IEnumerable<uint> criticalEncounterIds);
+    bool OnlyPursuesTargets { get; }
+
+    string? StartedBy { get; }
+
+    void SetRelicTargets(IEnumerable<uint> fateIds, IEnumerable<uint> criticalEncounterIds, string? startedBy = null);
 
     bool PursuesFate(uint fateId, IFieldNoteTracker fieldNotes);
 
@@ -51,8 +55,13 @@ public class AutomatorContext : IAutomatorContext
 
     public bool HasRelicTargets => relicFates != null;
 
-    public void SetRelicTargets(IEnumerable<uint> fateIds, IEnumerable<uint> criticalEncounterIds)
+    public bool OnlyPursuesTargets => IsCompletionist || HasRelicTargets;
+
+    public string? StartedBy { get; private set; }
+
+    public void SetRelicTargets(IEnumerable<uint> fateIds, IEnumerable<uint> criticalEncounterIds, string? startedBy = null)
     {
+        StartedBy = startedBy;
         relicFates = [.. fateIds];
         relicCriticalEncounters = [.. criticalEncounterIds];
     }
@@ -80,10 +89,11 @@ public class AutomatorContext : IAutomatorContext
 
     public void SetRunMode(AutomatorRunMode mode)
     {
-        if (mode != AutomatorRunMode.Completionist)
+        if (mode != AutomatorRunMode.IllegalMode)
         {
             relicFates = null;
             relicCriticalEncounters = null;
+            StartedBy = null;
         }
 
         if (RunMode == mode)

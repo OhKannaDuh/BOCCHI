@@ -45,7 +45,7 @@ public sealed class NinjaHideTravelGate(
             return true;
         }
 
-        if (ninjaHide.EnsureReady(config.NinjaGearsetNumber))
+        if (ninjaHide.EnsureReady())
         {
             if (config.UseOccultSprintWhileHidden)
             {
@@ -61,12 +61,12 @@ public sealed class NinjaHideTravelGate(
             return true;
         }
 
-        if (!ninjaHide.CanBecomeNinja(config.NinjaGearsetNumber))
+        if (!ninjaHide.CanBecomeNinja)
         {
             // Don't clear Hide here, or the warning repeats every frame.
             if (EzThrottler.Throttle("NinjaHide::NoGearset", 10000))
             {
-                log.Warning("Ninja Hide is on but the gearset is not a Ninja set and you are not on Ninja — skipping Hide for this threat");
+                log.Warning("Ninja Hide is on but you have no Ninja gearset — skipping Hide for this threat");
             }
 
             Clear();
@@ -98,7 +98,7 @@ public sealed class NinjaHideTravelGate(
             }
         }
 
-        _ = ninjaHide.EnsureReady(config.NinjaGearsetNumber);
+        _ = ninjaHide.EnsureReady();
     }
 
     public bool StillThreatened() =>

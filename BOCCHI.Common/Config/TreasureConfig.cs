@@ -73,17 +73,14 @@ public class TreasureConfig : IAutoConfig
     [Checkbox(Order = 19, Section = "ninja_hide")]
     public bool UseOccultSprintWhileHidden { get; set; } = false;
 
-    [IntRange(0, 100, Order = 20, Section = "ninja_hide")]
-    public int NinjaGearsetNumber { get; set; } = 0;
-
     [JsonIgnore]
     public int KnowledgeHideOffset => 0;
 
     [JsonIgnore]
-    public float KnowledgeThreatEnterDistance => 10f;
+    public float KnowledgeThreatEnterDistance => 25f;
 
     [JsonIgnore]
-    public float KnowledgeThreatExitDistance => 20f;
+    public float KnowledgeThreatExitDistance => 35f;
 
     [ConfigHidden]
     public string? LastSouthHornStartSegment { get; set; }

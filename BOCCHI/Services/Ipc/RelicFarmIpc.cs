@@ -50,7 +50,7 @@ public sealed class RelicFarmIpc
 
     private bool IsReady() => zones.GetZone().IsOccultCrescentZone() && mtr.IsAvailable && !context.Enabled;
 
-    private bool IsRunning() => context.IsCompletionist && context.HasRelicTargets;
+    private bool IsRunning() => context.IsIllegalMode && context.HasRelicTargets;
 
     private bool Start(uint[] fateIds, uint[] criticalEncounterIds)
     {
@@ -59,23 +59,23 @@ public sealed class RelicFarmIpc
             return false;
         }
 
-        context.SetRelicTargets(fateIds, criticalEncounterIds);
-        automator.ToggleCompletionist();
+        context.SetRelicTargets(fateIds, criticalEncounterIds, start?.GetContext()?.SourcePlugin?.Name);
+        automator.Toggle();
         if (!IsRunning())
         {
-            // Left set, the list would steer the player's own next Completionist run.
+            // Left set, the list would steer the player's own next Illegal Mode run.
             context.SetRunMode(AutomatorRunMode.Off);
         }
 
         return IsRunning();
     }
 
-    // Only a run started here: a Completionist run the player started has no relic targets.
+    // Only a run started here: an Illegal Mode run the player started has no relic targets.
     private void Stop()
     {
         if (IsRunning())
         {
-            automator.ToggleCompletionist();
+            automator.Toggle();
         }
     }
 }

@@ -75,15 +75,11 @@
     },
     "use_ninja_hide_on_dangerous_routes": {
       "label": "强敌附近使用忍者隐遁",
-      "tooltip": "靠近强敌时切换到忍者，使用隐遁，悄悄走完最后一段。寻宝、胡萝卜狩猎和魔法罐宝箱都会使用。"
+      "tooltip": "靠近强敌时切换到忍者套装，使用隐遁，悄悄走完最后一段。寻宝、胡萝卜狩猎和魔法罐宝箱都会使用。"
     },
     "use_occult_sprint_while_hidden": {
       "label": "隐遁时使用魔疾跑",
       "tooltip": "隐遁时切换到幻贼并使用魔疾跑。"
-    },
-    "ninja_gearset_number": {
-      "label": "忍者套装编号",
-      "tooltip": "忍者套装在套装列表中的编号。0＝不切换装备，此时你必须已经是忍者。"
     }
   }
 }

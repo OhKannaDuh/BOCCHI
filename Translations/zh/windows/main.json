@@ -38,6 +38,7 @@
     "on": "开",
     "idle": "当前没有运行中的模式",
     "shopping_paused": "购物中",
+    "started_by": "由 {plugin} 启动",
     "click_section": "在下方显示此模式",
     "emergency_stop_tooltip": "紧急停止 —— 停止全部自动化、移动与增益",
     "emergency_stop_done": "[BOCCHI] 紧急停止",

@@ -1388,17 +1388,7 @@ public class TreasureHunterService
 
     private bool ApplyNinjaHideGate()
     {
-        float enter = config.KnowledgeThreatEnterDistance;
-        float exit = config.KnowledgeThreatExitDistance;
-
-        if (GetCurrentStep() is { Type: HuntPathfinderStepType.WalkToNode } walk
-            && TreasureHuntPathOverrides.IsDensePackApproach(zones.GetZone().ZoneId, walk.NodeId))
-        {
-            enter = Math.Max(enter, TreasureHuntPathOverrides.DensePackHideEnterYalms);
-            exit = Math.Max(exit, enter + 10f);
-        }
-
-        if (hide.Apply(enter, exit))
+        if (hide.Apply(config.KnowledgeThreatEnterDistance, config.KnowledgeThreatExitDistance))
         {
             return true;
         }

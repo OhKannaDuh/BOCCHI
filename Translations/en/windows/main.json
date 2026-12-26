@@ -38,6 +38,7 @@
     "on": "On",
     "idle": "Nothing running",
     "shopping_paused": "Shopping",
+    "started_by": "Started by {plugin}",
     "click_section": "Show this mode below",
     "emergency_stop_tooltip": "Emergency Stop — stop all automation, movement, and buffs",
     "emergency_stop_done": "[BOCCHI] Emergency Stop",

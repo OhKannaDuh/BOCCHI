@@ -1,3 +1,4 @@
+using BOCCHI.Automator.Data;
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Aethernet;
@@ -25,6 +26,7 @@ public sealed class ShoppingService(
     IFateContext fates,
     ICriticalEncounterContext criticalEncounters,
     IAutomatorMemory memory,
+    IAutomatorContext context,
     Func<IMobFarmer> farmerFactory,
     ICondition conditions,
     IPathfinder pathfinder,
@@ -194,7 +196,7 @@ public sealed class ShoppingService(
             return;
         }
 
-        if (forcedSession)
+        if (forcedSession || context.HasRelicTargets)
         {
             return;
         }

@@ -42,7 +42,7 @@ internal static class LivePotPriority
             return false;
         }
 
-        if (automatorContext.IsCompletionist && !automatorContext.PursuesFate(fate.Id.Value, fieldNotes))
+        if (automatorContext.OnlyPursuesTargets && !automatorContext.PursuesFate(fate.Id.Value, fieldNotes))
         {
             return false;
         }
@@ -144,7 +144,7 @@ internal static class LivePotPriority
                 continue;
             }
             else if (!potsOnly
-                     && automatorContext.IsCompletionist
+                     && automatorContext.OnlyPursuesTargets
                      && !automatorContext.PursuesFate(fate.Id.Value, fieldNotes))
             {
                 continue;

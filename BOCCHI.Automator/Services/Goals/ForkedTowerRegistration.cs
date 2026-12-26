@@ -33,7 +33,7 @@ public sealed class ForkedTowerRegistration(
     ILogger<ForkedTowerRegistration> logger
 ) : IForkedTowerRegistration
 {
-    public bool IsEnabled => config.AutoRegisterInIllegalMode && context.IsIllegalMode;
+    public bool IsEnabled => config.AutoRegisterInIllegalMode && context.IsIllegalMode && !context.HasRelicTargets;
 
     private DynamicEventState? lastSeenState;
 

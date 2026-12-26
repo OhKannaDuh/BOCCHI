@@ -38,6 +38,7 @@
     "on": "オン",
     "idle": "何も実行していません",
     "shopping_paused": "買い物中",
+    "started_by": "{plugin} が開始",
     "click_section": "このモードを下に表示",
     "emergency_stop_tooltip": "緊急停止 — すべての自動化・移動・バフを止めます",
     "emergency_stop_done": "[BOCCHI] 緊急停止",

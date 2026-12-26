@@ -38,6 +38,7 @@
     "on": "켜짐",
     "idle": "실행 중인 모드 없음",
     "shopping_paused": "쇼핑 중",
+    "started_by": "{plugin}에서 시작함",
     "click_section": "아래에 이 모드 표시",
     "emergency_stop_tooltip": "긴급 정지 — 모든 자동화·이동·버프를 멈춥니다",
     "emergency_stop_done": "[BOCCHI] 긴급 정지",
