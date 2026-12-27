@@ -1306,7 +1306,7 @@ public class TreasureHunterService
         }
 
         log.Info("Treasure hunt: stuck in place, returning to camp before trying coffer {NodeId} again", nodeId);
-        travelLeg.Cancel(retryObject: true);
+        travelLeg.Cancel();
         steps.Insert(StepIndex, HuntPathfinderStep.ReturnToBaseCamp());
     }
 
@@ -1376,7 +1376,7 @@ public class TreasureHunterService
         // A fight breaks the route; retry it instead of skipping the coffer.
         if (travelLeg.Failed && conditions[ConditionFlag.InCombat])
         {
-            travelLeg.Cancel(retryObject: true);
+            travelLeg.Cancel();
             return false;
         }
 

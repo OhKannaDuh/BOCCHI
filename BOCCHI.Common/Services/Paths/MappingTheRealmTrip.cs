@@ -45,8 +45,6 @@ public sealed class MappingTheRealmTrip(
 
     private long lastAskedMs;
 
-    private Vector3? failedObjectAt;
-
     // Don't count Return as running in combat, or callers wait for its 120 s timeout.
     public bool IsRunning => (returning is { IsCompleted: false } && !conditions[ConditionFlag.InCombat]) || route is { IsCompleted: false };
 
@@ -69,19 +67,6 @@ public sealed class MappingTheRealmTrip(
     public void Go(Vector3 destination, float radius = 0f, MovementOptions? movement = null, uint? baseId = null, bool returnFirst = false)
     {
         lastAskedMs = Environment.TickCount64;
-
-        // The same object trip would only fail again, so walk to the area around it.
-        if (failedObjectAt is { } failedAt)
-        {
-            if (failedAt.Distance2D(destination) > 2f)
-            {
-                failedObjectAt = null;
-            }
-            else
-            {
-                baseId = null;
-            }
-        }
 
         // A coffer or carrot at the edge of view comes and goes; restarting each time looped every 1.5 s.
         bool objectChanged = baseId != null && objectId != baseId;
@@ -177,13 +162,8 @@ public sealed class MappingTheRealmTrip(
         }
     }
 
-    public void Cancel(bool retryObject = false)
+    public void Cancel()
     {
-        if (Failed && objectId != null && !retryObject)
-        {
-            failedObjectAt = target;
-        }
-
         if (returning is { IsCompleted: false } || route is { IsCompleted: false })
         {
             manager.CancelWhere(name => name == chainName || name == returnChainName);

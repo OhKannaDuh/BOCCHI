@@ -91,7 +91,7 @@ public class DecisionTests
     }
 
     [Fact]
-    public void AFailedObjectTripEndingBesideItCountsAndIsRetriedAsAnAreaTrip()
+    public void AFailedObjectTripEndingBesideItCounts()
     {
         IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ => Task.FromResult(ChainResult.Failure("untargetable"))));
         MappingTheRealmTrip leg = Trip(manager);
@@ -101,10 +101,6 @@ public class DecisionTests
         Assert.True(leg.Reached(carrot + new Vector3(0.1f, 0f, 0f), carrot, 2f));
         Assert.False(leg.Reached(carrot + new Vector3(6f, 0f, 0f), carrot, 2f));
         Assert.False(leg.Reached(carrot + new Vector3(0f, 20f, 0f), carrot, 2f));
-
-        leg.Cancel();
-        leg.Go(carrot, 2f, baseId: 2010139);
-        Assert.False(leg.HeadsForObject);
     }
 
     [Fact]
@@ -124,7 +120,7 @@ public class DecisionTests
     }
 
     [Fact]
-    public void AnObjectTripBrokenByAFightIsAskedForAgainAsAnObjectTrip()
+    public void AFailedObjectTripIsAskedForAgainAsAnObjectTrip()
     {
         int trips = 0;
         IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ =>
@@ -133,7 +129,7 @@ public class DecisionTests
         Vector3 coffer = new(100f, 0f, 100f);
 
         leg.Go(coffer, 2f, baseId: 1849);
-        leg.Cancel(retryObject: true);
+        leg.Cancel();
         leg.Go(coffer, 2f, baseId: 1849);
         Assert.True(leg.HeadsForObject);
     }
