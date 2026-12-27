@@ -9,14 +9,12 @@ using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;
 using BOCCHI.Treasure.Services;
-using Dalamud.Game.Addon.Lifecycle;
-using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
 using ECommonsPlayer = ECommons.GameHelpers.Player;
 using FFXIVClientStructs.FFXIV.Client.Game;
-using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Ocelot.Actions;
 using Ocelot.Extensions;
@@ -34,7 +32,6 @@ public class ReturningHandler
     IAutomatorContext automator,
     IZoneProvider zones,
     ICondition conditions,
-    IAddonLifecycle addons,
     IFateRepository fates,
     ICriticalEncounterRepository criticalEncounters,
     IPlayer player,
@@ -132,7 +129,6 @@ public class ReturningHandler
         base.Enter();
         autoRotation.DisableAi();
         pathfinder.Stop();
-        addons.RegisterListener(AddonEvent.PostSetup, "SelectYesno", SelectYesNoListener);
 
         // Restart the timer, or a long Triage uses it up and Return is skipped.
         if (memory.TryRemember<ReturningStateMemory>(out ReturningStateMemory prior))
@@ -202,11 +198,6 @@ public class ReturningHandler
         }
 
         if (TryConfirmReturnDialog())
-        {
-            return;
-        }
-
-        if (IsReturnDialogVisible())
         {
             return;
         }
@@ -336,44 +327,22 @@ public class ReturningHandler
         base.Exit(next);
 
         memory.Forget<IdleStateMemory>();
-        addons.UnregisterListener(AddonEvent.PostSetup, "SelectYesno", SelectYesNoListener);
-    }
-
-    private unsafe void SelectYesNoListener(AddonEvent ev, AddonArgs args)
-    {
-        if (!automator.Enabled
-            || !zones.GetZone().IsOccultCrescentZone()
-            || conditions[ConditionFlag.Unconscious])
-        {
-            return;
-        }
-
-        ReturnYesNo.TryAccept((AtkUnitBase*)args.Addon.Address);
     }
 
     private unsafe bool TryConfirmReturnDialog()
     {
-        if (!automator.Enabled || !zones.GetZone().IsOccultCrescentZone())
+        AtkUnitBase* prompt = YesNoWindow.From(AgentId.Return);
+        if (prompt == null)
         {
             return false;
         }
 
-        if (!AddonHelpers.TryGetSelectYesno(out AddonSelectYesno* yesno))
+        if (automator.Enabled && zones.GetZone().IsOccultCrescentZone())
         {
-            return false;
+            prompt->FireCallbackInt(0);
         }
 
-        return ReturnYesNo.TryAccept(&yesno->AtkUnitBase);
-    }
-
-    private unsafe bool IsReturnDialogVisible()
-    {
-        if (!AddonHelpers.TryGetSelectYesno(out AddonSelectYesno* yesno))
-        {
-            return false;
-        }
-
-        return ReturnYesNo.IsReturnConfirmation(&yesno->AtkUnitBase);
+        return true;
     }
 
     private bool IsIllegalModeMapHuntFillerActive()

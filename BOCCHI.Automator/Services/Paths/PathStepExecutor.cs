@@ -16,7 +16,6 @@ public class PathStepExecutor
     IChainManager manager,
     ICondition conditions,
     IZoneProvider zones,
-    IGameGui gui,
     IPathfinder pathfinder,
     IMappingTheRealmIpc mtr,
     ILogger<PathStepExecutor> logger
@@ -32,7 +31,6 @@ public class PathStepExecutor
                 chains.Create($"{PathStepSoftStop.Prefix}Return"),
                 zones,
                 conditions,
-                gui,
                 pathfinder),
 
             var _ => throw new ArgumentOutOfRangeException()

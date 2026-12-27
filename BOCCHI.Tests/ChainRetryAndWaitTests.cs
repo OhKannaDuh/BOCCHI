@@ -147,8 +147,6 @@ public class ChainRetryAndWaitTests
 
     [Theory]
     [InlineData("canceled", "PathToArea")]
-    [InlineData("MappingTheRealm is already executing a route.", "PathToArea,PathToArea")]
-    [InlineData("Local movement is active. Stop it before starting travel.", "PathToArea,PathToArea")]
     [InlineData("Could not reach ground within 5 yalms", "PathToArea,PathToAllowPartial")]
     [InlineData("Step 2/3 (Use Aethernet): The Aethernet menu did not open for crystal 2014664.", "PathToArea")]
     public async Task ARouteIsAskedForAgainOnlyWhenThatCanHelp(string outcome, string expected)
@@ -163,17 +161,13 @@ public class ChainRetryAndWaitTests
         Task Ended() => outcome == "canceled"
             ? Task.FromCanceled(new CancellationToken(true))
             : Task.FromException(new InvalidOperationException(outcome));
-        int movingChecks = outcome.StartsWith("Local movement", StringComparison.Ordinal) ? 0 : 3;
-        bool askedWhileMoving = false;
-        bool mayLeaveZone = false;
+        List<MovementOptions?> options = [];
         IMappingTheRealmIpc mtr = StandIn.For<IMappingTheRealmIpc>(m => m
             .Answers("get_IsAvailable", true)
             .Answers("IsMeshReady", true)
-            .Answers("IsMoving", _ => ++movingChecks < 3)
             .Answers("PathToArea", args =>
             {
-                mayLeaveZone |= args.OfType<MovementOptions>().SingleOrDefault()?.StayInZone != true;
-                askedWhileMoving |= movingChecks < 3;
+                options.Add(args.OfType<MovementOptions>().SingleOrDefault());
                 return Ended();
             })
             .Answers("PathToAllowPartial", _ => Ended()));
@@ -187,8 +181,7 @@ public class ChainRetryAndWaitTests
         // Callers ask again as soon as a trip fails.
         Assert.Equal(outcome != "canceled", took.ElapsedMilliseconds >= 450);
 
-        Assert.False(askedWhileMoving);
-        Assert.False(mayLeaveZone);
+        Assert.All(options, o => Assert.Equal((true, true), (o?.StayInZone, o?.QueueIfBusy)));
         Assert.Equal(expected, string.Join(",", Asked()));
         Assert.Equal(outcome == "canceled", result.IsCanceled);
         Assert.False(result.IsSuccess);

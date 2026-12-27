@@ -1,3 +1,4 @@
+using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Common.Services;
 using Dalamud.Game.ClientState.Conditions;
@@ -9,6 +10,8 @@ using ECommons.Throttlers;
 using ECommons.UIHelpers.AddonMasterImplementations;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
 using Ocelot.Chain.Middleware.Step;
@@ -32,7 +35,7 @@ public class NpcRepairStep
     IRepairService repairService
 ) : ChainRecipe(chains)
 {
-    private readonly MappingTheRealmTrip walk = trips.Create("NpcRepair::Walk");
+    private readonly MappingTheRealmTrip walk = trips.Create("NpcRepair::Walk", partialWithin: 0f);
 
     private readonly ICallGateSubscriber<CancellationToken, Task<(uint, string, uint, Vector3)[]>> getMenders =
         plugin.GetIpcSubscriber<CancellationToken, Task<(uint, string, uint, Vector3)[]>>("MappingTheRealm.GetMenders");
@@ -67,7 +70,8 @@ public class NpcRepairStep
         {
             walk.Cancel();
 
-            if (AddonHelpers.TryGetSelectYesno(out AddonSelectYesno* yesno))
+            AtkUnitBase* yesno = YesNoWindow.From(AgentId.Repair);
+            if (yesno != null)
             {
                 if (!EzThrottler.Throttle("NpcRepair::Yes", 500))
                 {
@@ -138,6 +142,12 @@ public class NpcRepairStep
             return StepResult.Failure("Menu selected");
         }
 
+        // Let it finish: talking at the first step in range put everyone in the same place.
+        if (walk.IsRunning)
+        {
+            return StepResult.Failure("Walking to a mender");
+        }
+
         if (!RepairNpc.TryFindNearby(
                 objects,
                 data,
@@ -148,20 +158,17 @@ public class NpcRepairStep
             return WalkToZoneMender();
         }
 
-        float dist = npc.Position.Distance2D(player.Position);
-        if (dist > RepairNpc.InteractRadius)
+        if (npc.Position.Distance2D(player.Position) > RepairNpc.InteractRadius)
         {
-            // Cancel first: Go ignores the same target, even after that route failed.
-            if (!walk.IsRunning && EzThrottler.Throttle("NpcRepair::Path", 1000))
-            {
-                walk.Cancel();
-                walk.Go(npc.Position, RepairNpc.InteractRadius - 1f, baseId: npc.BaseId);
-            }
-
-            return StepResult.Failure("Approaching mender");
+            return WalkTo(npc.Position);
         }
 
-        walk.Cancel();
+        // The walk can end on the mount, and a mounted player can't talk to the mender.
+        if (DismountAssist.TryDismount(condition))
+        {
+            return StepResult.Failure("Dismounting");
+        }
+
         if (!EzThrottler.Throttle("NpcRepair::Interact", 1000))
         {
             return StepResult.Failure("Wait interact");
@@ -197,17 +204,18 @@ public class NpcRepairStep
         }
 
         // MappingTheRealm's own nearest mender may be in another zone, which would leave the Occult Crescent.
-        if (!RepairNpc.TryPickZoneMender(menders.Result, clientState.TerritoryType, player.Position, out uint baseId, out Vector3 position))
+        if (!RepairNpc.TryPickZoneMender(menders.Result, clientState.TerritoryType, player.Position, out _, out Vector3 position))
         {
             return StepResult.Success();
         }
 
-        if (!walk.IsRunning && EzThrottler.Throttle("NpcRepair::Path", 1000))
-        {
-            walk.Cancel();
-            walk.Go(position, RepairNpc.InteractRadius - 1f, baseId: baseId);
-        }
+        return WalkTo(position);
+    }
 
+    private StepResult WalkTo(Vector3 mender)
+    {
+        const float maxRange = RepairNpc.InteractRadius - StandingSpot.Reach;
+        walk.GoToStandSpot(mender, player.Position, maxRange, objects, spot => StandingSpot.Sees(spot, mender));
         return StepResult.Failure("Walking to a mender");
     }
 }

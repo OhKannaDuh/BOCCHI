@@ -221,16 +221,6 @@ public class IssueRegressionTests
     }
 
     [Fact]
-    public void APromptOnlyMatchesItsOwnTemplate()
-    {
-        const string invite = "Join <string(lstr1)>'s party?";
-
-        Assert.True(ReturnYesNo.MatchesTemplate("Join Some Player's party?", invite));
-        Assert.False(ReturnYesNo.MatchesTemplate("Return to the base camp?", invite));
-        Assert.True(ReturnYesNo.MatchesTemplate("Return to the base camp?", "Return to the base camp?"));
-    }
-
-    [Fact]
     public void ThePotWaitingRingStaysCloseToThePot()
     {
         Vector3 pot = new(100f, 7f, 100f);

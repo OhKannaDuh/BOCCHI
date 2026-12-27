@@ -16,7 +16,6 @@ public sealed class CampReturnSession(
     IChainManager chainManager,
     IZoneProvider zones,
     ICondition conditions,
-    IGameGui gui,
     IPathfinder pathfinder)
 {
     public enum TickResult
@@ -96,7 +95,6 @@ public sealed class CampReturnSession(
                 chains.Create(chainPrefix),
                 zones,
                 conditions,
-                gui,
                 pathfinder));
         return TickResult.InProgress;
     }

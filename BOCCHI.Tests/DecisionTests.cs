@@ -6,6 +6,8 @@ using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services.Logging;
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Treasure.Hunt;
+using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Game.ClientState.Objects.Types;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Config;
 using Ocelot.Chain;
@@ -51,7 +53,7 @@ public class DecisionTests
         Assert.Equal([7u], LiveDivert.RouteStart([5u, 7u], null, id => id == 7u));
     }
 
-    private static MappingTheRealmTrip Trip(IChainManager manager)
+    private static MappingTheRealmTrip Trip(IChainManager manager, IMappingTheRealmIpc? mtr = null)
     {
         IChain chain = StandIn.For<IChain>(c => c
             .Answers("UseMiddleware", _ => c)
@@ -63,11 +65,10 @@ public class DecisionTests
             MappingTheRealmTrips.PartialWithin,
             StandIn.For<IChainFactory>(f => f.Answers("Create", _ => chain)),
             manager,
-            StandIn.For<IMappingTheRealmIpc>(),
+            mtr ?? StandIn.For<IMappingTheRealmIpc>(),
             StandIn.For<IPathfinder>(),
             StandIn.For<IZoneProvider>(z => z.Answers("GetZone", zone)),
             StandIn.For<Dalamud.Plugin.Services.ICondition>(),
-            StandIn.For<Dalamud.Plugin.Services.IGameGui>(),
             new QuietLog<MappingTheRealmTrips>());
     }
 
@@ -222,6 +223,81 @@ public class DecisionTests
         Assert.Equal(floor, MappingTheRealmRoute.AreaTarget(spot, Mesh(null, floor)));
         Assert.Equal(spot, MappingTheRealmRoute.AreaTarget(spot, Mesh(null)));
     }
+
+    [Fact]
+    public void AStandSpotIsRandomInRangeAndClearOfOtherPlayers()
+    {
+        Vector3 npc = new(100f, 10f, 100f);
+        Vector3 you = npc + new Vector3(0f, 0f, 20f);
+        Vector3 other = npc + new Vector3(0f, 0f, 2.5f);
+        Vector3[] others = StandingSpot.Others([PlayerAt(other), PlayerAt(you)], you);
+        Assert.Equal([other], others);
+
+        HashSet<Vector3> spots = [];
+        for (int i = 0; i < 200; i++)
+        {
+            Vector3 spot = StandingSpot.Around(npc, you, others, p => p with { Y = npc.Y }, _ => true, 3.75f)[0];
+            Assert.InRange(Vector3.Distance(spot, npc), StandingSpot.Nearest - 0.01f, 3.76f);
+            Assert.True(Vector3.Distance(spot, other) >= StandingSpot.Room - 0.01f);
+            spots.Add(spot);
+        }
+
+        Assert.True(spots.Count > 100);
+    }
+
+    [Fact]
+    public void AStandSpotIsFoundBehindTheTargetAndInACrowd()
+    {
+        Vector3 npc = new(100f, 10f, 100f);
+        Vector3 you = npc + new Vector3(0f, 0f, 20f);
+        Vector3? OnlyBehind(Vector3 p) => p.Z < npc.Z ? p with { Y = npc.Y } : null;
+        List<Vector3> crowd = [];
+        for (int x = -5; x <= 5; x++)
+        {
+            for (int z = -5; z <= 5; z++)
+            {
+                crowd.Add(npc + new Vector3(x, 0f, z));
+            }
+        }
+
+        for (int i = 0; i < 50; i++)
+        {
+            Assert.NotEmpty(StandingSpot.Around(npc, you, [], OnlyBehind, _ => true, 3.75f));
+            Assert.NotEmpty(StandingSpot.Around(npc, you, crowd, p => p with { Y = npc.Y }, _ => true, 3.75f));
+        }
+
+        Assert.Empty(StandingSpot.Around(npc, you, [], p => p with { Y = npc.Y - 10f }, _ => true, 3.75f));
+        Assert.Empty(StandingSpot.Around(npc, you, [], OnlyBehind, _ => false, 3.75f));
+    }
+
+    [Fact]
+    public void AStandSpotIsPickedFromCloseByAndNeverReplacedByTheTargetItself()
+    {
+        Vector3 npc = new(100f, 10f, 100f);
+        IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ => Task.FromResult(ChainResult.Success())));
+        int Trips() => ((StandIn)(object)manager).Calls.Count(c => c == "Manage");
+        void Ask(MappingTheRealmTrip trip, float away)
+        {
+            ECommons.Throttlers.EzThrottler.Reset("Test::StandSpot");
+            trip.GoToStandSpot(npc, npc + new Vector3(away, 0f, 0f), 3.75f, []);
+        }
+
+        MappingTheRealmTrip walk = Trip(manager, Ground(p => p with { Y = npc.Y }));
+        Ask(walk, 60f);
+        Assert.Equal(npc, walk.Target);
+        Ask(walk, StandingSpot.LookRange);
+        Assert.InRange(Vector3.Distance(walk.Target, npc), StandingSpot.Nearest - 0.01f, 3.76f);
+        Assert.Equal(2, Trips());
+
+        Ask(Trip(manager, Ground(_ => null)), StandingSpot.LookRange);
+        Assert.Equal(2, Trips());
+    }
+
+    private static IGameObject PlayerAt(Vector3 position) =>
+        StandIn.For<IPlayerCharacter>(p => p.Answers("Position", position));
+
+    private static IMappingTheRealmIpc Ground(Func<Vector3, Vector3?> floor) =>
+        StandIn.For<IMappingTheRealmIpc>(m => m.Answers("GetFloor", a => floor((Vector3)a[0]!)));
 
     [Fact]
     public void ARegionTourCanStartAtAnyRegionAndKeepsItsOrder()

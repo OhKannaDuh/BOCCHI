@@ -21,8 +21,6 @@ public static class MappingTheRealmRoute
 
     private static readonly TimeSpan StartWait = TimeSpan.FromSeconds(10);
 
-    private static readonly TimeSpan BusyWait = TimeSpan.FromSeconds(2);
-
     private static readonly TimeSpan FailurePause = TimeSpan.FromMilliseconds(500);
 
     private const float ReturnMinDistance = 250f;
@@ -69,33 +67,27 @@ public static class MappingTheRealmRoute
         string call = string.Empty;
         string? noRoute = null;
         bool partial = false;
-        bool busy = false;
-        int attempt = 0;
         DateTime giveUpAt = DateTime.MaxValue;
         DateTime startBy = DateTime.MaxValue;
-        DateTime busyBy = DateTime.MaxValue;
         // Without this, a trip still running when you leave the Crescent travels back into it.
-        options = (options ?? new MovementOptions()) with { StayInZone = true };
+        options = (options ?? new MovementOptions()) with { StayInZone = true, QueueIfBusy = true };
         return chain
             .UseMiddleware<LogChainMiddleware>()
             .UseMiddleware(new RetryChainMiddleware(logger)
             {
                 MaxAttempts = 3,
-                ShouldRetryOnResult = _ => !partial && (noRoute != null || (busy && attempt == 1)),
+                ShouldRetryOnResult = _ => !partial && noRoute != null,
                 ShouldRetryOnException = _ => false,
             })
             .UseStepMiddleware<RunOnMainThreadMiddleware>()
             .Then(_ =>
             {
-                attempt++;
                 // Stop our own last route first, or every new trip waits for it.
                 mtr.Stop();
                 startBy = DateTime.UtcNow + StartWait;
-                busyBy = DateTime.UtcNow + BusyWait;
                 return StepResult.Success();
             }, "Plan MappingTheRealm route")
-            // MTR handles one route at a time; one asked for while it is busy fails.
-            .Then(new WaitUntilStep(_ => new ValueTask<bool>((mtr.IsMeshReady() && ((!mtr.IsPathing() && !mtr.IsMoving()) || DateTime.UtcNow > busyBy)) || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for MappingTheRealm to be free"))
+            .Then(new WaitUntilStep(_ => new ValueTask<bool>(mtr.IsMeshReady() || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for the zone map"))
             .Then((_, token) =>
             {
                 if (!mtr.IsAvailable)
@@ -165,8 +157,6 @@ public static class MappingTheRealmRoute
                 }
 
                 mtr.Stop();
-                busy = reason.Contains("already executing a route", StringComparison.Ordinal)
-                    || reason.Contains("Local movement is active", StringComparison.Ordinal);
                 if (!partial)
                 {
                     noRoute = MayTryPartial(reason, radius, partialWithin, baseId) ? reason : null;

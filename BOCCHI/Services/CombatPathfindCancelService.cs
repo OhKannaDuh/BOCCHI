@@ -35,23 +35,13 @@ public sealed unsafe class CombatPathfindCancelService
     ILogger<CombatPathfindCancelService> logger
 ) : IOnStart, IOnStop, IDisposable
 {
-    private delegate bool UseActionDelegate(
-        ActionManager* manager,
-        ActionType actionType,
-        uint actionId,
-        ulong targetId,
-        uint extraParam,
-        ActionManager.UseActionMode mode,
-        uint comboRouteId,
-        bool* outOptAreaTargeted);
-
-    private Hook<UseActionDelegate>? useActionHook;
+    private Hook<ActionManager.Delegates.UseAction>? useActionHook;
 
     public void OnStart()
     {
         try
         {
-            useActionHook = interop.HookFromAddress<UseActionDelegate>(
+            useActionHook = interop.HookFromAddress<ActionManager.Delegates.UseAction>(
                 (nint)ActionManager.MemberFunctionPointers.UseAction,
                 UseActionDetour);
             useActionHook.Enable();

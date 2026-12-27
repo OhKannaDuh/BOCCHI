@@ -108,20 +108,7 @@ public static class MobData
             return true;
         }
 
-        if (LegacyToCrescent.TryGetValue(mob, out Mob crescent) && selected.Contains(crescent))
-        {
-            return true;
-        }
-
-        foreach((Mob legacy, Mob crescentMob) in LegacyToCrescent)
-        {
-            if (mob == crescentMob && selected.Contains(legacy))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return LegacyToCrescent.TryGetValue(mob, out Mob crescent) && selected.Contains(crescent);
     }
 
     public static string GetDisplayName(Mob mob, IDataManager data, string northHornLabel)

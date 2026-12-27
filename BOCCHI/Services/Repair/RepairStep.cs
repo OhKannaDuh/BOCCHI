@@ -3,6 +3,8 @@ using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using ECommons.UIHelpers.AddonMasterImplementations;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Ocelot.Actions;
 using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
@@ -90,7 +92,8 @@ public class RepairStep
                         return StepResult.Failure("Repair Addon not found");
                     }
 
-                    if (!AddonHelpers.TryGetSelectYesno(out AddonSelectYesno* yesno))
+                    AtkUnitBase* yesno = YesNoWindow.From(AgentId.Repair);
+                    if (yesno == null)
                     {
                         return StepResult.Failure("SelectYesno Addon not found");
                     }

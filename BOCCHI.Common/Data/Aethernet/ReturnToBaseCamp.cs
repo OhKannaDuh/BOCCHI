@@ -1,7 +1,9 @@
 using BOCCHI.Common.Data.Zones;
+using BOCCHI.Common.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
-using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
 using Ocelot.Services.Pathfinding;
@@ -16,7 +18,6 @@ public static class ReturnToBaseCamp
         IChain chain,
         IZoneProvider zones,
         ICondition conditions,
-        IGameGui gui,
         IPathfinder pathfinder)
     {
         string chainName = chain.Name;
@@ -61,7 +62,7 @@ public static class ReturnToBaseCamp
                         return ValueTask.FromResult(false);
                     }
 
-                    TryConfirmReturnDialog(gui, conditions);
+                    TryConfirmReturnDialog();
 
                     if (OccultReturn.CanCast())
                     {
@@ -75,19 +76,12 @@ public static class ReturnToBaseCamp
                 $"{chainName}::WaitForBasecamp");
     }
 
-    private static unsafe void TryConfirmReturnDialog(IGameGui gui, ICondition conditions)
+    private static unsafe void TryConfirmReturnDialog()
     {
-        if (conditions[ConditionFlag.Unconscious])
+        AtkUnitBase* prompt = YesNoWindow.From(AgentId.Return);
+        if (prompt != null)
         {
-            return;
+            prompt->FireCallbackInt(0);
         }
-
-        AddonSelectYesno* yesno = gui.GetAddonByName<AddonSelectYesno>("SelectYesno");
-        if (yesno == null)
-        {
-            return;
-        }
-
-        ReturnYesNo.TryAccept(&yesno->AtkUnitBase);
     }
 }

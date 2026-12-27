@@ -1,13 +1,11 @@
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Buff.Data;
-using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.KnowledgeCrystals;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
-using Ocelot.Extensions;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
 using Ocelot.States.Flow;
@@ -21,16 +19,15 @@ public class ApproachingKnowledgeCrystalHandler
     IPathfinder pathfinder,
     ICondition conditions,
     IAutomatorMemory memory,
+    IObjectTable objects,
     MappingTheRealmTrips trips
 ) : FlowStateHandler<BuffState>(BuffState.ApproachingKnowledgeCrystal)
 {
-    private readonly MappingTheRealmTrip trip = trips.Create("Buff::Crystal", partialWithin: 4.5f);
+    private readonly MappingTheRealmTrip trip = trips.Create("Buff::Crystal", partialWithin: 0f);
 
     private const float CrystalInteractionRange = 5f;
 
     private const float CrystalApproachRange = CrystalInteractionRange - 1.25f;
-
-    private const float ArrivalSlack = AethernetNavigation.PathfindArrivalSlack;
 
     public override BuffState? Handle()
     {
@@ -46,12 +43,10 @@ public class ApproachingKnowledgeCrystalHandler
             return BuffState.NoCrystalsFound;
         }
 
-        KnowledgeCrystalData closest = crystals[0];
-        float distToCrystal = player.Position.Distance2D(closest.Position);
         bool manual = memory.TryRemember<ManualBuffRunMemory>(out ManualBuffRunMemory _);
 
         // Let the trip finish; stopping at the first step in cast range left you on its very edge.
-        if (zone.IsInBuffCastRange(player.Position) && (!trip.IsRunning || distToCrystal <= CrystalApproachRange + ArrivalSlack))
+        if (zone.IsInBuffCastRange(player.Position) && !trip.IsRunning)
         {
             trip.Cancel();
             pathfinder.Stop();
@@ -76,17 +71,7 @@ public class ApproachingKnowledgeCrystalHandler
             return null;
         }
 
-        if (trip.Failed)
-        {
-            trip.Cancel();
-        }
-
-        // MTR finds no ground beside this crystal (South Horn, #229), so go to the crystal itself.
-        if (distToCrystal > CrystalApproachRange + ArrivalSlack && !trip.IsRunning)
-        {
-            trip.Go(closest.Position, CrystalApproachRange, baseId: KnowledgeCrystalData.BaseId);
-        }
-
+        trip.GoToStandSpot(crystals[0].Position, player.Position, CrystalApproachRange, objects);
         return null;
     }
 }

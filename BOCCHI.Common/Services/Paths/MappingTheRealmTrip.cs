@@ -1,7 +1,9 @@
 using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.Zones;
 using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
+using ECommons.Throttlers;
 using Ocelot.Chain;
 using Ocelot.Extensions;
 using Ocelot.Ipc.MappingTheRealm;
@@ -21,7 +23,6 @@ public sealed class MappingTheRealmTrip(
     IPathfinder pathfinder,
     IZoneProvider zones,
     ICondition conditions,
-    IGameGui gui,
     ILogger logger)
 {
     public const float SameFloorHeight = 12f;
@@ -117,11 +118,47 @@ public sealed class MappingTheRealmTrip(
         if (returnFirst && ShouldReturnFirst(destination))
         {
             logger.Debug("{Chain}: Return first, then travel to {Pos:F0}", chainName, destination);
-            returning = manager.Manage(ReturnToBaseCamp.Append(chains.Create(returnChainName), zones, conditions, gui, pathfinder));
+            returning = manager.Manage(ReturnToBaseCamp.Append(chains.Create(returnChainName), zones, conditions, pathfinder));
             return;
         }
 
         StartRoute();
+    }
+
+    public void GoToStandSpot(
+        Vector3 target,
+        Vector3 player,
+        float maxRange,
+        IEnumerable<IGameObject> objects,
+        Func<Vector3, bool>? inSight = null)
+    {
+        if (IsRunning || !EzThrottler.Throttle(chainName + "::StandSpot", 1000))
+        {
+            return;
+        }
+
+        // Cancel first: Go ignores a target close to the last one, even after that trip failed.
+        Cancel();
+
+        // 10 extra: MTR measures from ground beside the target, so a walk that just arrived would start again forever.
+        if (player.Distance2D(target) > StandingSpot.LookRange + 10f)
+        {
+            Go(target, StandingSpot.LookRange);
+        }
+        else if (StandingSpot.Around(
+                target,
+                player,
+                StandingSpot.Others(objects, player),
+                point => mtr.GetFloor(point, StandingSpot.Reach),
+                inSight ?? (_ => true),
+                maxRange) is [Vector3 spot, ..])
+        {
+            Go(spot, StandingSpot.Reach);
+        }
+        else
+        {
+            logger.Warning("{Chain}: no spot to stand within {Range:F1}y of {Target:F0}", chainName, maxRange, target);
+        }
     }
 
     // Some callers stop asking for a trip without cancelling it.
@@ -186,14 +223,13 @@ public sealed class MappingTheRealmTrips(
     IPathfinder pathfinder,
     IZoneProvider zones,
     ICondition conditions,
-    IGameGui gui,
     ILogger<MappingTheRealmTrips> logger)
 {
     public const float PartialWithin = 15f;
 
     public MappingTheRealmTrip Create(string chainName, float partialWithin = PartialWithin) =>
-        new(chainName, partialWithin, chains, manager, mtr, pathfinder, zones, conditions, gui, logger);
+        new(chainName, partialWithin, chains, manager, mtr, pathfinder, zones, conditions, logger);
 
     public CampReturnSession CreateCampReturn(string chainPrefix) =>
-        new(chainPrefix, Create(chainPrefix + "::Walk"), chains, manager, zones, conditions, gui, pathfinder);
+        new(chainPrefix, Create(chainPrefix + "::Walk"), chains, manager, zones, conditions, pathfinder);
 }

@@ -7,3 +7,4 @@
 ### Reliquary
 - Farming for Reliquary now runs as Illegal Mode instead of Completionist
 - Automatic shopping no longer spends your currency while Reliquary is farming
+g

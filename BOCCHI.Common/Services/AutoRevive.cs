@@ -1,5 +1,4 @@
 using BOCCHI.Common.Config;
-using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.CriticalEncounters;
 using BOCCHI.Common.Data.Fates;
 using BOCCHI.Common.Data.Zones;
@@ -7,7 +6,8 @@ using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using ECommons.Throttlers;
 using ECommons.UIHelpers.AddonMasterImplementations;
-using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Ocelot.Lifecycle;
 using Ocelot.Services.Logger;
 
@@ -27,6 +27,9 @@ public sealed class AutoRevive(
 ) : IOnUpdate, IOnStop
 {
     private const uint RaisePendingStatusId = 148; // Raise
+
+    // Which revive questions offer a raise (IDA 0x140CCD4A0); the others return you, and both can be open at once.
+    private static readonly ulong[] RaiseQuestions = [2, 3];
 
     private DateTime? deadSinceUtc;
 
@@ -121,15 +124,15 @@ public sealed class AutoRevive(
         // A YesAlready rule would click the revive prompt first, also inside Forked Tower.
         yesAlready.Hold();
 
-        bool promptOpen = AddonHelpers.TryGetSelectYesno(out AddonSelectYesno* yesno)
-                          && !ReturnYesNo.IsPartyInvite(&yesno->AtkUnitBase);
+        AtkUnitBase* raise = YesNoWindow.From(AgentId.Revive, RaiseQuestions);
+        AtkUnitBase* prompt = raise != null ? raise : YesNoWindow.From(AgentId.Revive);
         (AutoReviveAction action, string note) = AutoReviveRule.Decide(new AutoReviveState(
             config.AutoAcceptRaise,
             config.ReturnToBaseCampAfterDeath,
             config.ReturnAfterDeathDelaySeconds,
-            promptOpen,
+            prompt != null,
             objects.LocalPlayer?.StatusList.Any(s => s.StatusId == RaisePendingStatusId) == true,
-            promptOpen && ReturnYesNo.IsReturnConfirmation(&yesno->AtkUnitBase),
+            prompt != null && raise == null,
             diedInTower,
             diedInTower || activityRunning,
             sawAlive,
@@ -153,7 +156,7 @@ public sealed class AutoRevive(
 
         lastNote = null;
         logger.Info("Auto revive: {Reason}", note);
-        new AddonMaster.SelectYesno((nint)yesno).Yes();
+        new AddonMaster.SelectYesno((nint)prompt).Yes();
     }
 
     private bool EncounterStillRunning() =>
