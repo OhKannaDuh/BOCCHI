@@ -282,6 +282,7 @@ public class DecisionTests
         Ask(walk, 60f);
         Assert.Equal(npc, walk.Target);
         Ask(walk, StandingSpot.LookRange);
+        Ask(walk, StandingSpot.LookRange);
         Assert.InRange(Vector3.Distance(walk.Target, npc), StandingSpot.Nearest - 0.01f, 3.76f);
         Assert.Equal(2, Trips());
 
@@ -289,11 +290,76 @@ public class DecisionTests
         Assert.Equal(2, Trips());
     }
 
+    [Fact]
+    public void AStandSpotThatIsCutOffIsNeverWalkedTo()
+    {
+        Vector3 npc = new(100f, 10f, 100f);
+        Vector3 you = npc + new Vector3(10f, 0f, 0f);
+        IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ => Task.FromResult(ChainResult.Success())));
+        int Trips() => ((StandIn)(object)manager).Calls.Count(c => c == "Manage");
+        List<Vector3> asked = [];
+        MappingTheRealmTrip walk = Trip(manager, Ground(p => p with { Y = npc.Y }, spot =>
+        {
+            asked.Add(spot);
+            return spot.X < npc.X ? spot : you;
+        }));
+
+        for (int i = 0; i < 200 && Trips() == 0; i++)
+        {
+            ECommons.Throttlers.EzThrottler.Reset("Test::StandSpot");
+            walk.GoToStandSpot(npc, you, 3.75f, []);
+        }
+
+        Assert.Equal(1, Trips());
+        Assert.True(walk.Target.X < npc.X);
+        Assert.Equal(asked[^1], walk.Target);
+    }
+
+    [Fact]
+    public void AStandSpotCheckForAnotherTargetIsDropped()
+    {
+        Vector3 first = new(100f, 10f, 100f);
+        Vector3 second = new(300f, 10f, 300f);
+        IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ => Task.FromResult(ChainResult.Success())));
+        MappingTheRealmTrip walk = Trip(manager, Ground(p => p with { Y = 10f }));
+
+        ECommons.Throttlers.EzThrottler.Reset("Test::StandSpot");
+        walk.GoToStandSpot(first, first + new Vector3(10f, 0f, 0f), 3.75f, []);
+        walk.GoToStandSpot(second, second + new Vector3(10f, 0f, 0f), 3.75f, []);
+        Assert.DoesNotContain("Manage", ((StandIn)(object)manager).Calls);
+
+        walk.GoToStandSpot(second, second + new Vector3(10f, 0f, 0f), 3.75f, []);
+        Assert.InRange(Vector3.Distance(walk.Target, second), StandingSpot.Nearest - 0.01f, 3.76f);
+    }
+
+    [Fact]
+    public void AStoppedStandSpotCheckNeverStartsItsWalk()
+    {
+        Vector3 npc = new(100f, 10f, 100f);
+        TaskCompletionSource<Vector3[]> path = new();
+        IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ => Task.FromResult(ChainResult.Success())));
+        MappingTheRealmTrip walk = Trip(manager, StandIn.For<IMappingTheRealmIpc>(m => m
+            .Answers("GetFloor", a => (Vector3)a[0]! with { Y = npc.Y })
+            .Answers("CalculatePath", _ => path.Task)));
+
+        ECommons.Throttlers.EzThrottler.Reset("Test::StandSpot");
+        walk.GoToStandSpot(npc, npc + new Vector3(10f, 0f, 0f), 3.75f, []);
+        Assert.True(walk.IsRunning);
+
+        walk.Cancel();
+        path.SetResult([npc]);
+        Assert.False(walk.IsRunning);
+        walk.GoToStandSpot(npc, npc + new Vector3(10f, 0f, 0f), 3.75f, []);
+        Assert.DoesNotContain("Manage", ((StandIn)(object)manager).Calls);
+    }
+
     private static IGameObject PlayerAt(Vector3 position) =>
         StandIn.For<IPlayerCharacter>(p => p.Answers("Position", position));
 
-    private static IMappingTheRealmIpc Ground(Func<Vector3, Vector3?> floor) =>
-        StandIn.For<IMappingTheRealmIpc>(m => m.Answers("GetFloor", a => floor((Vector3)a[0]!)));
+    private static IMappingTheRealmIpc Ground(Func<Vector3, Vector3?> floor, Func<Vector3, Vector3>? pathEnd = null) =>
+        StandIn.For<IMappingTheRealmIpc>(m => m
+            .Answers("GetFloor", a => floor((Vector3)a[0]!))
+            .Answers("CalculatePath", a => Task.FromResult<Vector3[]>([(pathEnd ?? (spot => spot))((Vector3)a[1]!)])));
 
     [Fact]
     public void ARegionTourCanStartAtAnyRegionAndKeepsItsOrder()

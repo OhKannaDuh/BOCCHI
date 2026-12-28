@@ -10,11 +10,14 @@ namespace BOCCHI.Common.Data.Zones;
 public static class StandingSpot
 {
     public const float LookRange = 15f;
-    public const float Reach = 0.5f;
+    // MappingTheRealm's floor can be up to 0.9 above the ground the player ends up on.
+    public const float Reach = 1f;
+    public const float FloorSearch = 0.5f;
     public const float Farthest = 4.5f;
-    public const float Nearest = 2f;
+    public const float Nearest = 1.5f;
     public const float Room = 1.5f;
-    private const float MaxStep = 1.5f;
+    public const float CutOff = 1f;
+    private const float MaxStep = 2f;
     private const float EyeHeight = 1.5f;
     private const int Looks = 40;
 

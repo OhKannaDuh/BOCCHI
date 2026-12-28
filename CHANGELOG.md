@@ -1,10 +1,8 @@
-# 5.1.0.1
+# 5.1.0.2
 
-### Ninja Hide
-- Hide now starts much sooner, so strong enemies are less likely to attack before you are hidden
-- BOCCHI finds your Ninja gearset by itself; the "Ninja gearset number" setting is gone
+### Travel
+- BOCCHI now stands at a random free spot near the mender and the knowledge crystal, instead of the same place every time
+- If MappingTheRealm is busy with another trip, BOCCHI waits for its turn. Before, the walk could fail
 
-### Reliquary
-- Farming for Reliquary now runs as Illegal Mode instead of Completionist
-- Automatic shopping no longer spends your currency while Reliquary is farming
-g
+### Fixed
+- When repairing, BOCCHI only says yes to the repair question. Before, it could also accept something else that was open, such as a party invite

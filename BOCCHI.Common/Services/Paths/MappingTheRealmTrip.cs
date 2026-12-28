@@ -33,6 +33,12 @@ public sealed class MappingTheRealmTrip(
 
     private Task<ChainResult>? route;
 
+    private Task<Vector3[]>? spotCheck;
+
+    private Vector3 spotChecked;
+
+    private readonly List<Vector3> cutOff = [];
+
     private bool asked;
 
     private Vector3 target;
@@ -46,7 +52,7 @@ public sealed class MappingTheRealmTrip(
     private long lastAskedMs;
 
     // Don't count Return as running in combat, or callers wait for its 120 s timeout.
-    public bool IsRunning => (returning is { IsCompleted: false } && !conditions[ConditionFlag.InCombat]) || route is { IsCompleted: false };
+    public bool IsRunning => (returning is { IsCompleted: false } && !conditions[ConditionFlag.InCombat]) || route is { IsCompleted: false } || spotCheck is { IsCompleted: false };
 
     public bool HeadsForObject => IsRunning && objectId != null;
 
@@ -117,7 +123,25 @@ public sealed class MappingTheRealmTrip(
         IEnumerable<IGameObject> objects,
         Func<Vector3, bool>? inSight = null)
     {
-        if (IsRunning || !EzThrottler.Throttle(chainName + "::StandSpot", 1000))
+        if (IsRunning)
+        {
+            return;
+        }
+
+        if (spotCheck is { } check)
+        {
+            spotCheck = null;
+            if (Vector3.Distance(spotChecked, target) <= maxRange
+                && check is { IsCompletedSuccessfully: true, Result: [.., Vector3 end] }
+                && Vector3.Distance(end, spotChecked) <= StandingSpot.Reach)
+            {
+                Go(spotChecked, StandingSpot.Reach);
+                return;
+            }
+
+            cutOff.Add(spotChecked);
+        }
+        else if (!EzThrottler.Throttle(chainName + "::StandSpot", 1000))
         {
             return;
         }
@@ -134,14 +158,16 @@ public sealed class MappingTheRealmTrip(
                 target,
                 player,
                 StandingSpot.Others(objects, player),
-                point => mtr.GetFloor(point, StandingSpot.Reach),
+                point => mtr.GetFloor(point, StandingSpot.FloorSearch),
                 inSight ?? (_ => true),
-                maxRange) is [Vector3 spot, ..])
+                maxRange).Where(spot => cutOff.All(other => Vector3.Distance(other, spot) > StandingSpot.CutOff)).ToArray() is [Vector3 spot, ..])
         {
-            Go(spot, StandingSpot.Reach);
+            spotChecked = spot;
+            spotCheck = mtr.CalculatePath(player, spot, CancellationToken.None);
         }
         else
         {
+            cutOff.Clear();
             logger.Warning("{Chain}: no spot to stand within {Range:F1}y of {Target:F0}", chainName, maxRange, target);
         }
     }
@@ -170,6 +196,7 @@ public sealed class MappingTheRealmTrip(
         }
 
         asked = false;
+        spotCheck = null;
         returning = null;
         route = null;
     }
