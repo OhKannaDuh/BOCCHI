@@ -6,12 +6,7 @@ using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Services;
 using BOCCHI.Common.Services.Paths;
-using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
-using ECommons.Throttlers;
-using FFXIVClientStructs.FFXIV.Client.Game.Control;
-using Ocelot.Actions;
-using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Chain;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
@@ -29,27 +24,18 @@ public class PathfindingHandler
     IObjectTable objects,
     IPathfinder pathfinder,
     ITargetManager targetManager,
-    AutomatorConfig config,
-    IMappingTheRealmIpc mtr,
     UIConfig uiConfig,
-    ICondition conditions,
     IChatGui chat,
     ITranslator<MainWindow> translator,
     AutoRotationController autoRotation,
     ILogger<PathfindingHandler> logger
 ) : ScoreStateHandler<AutomatorState, StatePriority>(AutomatorState.Pathfinding)
 {
-    private static readonly TimeSpan MountBeforePauseTimeout = TimeSpan.FromSeconds(8);
-
     private static readonly TimeSpan RouteUnreachableSkipTtl = TimeSpan.FromSeconds(90);
 
     private const int MaxRoutingRetries = 3;
 
     private Task<ChainResult>? currentPathTask;
-
-    private string? pendingPauseReason;
-
-    private DateTime mountBeforePauseDeadline = DateTime.MinValue;
 
     private int consecutiveRoutingFails;
 
@@ -80,7 +66,6 @@ public class PathfindingHandler
         if (memory.TryRemember<NavigationInterruptedMemory>(out NavigationInterruptedMemory _))
         {
             currentPathTask = null;
-            pendingPauseReason = null;
             PathStepSoftStop.Cancel(manager);
             return;
         }
@@ -116,11 +101,6 @@ public class PathfindingHandler
             return;
         }
 
-        if (pendingPauseReason != null && FinishMountBeforePause())
-        {
-            return;
-        }
-
         if (!memory.TryRemember<GoalPathStepMemory>(out GoalPathStepMemory path))
         {
             ResetPathfinding();
@@ -144,7 +124,6 @@ public class PathfindingHandler
                     consecutiveRoutingFails,
                     MaxRoutingRetries);
                 currentPathTask = null;
-                pendingPauseReason = null;
                 memory.Forget<GoalPathStepMemory>();
                 return;
             }
@@ -160,12 +139,6 @@ public class PathfindingHandler
             consecutiveRoutingFails = 0;
         }
 
-        if (path.PauseWhenPlanCompletes && path.IsEmptyPlan && currentPathTask == null)
-        {
-            BeginMountThenPause(TeleportOnlyMessage("no travel steps left"));
-            return;
-        }
-
         if (currentPathTask != null)
         {
             if (currentPathTask.IsCompleted)
@@ -176,17 +149,7 @@ public class PathfindingHandler
                     if (result.IsSuccess)
                     {
                         failedRouteSteps = 0;
-                        PathStepKind completedKind = path.GetNextPathStep()?.Kind ?? PathStepKind.Pathfind;
                         path.DequeuePathStep();
-
-                        if (path.PauseWhenPlanCompletes
-                            && path.GetNextPathStep() == null
-                            && completedKind is PathStepKind.Return)
-                        {
-                            currentPathTask = null;
-                            BeginMountThenPause(TeleportOnlyMessage("arrived at aetheryte"));
-                            return;
-                        }
                     }
                     else if (result.IsCanceled)
                     {
@@ -226,19 +189,6 @@ public class PathfindingHandler
 
         if (currentPathTask == null && path.GetNextPathStep() is { } step)
         {
-            if (step.PathStepData is Return)
-            {
-                memory.TryAdd(new ReturningStateMemory(ReturnDelay.Roll(config)));
-                path.DequeuePathStep();
-
-                if (path.PauseWhenPlanCompletes && path.GetNextPathStep() == null)
-                {
-                    BeginMountThenPause(TeleportOnlyMessage("returned to camp"));
-                }
-
-                return;
-            }
-
             if (step.PathStepData is Pathfind)
             {
                 // A route started while Return is still casting begins from the old place.
@@ -258,58 +208,11 @@ public class PathfindingHandler
         }
     }
 
-    private void BeginMountThenPause(string reason)
-    {
-        if (!mtr.GetMovement().UseMount || conditions[ConditionFlag.Mounted])
-        {
-            PauseForManualPathing(reason);
-            return;
-        }
-
-        pendingPauseReason = reason;
-        mountBeforePauseDeadline = DateTime.UtcNow + MountBeforePauseTimeout;
-        if (!conditions[ConditionFlag.Mounting])
-        {
-            TryCastMount(mtr.GetMovement().MountId);
-        }
-    }
-
-    private bool FinishMountBeforePause()
-    {
-        if (pendingPauseReason == null)
-        {
-            return false;
-        }
-
-        if (conditions[ConditionFlag.Mounted]
-            || !mtr.GetMovement().UseMount
-            || DateTime.UtcNow >= mountBeforePauseDeadline)
-        {
-            string reason = pendingPauseReason;
-            pendingPauseReason = null;
-            PauseForManualPathing(reason);
-            return true;
-        }
-
-        if (!conditions[ConditionFlag.Mounting]
-            && EzThrottler.Throttle("Pathfinding::MountBeforePause", 750))
-        {
-            TryCastMount(mtr.GetMovement().MountId);
-        }
-
-        return true;
-    }
-
-    private static string TeleportOnlyMessage(string where) =>
-        $"Stop after Return: {where} — paused so you can walk the rest "
-        + "(Illegal Mode → Stop after Return; toggle Illegal Mode to resume)";
-
     private void ReplanAfterPathCancel(string reason)
     {
         logger.Debug("{Reason} — dropping route for replan", reason);
         pathfinder.Stop();
         currentPathTask = null;
-        pendingPauseReason = null;
         memory.Forget<GoalPathStepMemory>();
     }
 
@@ -331,52 +234,11 @@ public class PathfindingHandler
         memory.Forget<GoalMemory>();
     }
 
-    private void PauseForManualPathing(string reason)
-    {
-        logger.Info("{Reason} (toggle Illegal Mode to resume)", reason);
-        pathfinder.Stop();
-        ResetPathfinding();
-        consecutiveRoutingFails = 0;
-        memory.Forget<GoalPathStepMemory>();
-        memory.Forget<GoalMemory>();
-        memory.TryAdd<NavigationInterruptedMemory>();
-    }
-
     private void ResetPathfinding()
     {
         PathStepSoftStop.Cancel(manager);
 
         currentPathTask = null;
-        pendingPauseReason = null;
         pathfinder.Stop();
-    }
-
-    private static unsafe void ClearHardAndSoftTarget()
-    {
-        TargetSystem* targets = TargetSystem.Instance();
-        if (targets == null)
-        {
-            return;
-        }
-
-        targets->Target = null;
-        targets->SoftTarget = null;
-    }
-
-    private static void TryCastMount(uint preferredMountId = 0)
-    {
-        ClearHardAndSoftTarget();
-
-        Ocelot.Actions.Action mount = Actions.Mount(preferredMountId);
-        if (mount.CanCast())
-        {
-            mount.Cast();
-            return;
-        }
-
-        if (preferredMountId != 0 && Actions.MountRoulette.CanCast())
-        {
-            Actions.MountRoulette.Cast();
-        }
     }
 }

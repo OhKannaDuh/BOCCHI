@@ -903,7 +903,7 @@ public class FarmingPotChestsHandler
                         && !hideOnFoot
                         && !(ninjaHide.IsStealthed && !ninjaHide.TryEndStealthForTravel(hide.StillThreatened));
         // MTR finds no ground beside some pot chests and stopped 6 y short, so go to the chest itself.
-        trip.Go(pathable, arriveRadius, mayMount ? null : MovementOptions.OnFoot, baseId, returnFirst: mayMount);
+        trip.Go(pathable, arriveRadius, mayMount ? null : MovementOptions.OnFoot, baseId);
         return true;
     }
 

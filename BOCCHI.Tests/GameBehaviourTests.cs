@@ -192,45 +192,12 @@ public class GameBehaviourTests
             TriageRules.Stage(TimeSpan.FromSeconds(elapsedSeconds), TimeSpan.FromSeconds(delaySeconds), TimeSpan.FromSeconds(90)));
     }
 
-    private static readonly Vector3 Camp = new(820, 72, -690);
-
     [Fact]
-    public void ReturnIsUsedForLongTripsWhenCampIsCloserToTheGoal()
+    public void ReturnIsAllowedOnEveryTripExceptOnFoot()
     {
-        Vector3 farFromCamp = new(-600, 70, -600);
-        Vector3 goalNearCamp = new(500, 72, -500);
-
-        Assert.True(PathCalculator.ShouldReturnFirst(farFromCamp, goalNearCamp, Camp, preferReturn: true));
-        Assert.False(PathCalculator.ShouldReturnFirst(farFromCamp, goalNearCamp, Camp, preferReturn: false));
-    }
-
-    [Fact]
-    public void ReturnIsNotUsedFromCampOrForShortTrips()
-    {
-        Vector3 goal = new(-589, 96, 333);
-
-        Assert.False(PathCalculator.ShouldReturnFirst(new(825, 72, -692), goal, Camp, preferReturn: true));
-        Assert.False(PathCalculator.ShouldReturnFirst(goal + new Vector3(30, 0, 0), goal, Camp, preferReturn: true));
-    }
-
-    [Fact]
-    public void ReturnIsUsedForLongTripsAwayFromCampButNotForMidRangeWalks()
-    {
-        Vector3 from = new(-100, 70, 0);
-        Vector3[] shards = [new(-650, 70, 350)];
-
-        Assert.True(PathCalculator.ShouldReturnFirst(from, new(-700, 70, 400), Camp, preferReturn: true, shards));
-        Assert.False(PathCalculator.ShouldReturnFirst(from, new(-700, 70, 400), Camp, preferReturn: true));
-        Assert.False(PathCalculator.ShouldReturnFirst(from, from + new Vector3(150, 0, 0), Camp, preferReturn: true, shards));
-    }
-
-    [Fact]
-    public void ReturnIsNotUsedWhenCampAndShardsAreNoCloserToTheGoal()
-    {
-        Vector3 northHornCamp = new(880, 260, 880);
-        Vector3[] shards = [new(-13, 3, -40)];
-
-        Assert.False(PathCalculator.ShouldReturnFirst(new(807, 61, -562), new(510, 17, -30), northHornCamp, preferReturn: true, shards));
+        Assert.True(MappingTheRealmRoute.ForCrescent(null).UseAetherytes);
+        Assert.False(MappingTheRealmRoute.ForCrescent(MovementOptions.OnFoot).UseAetherytes);
+        Assert.True(MappingTheRealmRoute.ForCrescent(MovementOptions.OnFoot).StayInZone);
     }
 
     [Fact]
@@ -240,9 +207,7 @@ public class GameBehaviourTests
         Vector3 ce = new(100, 70, 100);
 
         float ToRingCentre(float standRadius) =>
-            Assert.IsType<Pathfind>(Assert.Single(
-                    PathCalculator.Plan(from, ce, Camp, preferReturn: false, ceCombatRadius: 30f, ceStandRadius: standRadius))
-                .PathStepData).destination.Distance2D(ce);
+            Assert.IsType<Pathfind>(PathCalculator.Plan(from, ce, ceCombatRadius: 30f, ceStandRadius: standRadius).PathStepData).destination.Distance2D(ce);
 
         Assert.InRange(ToRingCentre(0f), 30f * 0.25f - 0.01f, 30f * 0.4f + 0.01f);
         Assert.InRange(ToRingCentre(8f), 8f * 0.25f - 0.01f, 8f * 0.4f + 0.01f);

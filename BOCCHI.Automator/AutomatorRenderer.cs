@@ -56,7 +56,7 @@ public class AutomatorRenderer
 
         if (memory.TryRemember<NavigationInterruptedMemory>(out NavigationInterruptedMemory _))
         {
-            return "stop_after_return";
+            return "survey_trip";
         }
 
         if (Automator.CurrentState != AutomatorState.Idle

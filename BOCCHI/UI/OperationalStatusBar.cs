@@ -352,7 +352,6 @@ public class OperationalStatusBar
     private string DescribePathStep(IPathStep step) => step.PathStepData switch
     {
         Pathfind => translator.T(".status.path_step_walk"),
-        Return => translator.T(".status.path_step_return"),
         _ => step.Describe(),
     };
 

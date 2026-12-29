@@ -1544,7 +1544,7 @@ public sealed class CarrotHunterService
         }
 
         bool stayOnFoot = hide.StayOnFoot();
-        travelLeg.Go(destination, HuntDistances.ArrivalRadius(baseId), stayOnFoot ? MovementOptions.OnFoot : null, baseId, returnFirst: !stayOnFoot);
+        travelLeg.Go(destination, HuntDistances.ArrivalRadius(baseId), stayOnFoot ? MovementOptions.OnFoot : null, baseId);
 
         // A fight breaks the route; retry it instead of skipping the spot.
         if (travelLeg.Failed && conditions[ConditionFlag.InCombat])

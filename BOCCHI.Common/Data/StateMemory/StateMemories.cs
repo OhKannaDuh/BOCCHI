@@ -316,15 +316,13 @@ public sealed class PotChestFarmMemory
     }
 }
 
-public sealed class GoalPathStepMemory(IGoal goal, IPathCalculator calculator, bool pauseWhenPlanCompletes = false)
+public sealed class GoalPathStepMemory(IGoal goal, IPathCalculator calculator)
 {
     private Task<PathCalculationResult>? pathStepTask = calculator.Calculate(goal);
 
     private bool emptyPlan;
 
     private bool routingFailed;
-
-    public bool PauseWhenPlanCompletes { get; } = pauseWhenPlanCompletes;
 
     public Queue<IPathStep> PathSteps { get; private set; } = [];
 

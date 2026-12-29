@@ -180,13 +180,6 @@ public sealed class Plugin(IDalamudPluginInterface plugin, IPluginLog logger) : 
         EnsureConfigDefaults(cfg);
         SanitizeCombatAutorotation(cfg.AutomatorConfig, plugin, logger);
 
-        if (cfg.AutomatorConfig.StopAfterReturn)
-        {
-            logger.Info(
-                "Illegal Mode: Stop after Return is ON — after Return BOCCHI mounts and pauses so you can walk the rest "
-                + "(Illegal Mode → Stop after Return). Toggle Illegal Mode to resume, or turn the option off.");
-        }
-
         services.AddSingleton(cfg);
         services.AddSingleton<IConfiguration>(cfg);
         services.AddSingleton<IPluginConfiguration>(s => s.GetRequiredService<Configuration>());

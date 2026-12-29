@@ -6,8 +6,6 @@ public interface IPathStep
 {
     PathStepType PathStepData { get; }
 
-    PathStepKind Kind { get; init; }
-
     string Describe();
 
 }
@@ -17,27 +15,17 @@ public sealed record Pathfind(Vector3 destination, float range) : PathStepType
 {
     public float? PartialWithin { get; init; }
 }
-public sealed record Return : PathStepType;
-
-public enum PathStepKind
-{
-    Pathfind,
-    Return
-}
 
 public class PathStep : IPathStep
 {
 
     public required PathStepType PathStepData { get; init; }
 
-    public required PathStepKind Kind { get; init; }
-
     public string Describe()
     {
         return PathStepData switch
         {
             Pathfind(var destination, var range) => $"Pathfind to {destination:f2} (range = {range:f2})",
-            Return _ => "Return to Basecamp",
             var _ => throw new ArgumentOutOfRangeException(nameof(PathStepData))
         };
     }
@@ -45,14 +33,6 @@ public class PathStep : IPathStep
     public static PathStep Pathfind(Vector3 destination, float range = 0f) =>
         new()
         {
-            PathStepData = new Pathfind(destination, range),
-            Kind = PathStepKind.Pathfind
-        };
-
-    public static PathStep Return() =>
-        new()
-        {
-            PathStepData = new Return(),
-            Kind = PathStepKind.Return
+            PathStepData = new Pathfind(destination, range)
         };
 }

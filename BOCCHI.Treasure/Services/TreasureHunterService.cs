@@ -1371,7 +1371,7 @@ public class TreasureHunterService
         }
 
         bool stayOnFoot = hide.StayOnFoot();
-        travelLeg.Go(destination, radius, stayOnFoot ? MovementOptions.OnFoot : null, returnFirst: !stayOnFoot);
+        travelLeg.Go(destination, radius, stayOnFoot ? MovementOptions.OnFoot : null);
 
         // A fight breaks the route; retry it instead of skipping the coffer.
         if (travelLeg.Failed && conditions[ConditionFlag.InCombat])

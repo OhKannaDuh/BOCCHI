@@ -173,7 +173,7 @@ public class ChainRetryAndWaitTests
             .Answers("PathToAllowPartial", _ => Ended()));
         List<string> Asked() => ((StandIn)(object)mtr).Calls.Where(c => c.StartsWith("PathTo", StringComparison.Ordinal)).ToList();
         IChain chain = MappingTheRealmRoute.Build(
-            new Chain("route", services), mtr, new QuietLog<ChainRetryAndWaitTests>(), 1252, new Vector3(500f, 0f, 500f), 5f, partialWithin: 15f);
+            new Chain("route", services), mtr, new QuietLog<ChainRetryAndWaitTests>(), 1252, new Vector3(500f, 0f, 500f), 5f, MovementOptions.OnFoot, partialWithin: 15f);
 
         System.Diagnostics.Stopwatch took = System.Diagnostics.Stopwatch.StartNew();
         ChainResult result = await chain.ExecuteAsync();

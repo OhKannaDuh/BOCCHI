@@ -66,7 +66,6 @@ public class DecisionTests
             StandIn.For<IChainFactory>(f => f.Answers("Create", _ => chain)),
             manager,
             mtr ?? StandIn.For<IMappingTheRealmIpc>(),
-            StandIn.For<IPathfinder>(),
             StandIn.For<IZoneProvider>(z => z.Answers("GetZone", zone)),
             StandIn.For<Dalamud.Plugin.Services.ICondition>(),
             new QuietLog<MappingTheRealmTrips>());
@@ -430,7 +429,7 @@ public class DecisionTests
         (string, int?, string)[] index =
         [
             ("General", null, "General"),
-            ("General", 2, "Stop after Return"),
+            ("General", 2, "Return to camp after a hunt"),
             ("General", 6, "Return to camp if not raised"),
             ("Buffs", null, "Buffs"),
             ("Buffs", 0, "Automate buffs"),

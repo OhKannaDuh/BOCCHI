@@ -20,16 +20,11 @@ public sealed class MappingTheRealmTrip(
     IChainFactory chains,
     IChainManager manager,
     IMappingTheRealmIpc mtr,
-    IPathfinder pathfinder,
     IZoneProvider zones,
     ICondition conditions,
     ILogger logger)
 {
     public const float SameFloorHeight = 12f;
-
-    private readonly string returnChainName = chainName + "::Return";
-
-    private Task<ChainResult>? returning;
 
     private Task<ChainResult>? route;
 
@@ -51,8 +46,7 @@ public sealed class MappingTheRealmTrip(
 
     private long lastAskedMs;
 
-    // Don't count Return as running in combat, or callers wait for its 120 s timeout.
-    public bool IsRunning => (returning is { IsCompleted: false } && !conditions[ConditionFlag.InCombat]) || route is { IsCompleted: false } || spotCheck is { IsCompleted: false };
+    public bool IsRunning => route is { IsCompleted: false } || spotCheck is { IsCompleted: false };
 
     public bool HeadsForObject => IsRunning && objectId != null;
 
@@ -70,7 +64,7 @@ public sealed class MappingTheRealmTrip(
         Arrived
         || (Failed && player.Distance2D(point) <= within && MathF.Abs(player.Y - point.Y) <= SameFloorHeight);
 
-    public void Go(Vector3 destination, float radius = 0f, MovementOptions? movement = null, uint? baseId = null, bool returnFirst = false)
+    public void Go(Vector3 destination, float radius = 0f, MovementOptions? movement = null, uint? baseId = null)
     {
         lastAskedMs = Environment.TickCount64;
 
@@ -79,13 +73,6 @@ public sealed class MappingTheRealmTrip(
         bool sameRadius = this.radius == radius || (baseId == null && objectId != null);
         if (asked && !Stopped && target.Distance2D(destination) <= 2f && sameRadius && Equals(options, movement) && !objectChanged)
         {
-            if (returning != null && route == null && (returning.IsCompleted || conditions[ConditionFlag.InCombat]))
-            {
-                manager.CancelWhere(name => name == returnChainName);
-                returning = null;
-                StartRoute();
-            }
-
             return;
         }
 
@@ -105,13 +92,6 @@ public sealed class MappingTheRealmTrip(
         this.radius = radius;
         options = movement;
         objectId = baseId;
-
-        if (returnFirst && ShouldReturnFirst(destination))
-        {
-            logger.Debug("{Chain}: Return first, then travel to {Pos:F0}", chainName, destination);
-            returning = manager.Manage(ReturnToBaseCamp.Append(chains.Create(returnChainName), zones, conditions, pathfinder));
-            return;
-        }
 
         StartRoute();
     }
@@ -190,25 +170,15 @@ public sealed class MappingTheRealmTrip(
 
     public void Cancel()
     {
-        if (returning is { IsCompleted: false } || route is { IsCompleted: false })
+        if (route is { IsCompleted: false })
         {
-            manager.CancelWhere(name => name == chainName || name == returnChainName);
+            manager.CancelWhere(name => name == chainName);
         }
 
         asked = false;
         spotCheck = null;
-        returning = null;
         route = null;
     }
-
-    private bool ShouldReturnFirst(Vector3 destination) =>
-        !conditions[ConditionFlag.InCombat]
-        && OccultReturn.CanCastSoon()
-        && MappingTheRealmRoute.ShouldReturnFirst(
-            ECommonsPlayer.Position,
-            destination,
-            zones.GetZone().GetStartingPosition(),
-            MappingTheRealmRoute.UnlockedShards(zones.GetZone()));
 
     private void StartRoute() =>
         route = manager.Manage(MappingTheRealmRoute.Build(
@@ -235,7 +205,7 @@ public sealed class MappingTheRealmTrips(
     public const float PartialWithin = 15f;
 
     public MappingTheRealmTrip Create(string chainName, float partialWithin = PartialWithin) =>
-        new(chainName, partialWithin, chains, manager, mtr, pathfinder, zones, conditions, logger);
+        new(chainName, partialWithin, chains, manager, mtr, zones, conditions, logger);
 
     public CampReturnSession CreateCampReturn(string chainPrefix) =>
         new(chainPrefix, Create(chainPrefix + "::Walk"), chains, manager, zones, conditions, pathfinder);

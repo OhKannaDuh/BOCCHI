@@ -67,9 +67,6 @@ public class AutomatorConfig : IAutoConfig
     [Checkbox(Order = 8, Section = "travel")]
     public bool StayMountedWhileWaitingForCe { get; set; } = false;
 
-    [Checkbox(Order = 9, Section = "travel")]
-    public bool StopAfterReturn { get; set; } = false;
-
     [Checkbox(Switch = true, Order = 6, Section = "activities")]
     public bool PhantomJobsLevelingMode { get; set; } = false;
 

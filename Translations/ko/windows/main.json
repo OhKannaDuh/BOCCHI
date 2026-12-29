@@ -43,7 +43,6 @@
     "emergency_stop_tooltip": "긴급 정지 — 모든 자동화·이동·버프를 멈춥니다",
     "emergency_stop_done": "[BOCCHI] 긴급 정지",
     "path_step_walk": "이동 중",
-    "path_step_return": "베이스캠프로 귀환 중",
     "chests": "항아리 상자",
     "plugin_missing": "{0}이(가) 실행 중이 아닙니다. 이 모드에 꼭 필요합니다.",
     "open_dependencies": "의존성 열기"
@@ -149,7 +148,7 @@
       "time_idle": "대기 시간",
       "description": "돌발, 비상 조우, 항아리를 차례로 대신 진행합니다.",
       "why": {
-        "stop_after_return": "일시 정지: '귀환 후 정지'가 켜져 있어 나머지는 직접 이동합니다. 다음으로 가려면 정지 후 다시 시작하세요.",
+        "survey_trip": "조사 지점으로 이동하느라 일시 정지했습니다. 계속하려면 정지 후 다시 시작하세요.",
         "nothing_allowed": "할 일이 없습니다: 돌발, 비상 조우, 항아리 설정이 모두 꺼져 있습니다.",
         "waiting": "허용한 돌발이나 비상 조우가 열리기를 기다리는 중입니다."
       }

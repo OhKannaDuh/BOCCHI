@@ -1,8 +1,13 @@
-# 5.1.0.2
+# 5.1.0.3
+
+Needs the newest version of MappingTheRealm.
 
 ### Travel
-- BOCCHI now stands at a random free spot near the mender and the knowledge crystal, instead of the same place every time
-- If MappingTheRealm is busy with another trip, BOCCHI waits for its turn. Before, the walk could fail
+- MappingTheRealm now decides when Return is faster, based on the real route instead of a rough distance
+
+### Settings
+- "Stop after Return" is gone. If you had it on, Illegal Mode now also does the travel and the fighting for you
 
 ### Fixed
-- When repairing, BOCCHI only says yes to the repair question. Before, it could also accept something else that was open, such as a party invite
+- Trips to FATEs and Critical Encounters are no longer cancelled when MappingTheRealm uses Return
+- When Illegal Mode pauses because you travel to a survey point, it now gives that as the reason

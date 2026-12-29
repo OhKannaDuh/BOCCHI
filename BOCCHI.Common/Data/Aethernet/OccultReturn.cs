@@ -5,12 +5,13 @@ namespace BOCCHI.Common.Data.Aethernet;
 
 public static class OccultReturn
 {
+    public const uint ActionId = 41343; // Occult Return
+
     private const uint NotYetReady = 582;
 
     public static bool CanCast() => Status() == 0;
 
-    // The last attack's recast blocks Return for a moment; without this, trips right after a fight walk the whole way.
-    public static bool CanCastSoon() => Status() is 0 or NotYetReady;
+    public static bool IsOnCooldown() => Status() == NotYetReady;
 
     private static unsafe uint Status()
     {

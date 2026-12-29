@@ -1,4 +1,5 @@
 using BOCCHI.Automator.Services;
+using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.OccultCrescent;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
@@ -100,7 +101,8 @@ public sealed unsafe class CombatPathfindCancelService
             return false;
         }
 
-        if (actionId == PhantomActions.OccultSprint)
+        // MTR casts Return itself; counting it as an attack cancels the trip it belongs to.
+        if (actionId is PhantomActions.OccultSprint or OccultReturn.ActionId)
         {
             return false;
         }

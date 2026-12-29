@@ -25,8 +25,6 @@ public class PathCalculator
     IFateRepository fates,
     IFateContext fateContext,
     AutomatorConfig config,
-    IFramework framework,
-    ICondition conditions,
     CriticalEncounterGeometry geometry,
     IMappingTheRealmIpc mtr,
     ILogger<PathCalculator> logger
@@ -74,7 +72,6 @@ public class PathCalculator
             return PathCalculationResult.NoTravelNeeded();
         }
 
-        bool preferReturn = IsReturnPreferredNow();
         if (GetGoalPosition(goal, zone) is not { } goalPosition)
         {
             logger.Error("No zone data for {Goal}", goal.GoalType);
@@ -162,15 +159,7 @@ public class PathCalculator
             return PathCalculationResult.NoTravelNeeded();
         }
 
-        List<PathStep> resolvedSteps = Plan(
-            from,
-            pathGoal,
-            zone.GetStartingPosition(),
-            preferReturn,
-            ceCombatRadius,
-            ceShape,
-            ceStandRadius,
-            MappingTheRealmRoute.UnlockedShards(zone));
+        List<PathStep> resolvedSteps = [Plan(from, pathGoal, ceCombatRadius, ceShape, ceStandRadius)];
 
         if (potPrepositionStandOff is { } standOff)
         {
@@ -231,15 +220,7 @@ public class PathCalculator
             resolvedSteps[last] = new PathStep
             {
                 PathStepData = travel with { PartialWithin = NavigationConstants.FatePartialArrivalRadius },
-                Kind = PathStepKind.Pathfind,
             };
-        }
-
-        if (config.StopAfterReturn)
-        {
-            resolvedSteps = resolvedSteps
-                .Where(step => step.Kind != PathStepKind.Pathfind)
-                .ToList();
         }
 
         logger.Debug(
@@ -271,10 +252,6 @@ public class PathCalculator
         float toCenter = live != null ? player.Distance2D(live.Position) : float.MaxValue;
         return NavigationConstants.IsWithinFateAiHandoff(toCenter, nearest);
     }
-
-    // Action state is only safe to read on the framework thread.
-    private bool IsReturnPreferredNow() =>
-        framework.IsInFrameworkUpdateThread && !conditions[ConditionFlag.InCombat] && OccultReturn.CanCastSoon();
 
     private bool TryResolveCriticalEncounterPathfindTarget(
         Vector3 approach,
@@ -336,23 +313,13 @@ public class PathCalculator
         steps[lastPathfind] = PathStep.Pathfind(destination, range);
     }
 
-    public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp, bool preferReturn, IEnumerable<Vector3>? shards = null) =>
-        preferReturn && MappingTheRealmRoute.ShouldReturnFirst(from, goal, camp, shards);
-
-    public static List<PathStep> Plan(
+    public static PathStep Plan(
         Vector3 from,
         Vector3 goal,
-        Vector3 camp,
-        bool preferReturn,
         float ceCombatRadius = 0f,
         ActivityAreaShape ceShape = ActivityAreaShape.Circle,
-        float ceStandRadius = 0f,
-        IEnumerable<Vector3>? shards = null)
-    {
-        bool returnFirst = ShouldReturnFirst(from, goal, camp, preferReturn, shards);
-        PathStep travel = PathStep.Pathfind(
-            NavigationApproach.ResolveActivityApproach(goal, returnFirst ? camp : from, ceCombatRadius, ceShape, ceStandRadius),
+        float ceStandRadius = 0f) =>
+        PathStep.Pathfind(
+            NavigationApproach.ResolveActivityApproach(goal, from, ceCombatRadius, ceShape, ceStandRadius),
             NavigationConstants.EventArrivalRadius);
-        return returnFirst ? [PathStep.Return(), travel] : [travel];
-    }
 }

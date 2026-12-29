@@ -383,7 +383,7 @@ public class Automator
                      && !memory.TryRemember<CommittedFateMemory>(out CommittedFateMemory _)
                      && !memory.TryRemember<ApplyingBuffsMemory>(out ApplyingBuffsMemory _))
             {
-                memory.TryAdd(new GoalPathStepMemory(goal.Goal, calculator, automatorConfig.StopAfterReturn));
+                memory.TryAdd(new GoalPathStepMemory(goal.Goal, calculator));
             }
         }
 

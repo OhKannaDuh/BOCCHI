@@ -1,8 +1,6 @@
 using BOCCHI.Common.Data.Aethernet;
-using BOCCHI.Common.Data.Zones;
 using Ocelot.Chain;
 using Ocelot.Chain.Extensions;
-using Ocelot.Extensions;
 using Ocelot.Chain.Middleware.Chain;
 using Ocelot.Chain.Middleware.Step;
 using Ocelot.Chain.Steps;
@@ -23,21 +21,11 @@ public static class MappingTheRealmRoute
 
     private static readonly TimeSpan FailurePause = TimeSpan.FromMilliseconds(500);
 
-    private const float ReturnMinDistance = 250f;
-
     private const float ArrivalTolerance = 1.5f;
 
-    private const float ReturnCost = 150f;
-
-    // Returning without this check made a 608 y ride into a 1016 y trip (Eye to Eye from a North Horn CE).
-    public static bool ShouldReturnFirst(Vector3 from, Vector3 goal, Vector3? camp, IEnumerable<Vector3>? shards = null) =>
-        camp is { } at
-        && from.Distance2D(goal) >= ReturnMinDistance
-        && from.Distance2D(at) > NavigationConstants.CampRadius
-        && (shards ?? []).Append(at).Min(hub => hub.Distance2D(goal)) + ReturnCost < from.Distance2D(goal);
-
-    public static IEnumerable<Vector3> UnlockedShards(IZone zone) =>
-        zone.GetAetherytes().Where(a => zone.IsUsableAethernetDestination(a.Id)).Select(a => a.Position);
+    // StayInZone: without it, a trip still running when you leave the Crescent travels back into it.
+    public static MovementOptions ForCrescent(MovementOptions? asked) =>
+        (asked ?? new MovementOptions()) with { StayInZone = true, QueueIfBusy = true, UseAetherytes = asked?.UseAetherytes ?? true };
 
     public static Vector3 AreaTarget(Vector3 destination, IMappingTheRealmIpc mtr) =>
         mtr.GetNearestPointOnMesh(destination, FloorSnapExtents, FloorSnapExtents)
@@ -69,8 +57,8 @@ public static class MappingTheRealmRoute
         bool partial = false;
         DateTime giveUpAt = DateTime.MaxValue;
         DateTime startBy = DateTime.MaxValue;
-        // Without this, a trip still running when you leave the Crescent travels back into it.
-        options = (options ?? new MovementOptions()) with { StayInZone = true, QueueIfBusy = true };
+        options = ForCrescent(options);
+        bool mayReturn = options.UseAetherytes == true;
         return chain
             .UseMiddleware<LogChainMiddleware>()
             .UseMiddleware(new RetryChainMiddleware(logger)
@@ -87,7 +75,8 @@ public static class MappingTheRealmRoute
                 startBy = DateTime.UtcNow + StartWait;
                 return StepResult.Success();
             }, "Plan MappingTheRealm route")
-            .Then(new WaitUntilStep(_ => new ValueTask<bool>(mtr.IsMeshReady() || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for the zone map"))
+            // The last attack blocks Return for a moment, and MTR then plans the whole trip without it.
+            .Then(new WaitUntilStep(_ => new ValueTask<bool>((mtr.IsMeshReady() && !(mayReturn && OccultReturn.IsOnCooldown())) || DateTime.UtcNow > startBy), TimeSpan.MaxValue, name: "Wait for the zone map"))
             .Then((_, token) =>
             {
                 if (!mtr.IsAvailable)

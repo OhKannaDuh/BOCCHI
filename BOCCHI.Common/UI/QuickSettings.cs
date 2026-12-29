@@ -15,7 +15,6 @@ public static class QuickSettings
                 (typeof(AutomatorConfig), nameof(AutomatorConfig.PreferPotFates)),
                 (typeof(AutomatorConfig), nameof(AutomatorConfig.EnableAutomaticTreasureHuntDuringIllegalMode)),
                 (typeof(BuffConfig), nameof(BuffConfig.ShouldAutomateBuffs)),
-                (typeof(AutomatorConfig), nameof(AutomatorConfig.StopAfterReturn)),
                 (typeof(AutomatorConfig), nameof(AutomatorConfig.AutoAcceptRaise)),
                 (typeof(AutomatorConfig), nameof(AutomatorConfig.ReturnToBaseCampAfterDeath)),
             ],

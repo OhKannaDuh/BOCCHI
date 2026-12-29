@@ -1,12 +1,9 @@
-using BOCCHI.Common.Data.Aethernet;
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Services.Paths;
-using Dalamud.Plugin.Services;
 using Ocelot.Chain;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Services.Logger;
-using Ocelot.Services.Pathfinding;
 
 namespace BOCCHI.Automator.Services.Paths;
 
@@ -14,9 +11,7 @@ public class PathStepExecutor
 (
     IChainFactory chains,
     IChainManager manager,
-    ICondition conditions,
     IZoneProvider zones,
-    IPathfinder pathfinder,
     IMappingTheRealmIpc mtr,
     ILogger<PathStepExecutor> logger
 ) : IPathStepExecutor
@@ -26,12 +21,6 @@ public class PathStepExecutor
         IChain chain = step.PathStepData switch
         {
             Pathfind travel => BuildPathfindChain(travel.destination, travel.range, travel.PartialWithin),
-
-            Return => ReturnToBaseCamp.Append(
-                chains.Create($"{PathStepSoftStop.Prefix}Return"),
-                zones,
-                conditions,
-                pathfinder),
 
             var _ => throw new ArgumentOutOfRangeException()
         };
