@@ -1025,7 +1025,7 @@ public sealed class CarrotHunterService
         float best = float.MaxValue;
         foreach (int id in unvisited)
         {
-            float d = TourCost(from, byId[id].Position, aetherytes, main, out _);
+            float d = TourCost(from, byId[id].Position, aetherytes, main);
             if (d < best)
             {
                 best = d;
@@ -1046,7 +1046,7 @@ public sealed class CarrotHunterService
         float bestCost = float.MaxValue;
         foreach (CarrotData candidate in remaining)
         {
-            float cost = TourCost(start, candidate.Position, aetherytes, main, out _);
+            float cost = TourCost(start, candidate.Position, aetherytes, main);
             Carrot? liveNearPad = FindUnusedLiveCarrotNear(candidate, HuntDistances.MatchRadiusSq);
             if (liveNearPad != null)
             {
@@ -1067,45 +1067,14 @@ public sealed class CarrotHunterService
         return best;
     }
 
-    private enum HopMode
-    {
-        Direct,
-        Aethernet,
-        Return,
-        ReturnThenAethernet
-    }
-
     private static float TourCost(
         Vector3 from,
         Vector3 to,
         IReadOnlyList<AethernetData> aetherytes,
-        AethernetData main,
-        out HopMode mode)
+        AethernetData main)
     {
-        mode = ChooseHopMode(from, to, aetherytes, main, out _, out _, out float cost, allowReturn: true);
-        return cost;
-    }
-
-    private static HopMode ChooseHopMode(
-        Vector3 from,
-        Vector3 to,
-        IReadOnlyList<AethernetData> aetherytes,
-        AethernetData main,
-        out AethernetData? departure,
-        out AethernetData? arrival,
-        out float bestCost,
-        bool allowReturn = true)
-    {
-        departure = null;
-        arrival = null;
-
         float directCost = from.Distance2D(to);
-        bool directCrossesFloors = !HuntDistances.IsSameFloor(from, to);
-        bestCost = directCrossesFloors ? float.PositiveInfinity : directCost;
-        HopMode bestMode = HopMode.Direct;
-
-        float teleportCost = NavigationConstants.AethernetHopCost;
-        float returnCost = NavigationConstants.ReturnCost;
+        float bestCost = HuntDistances.IsSameFloor(from, to) ? directCost : float.PositiveInfinity;
 
         if (aetherytes.Count >= 2)
         {
@@ -1119,36 +1088,12 @@ public sealed class CarrotHunterService
                         continue;
                     }
 
-                    float via = toA + teleportCost + shardB.Position.Distance2D(to);
-                    if (via < bestCost)
-                    {
-                        bestCost = via;
-                        bestMode = HopMode.Aethernet;
-                        departure = shardA;
-                        arrival = shardB;
-                    }
+                    bestCost = Math.Min(bestCost, toA + NavigationConstants.AethernetHopCost + shardB.Position.Distance2D(to));
                 }
             }
         }
 
-        if (!allowReturn)
-        {
-            if (float.IsPositiveInfinity(bestCost))
-            {
-                bestCost = directCost;
-            }
-
-            return bestMode;
-        }
-
-        float returnWalk = returnCost + main.Position.Distance2D(to);
-        if (returnWalk < bestCost)
-        {
-            bestCost = returnWalk;
-            bestMode = HopMode.Return;
-            departure = null;
-            arrival = null;
-        }
+        bestCost = Math.Min(bestCost, NavigationConstants.ReturnCost + main.Position.Distance2D(to));
 
         foreach (AethernetData shard in aetherytes)
         {
@@ -1157,22 +1102,10 @@ public sealed class CarrotHunterService
                 continue;
             }
 
-            float via = returnCost + teleportCost + shard.Position.Distance2D(to);
-            if (via < bestCost)
-            {
-                bestCost = via;
-                bestMode = HopMode.ReturnThenAethernet;
-                departure = main;
-                arrival = shard;
-            }
+            bestCost = Math.Min(bestCost, NavigationConstants.ReturnCost + NavigationConstants.AethernetHopCost + shard.Position.Distance2D(to));
         }
 
-        if (float.IsPositiveInfinity(bestCost))
-        {
-            bestCost = directCost;
-        }
-
-        return bestMode;
+        return float.IsPositiveInfinity(bestCost) ? directCost : bestCost;
     }
 
     private static bool IsUsableCarrotArrival(AethernetData shard, AethernetData main) =>

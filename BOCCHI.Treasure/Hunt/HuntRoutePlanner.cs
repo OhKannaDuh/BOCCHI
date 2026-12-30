@@ -289,15 +289,14 @@ public abstract class HuntRoutePlanner
                 .OrderBy(id => Vector3.DistanceSquared(start, GetNodePosition(id)))
                 .First();
 
-        Dictionary<uint, Dictionary<uint, (float Cost, List<HuntPathfinderStep> Steps)>> graph =
-            BuildCostGraph(remaining);
+        Dictionary<uint, Dictionary<uint, float>> graph = BuildCostGraph(remaining);
         List<uint> route = SolveTspNearestNeighbor(startNode, remaining, graph);
         return ImproveWithTwoOpt(route, graph);
     }
 
     private static List<uint> ImproveWithTwoOpt(
         List<uint> route,
-        Dictionary<uint, Dictionary<uint, (float Cost, List<HuntPathfinderStep> Steps)>> graph)
+        Dictionary<uint, Dictionary<uint, float>> graph)
     {
         const int maxPasses = 40;
         const float minGain = 0.01f;
@@ -344,14 +343,14 @@ public abstract class HuntRoutePlanner
     }
 
     private static float EdgeCost(
-        Dictionary<uint, Dictionary<uint, (float Cost, List<HuntPathfinderStep> Steps)>> graph,
+        Dictionary<uint, Dictionary<uint, float>> graph,
         uint from,
         uint to)
     {
-        if (graph.TryGetValue(from, out Dictionary<uint, (float Cost, List<HuntPathfinderStep> Steps)>? edges)
-            && edges.TryGetValue(to, out (float Cost, List<HuntPathfinderStep> Steps) edge))
+        if (graph.TryGetValue(from, out Dictionary<uint, float>? edges)
+            && edges.TryGetValue(to, out float cost))
         {
-            return edge.Cost;
+            return cost;
         }
 
         return 1e9f;
@@ -477,10 +476,9 @@ public abstract class HuntRoutePlanner
         aethernet == BaseCampAethernet
         || OccultCrescentHelper.IsAethernetUnlocked((uint)aethernet);
 
-    protected (float Cost, List<HuntPathfinderStep> Steps) GetBestSteps(uint fromId, uint toId)
+    private float GetTravelCost(uint fromId, uint toId)
     {
         float bestCost = float.MaxValue;
-        List<HuntPathfinderStep> bestSteps = [];
 
         if (data.NodeToNodeDistances.TryGetValue(fromId, out List<HuntToNode>? directList))
         {
@@ -488,7 +486,6 @@ public abstract class HuntRoutePlanner
             if (direct.Id == toId)
             {
                 bestCost = direct.Distance;
-                bestSteps = [HuntPathfinderStep.WalkToDestination(toId)];
             }
         }
 
@@ -508,12 +505,7 @@ public abstract class HuntRoutePlanner
                     continue;
                 }
 
-                float cost = fromShard.Distance + NavigationConstants.AethernetHopCost + to.Distance;
-                if (cost < bestCost)
-                {
-                    bestCost = cost;
-                    bestSteps = [HuntPathfinderStep.WalkToDestination(toId)];
-                }
+                bestCost = Math.Min(bestCost, fromShard.Distance + NavigationConstants.AethernetHopCost + to.Distance);
             }
         }
 
@@ -523,16 +515,7 @@ public abstract class HuntRoutePlanner
             HuntToNode walkFromBase = fromBaseList.FirstOrDefault(x => x.Id == toId);
             if (walkFromBase.Id == toId)
             {
-                float returnWalkCost = NavigationConstants.ReturnCost + walkFromBase.Distance;
-                if (returnWalkCost < bestCost)
-                {
-                    bestCost = returnWalkCost;
-                    bestSteps =
-                    [
-                        HuntPathfinderStep.ReturnToBaseCamp(),
-                        HuntPathfinderStep.WalkToDestination(toId)
-                    ];
-                }
+                bestCost = Math.Min(bestCost, NavigationConstants.ReturnCost + walkFromBase.Distance);
             }
         }
 
@@ -549,26 +532,17 @@ public abstract class HuntRoutePlanner
                 continue;
             }
 
-            float cost = NavigationConstants.ReturnCost + NavigationConstants.AethernetHopCost + to.Distance;
-            if (cost < bestCost)
-            {
-                bestCost = cost;
-                bestSteps = [HuntPathfinderStep.ReturnToBaseCamp(), HuntPathfinderStep.WalkToDestination(toId)];
-            }
+            bestCost = Math.Min(bestCost, NavigationConstants.ReturnCost + NavigationConstants.AethernetHopCost + to.Distance);
         }
 
-        if (bestSteps.Count == 0)
-        {
-            bestCost = Vector3.Distance(GetNodePosition(fromId), GetNodePosition(toId));
-            bestSteps = [HuntPathfinderStep.WalkToDestination(toId)];
-        }
-
-        return (bestCost, bestSteps);
+        return bestCost < float.MaxValue
+            ? bestCost
+            : Vector3.Distance(GetNodePosition(fromId), GetNodePosition(toId));
     }
 
-    private Dictionary<uint, Dictionary<uint, (float Cost, List<HuntPathfinderStep> Steps)>> BuildCostGraph(List<uint> nodes)
+    private Dictionary<uint, Dictionary<uint, float>> BuildCostGraph(List<uint> nodes)
     {
-        Dictionary<uint, Dictionary<uint, (float, List<HuntPathfinderStep>)>> graph = new();
+        Dictionary<uint, Dictionary<uint, float>> graph = new();
 
         foreach (uint from in nodes)
         {
@@ -580,7 +554,7 @@ public abstract class HuntRoutePlanner
                     continue;
                 }
 
-                graph[from][to] = GetBestSteps(from, to);
+                graph[from][to] = GetTravelCost(from, to);
             }
         }
 
@@ -590,7 +564,7 @@ public abstract class HuntRoutePlanner
     private static List<uint> SolveTspNearestNeighbor(
         uint start,
         List<uint> nodes,
-        Dictionary<uint, Dictionary<uint, (float Cost, List<HuntPathfinderStep> Steps)>> graph
+        Dictionary<uint, Dictionary<uint, float>> graph
     )
     {
         if (nodes.Count == 0)
@@ -614,7 +588,7 @@ public abstract class HuntRoutePlanner
 
             foreach (uint candidate in unvisited)
             {
-                float cost = graph[last][candidate].Cost;
+                float cost = graph[last][candidate];
                 if (cost < minCost)
                 {
                     minCost = cost;
