@@ -201,6 +201,17 @@ public class GameBehaviourTests
     }
 
     [Fact]
+    public void TripsSendMappingTheRealmsDefaults()
+    {
+        MovementOptions trip = MappingTheRealmRoute.ForCrescent(null);
+        Assert.Equal((true, true, true), (trip.UseMount, trip.UseFlight, trip.UseAetherytes));
+        Assert.Equal((true, true, true), (trip.UseAethernet, trip.UseWarps, trip.UseChocoboPorter));
+        Assert.Equal((true, 0u, 30u), (trip.UseSprint, trip.MinMountDistance, trip.MinRunDistance));
+        Assert.Equal((true, 1u, 0), (trip.UseMountRoulette, trip.MountId, trip.MinimumGilReserve));
+        Assert.False(MappingTheRealmRoute.ForCrescent(MovementOptions.OnFoot).UseMount);
+    }
+
+    [Fact]
     public void CriticalEncounterRouteEndsInsideItsRing()
     {
         Vector3 from = new(-300, 70, -300);
