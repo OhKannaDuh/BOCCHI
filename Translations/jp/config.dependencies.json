@@ -21,7 +21,7 @@
       "install": "プラグインをインストール",
       "installing": "インストール中…",
       "install_tooltip": "{plugin} をプラグインリポジトリからインストールします。",
-      "open_installer": "インストーラーを開く",
+      "enable": "有効にする",
       "repo_added": "{plugin} のリポジトリを追加しました。",
       "repo_exists": "{plugin} のリポジトリは既に追加されています。",
       "repo_failed": "{plugin} のリポジトリを追加できませんでした。詳しくは /xllog を入力してください。",

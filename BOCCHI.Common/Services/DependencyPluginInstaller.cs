@@ -1,7 +1,5 @@
 using System.Collections.Concurrent;
 using BOCCHI.Common.Config;
-using Dalamud.Interface;
-using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using ECommons.Reflection;
 using Ocelot.Services.Logger;
@@ -32,7 +30,7 @@ public static class DependencyPlugins
 }
 
 public sealed class DependencyPluginInstaller(
-    IDalamudPluginInterface plugin,
+    ICommandManager commands,
     IChatGui chat,
     UIConfig ui,
     ILogger<DependencyPluginInstaller> logger
@@ -62,8 +60,8 @@ public sealed class DependencyPluginInstaller(
         }
     }
 
-    public void OpenInstaller(DependencyPlugin dependency) =>
-        plugin.OpenPluginInstallerTo(PluginInstallerOpenKind.InstalledPlugins, dependency.DisplayName);
+    public void Enable(DependencyPlugin dependency) =>
+        commands.ProcessCommand($"/xlenableplugin \"{dependency.InternalName}\"");
 
     public void AddRepository(DependencyPlugin dependency, ITranslator translator)
     {

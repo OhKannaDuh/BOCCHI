@@ -8,6 +8,7 @@ Needs the newest version of MappingTheRealm.
 
 ### Settings
 - "Stop after Return" is gone. If you had it on, Illegal Mode now also does the travel and the fighting for you
+- A plugin that is turned off now has an Enable button under Dependencies, instead of one that opens the plugin installer
 
 ### Fixed
 - Trips to FATEs and Critical Encounters are no longer cancelled when MappingTheRealm uses Return

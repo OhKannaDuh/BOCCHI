@@ -21,7 +21,7 @@
       "install": "플러그인 설치",
       "installing": "설치 중…",
       "install_tooltip": "플러그인 저장소에서 {plugin}을(를) 설치합니다.",
-      "open_installer": "설치 관리자 열기",
+      "enable": "켜기",
       "repo_added": "{plugin} 저장소를 추가했습니다.",
       "repo_exists": "{plugin} 저장소가 이미 추가되어 있습니다.",
       "repo_failed": "{plugin} 저장소를 추가하지 못했습니다. 자세한 내용은 /xllog를 입력하세요.",

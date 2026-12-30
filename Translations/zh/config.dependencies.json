@@ -21,7 +21,7 @@
       "install": "安装插件",
       "installing": "正在安装…",
       "install_tooltip": "从插件仓库安装 {plugin}。",
-      "open_installer": "打开插件安装器",
+      "enable": "启用",
       "repo_added": "已添加 {plugin} 的仓库。",
       "repo_exists": "{plugin} 的仓库已添加。",
       "repo_failed": "无法添加 {plugin} 的仓库。输入 /xllog 查看详情。",

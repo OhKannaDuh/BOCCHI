@@ -117,9 +117,9 @@ public sealed class PluginDependencyStatusRenderer(
         if (plugin.InstalledPlugins.Any(p => p.InternalName == dependency.InternalName))
         {
             ImGui.SameLine();
-            if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Plug, T(translator, "open_installer")))
+            if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Plug, T(translator, "enable")))
             {
-                installer.OpenInstaller(dependency);
+                installer.Enable(dependency);
             }
 
             ImGui.PopID();

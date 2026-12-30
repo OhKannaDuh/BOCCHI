@@ -21,7 +21,7 @@
       "install": "Install plugin",
       "installing": "Installing…",
       "install_tooltip": "Install {plugin} from its plugin repository.",
-      "open_installer": "Open installer",
+      "enable": "Enable",
       "repo_added": "Added the {plugin} repository.",
       "repo_exists": "The {plugin} repository is already added.",
       "repo_failed": "Couldn't add the {plugin} repository. Type /xllog for details.",
