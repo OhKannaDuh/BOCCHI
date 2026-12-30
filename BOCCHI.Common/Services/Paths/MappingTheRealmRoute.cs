@@ -21,6 +21,9 @@ public static class MappingTheRealmRoute
 
     private static readonly TimeSpan FailurePause = TimeSpan.FromMilliseconds(500);
 
+    // Longer than MTR needs to pick a shard, or this closes the window MTR is still using.
+    private static readonly TimeSpan WindowLeftOpenAfter = TimeSpan.FromSeconds(3);
+
     private const float ArrivalTolerance = 1.5f;
 
     // StayInZone: without it, a trip still running when you leave the Crescent travels back into it.
@@ -38,6 +41,12 @@ public static class MappingTheRealmRoute
         && (reason.Contains("Could not reach ground", StringComparison.Ordinal)
             || reason.Contains("No MappingTheRealm route", StringComparison.Ordinal)
             || reason.Contains("No alternative route was found", StringComparison.Ordinal));
+
+    public static bool IsWindowLeftOpen(bool open, DateTime now, ref DateTime? openSince)
+    {
+        openSince = open ? openSince ?? now : null;
+        return now - openSince >= WindowLeftOpenAfter;
+    }
 
     public static IChain Build(
         IChain chain,
@@ -57,6 +66,7 @@ public static class MappingTheRealmRoute
         bool partial = false;
         DateTime giveUpAt = DateTime.MaxValue;
         DateTime startBy = DateTime.MaxValue;
+        DateTime? windowOpenSince = null;
         options = ForCrescent(options);
         bool mayReturn = options.UseAetherytes == true;
         return chain
@@ -115,7 +125,23 @@ public static class MappingTheRealmRoute
                 return new ValueTask<StepResult>(StepResult.Success());
             }, "Start MappingTheRealm route")
             // Must also end on a timeout, or the route keeps going after the chain gave up.
-            .Then(new WaitUntilStep(_ => new ValueTask<bool>(route?.IsCompleted != false || DateTime.UtcNow > giveUpAt), TimeSpan.MaxValue, name: "Wait for MappingTheRealm route"))
+            .Then(new WaitUntilStep(_ =>
+            {
+                if (route?.IsCompleted != false || DateTime.UtcNow > giveUpAt)
+                {
+                    return new ValueTask<bool>(true);
+                }
+
+                // A trip stopped at a shard leaves this window open, and MTR then waits for you on every trip after it.
+                if (IsWindowLeftOpen(OccultCrescentHelper.IsAethernetWindowOpen(), DateTime.UtcNow, ref windowOpenSince))
+                {
+                    windowOpenSince = null;
+                    OccultCrescentHelper.CloseAethernetWindow();
+                    logger.Info("Closed an Aethernet window that was left open");
+                }
+
+                return new ValueTask<bool>(false);
+            }, TimeSpan.MaxValue, name: "Wait for MappingTheRealm route"))
             .Then(async (_, token) =>
             {
                 if (route is { IsCanceled: true })

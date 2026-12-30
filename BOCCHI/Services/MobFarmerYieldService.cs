@@ -102,6 +102,9 @@ public sealed class MobFarmerYieldService
             return;
         }
 
+        // Without this the next pull starts first, and a Cannoneer's cannons put Treasure Sight on cooldown again.
+        farmer.HoldPulls = SightIsDue();
+
         // Let Treasure Sight finish even with enemies near, or the farm stays suspended.
         if (startedSight && sightChain is { IsCompleted: true })
         {
@@ -173,7 +176,7 @@ public sealed class MobFarmerYieldService
             return;
         }
 
-        if (farmerConfig.CastTreasureSightAtFarm && TryBeginTreasureSight())
+        if (SightIsDue() && TryBeginTreasureSight())
         {
             farmer.SetSuspended(true, FarmerYieldReason.TreasureSight);
             startedSight = true;
@@ -352,19 +355,14 @@ public sealed class MobFarmerYieldService
         }
     }
 
+    private bool SightIsDue() =>
+        farmerConfig.CastTreasureSightAtFarm
+        && DateTimeOffset.UtcNow >= nextSightAt
+        && SupportJobTreasureSight.CanCast(supportJobs);
+
     private bool TryBeginTreasureSight()
     {
         if (startedSight || sightChain is { IsCompleted: false })
-        {
-            return false;
-        }
-
-        if (DateTimeOffset.UtcNow < nextSightAt)
-        {
-            return false;
-        }
-
-        if (!SupportJobTreasureSight.CanCast(supportJobs))
         {
             return false;
         }
@@ -377,7 +375,8 @@ public sealed class MobFarmerYieldService
 
         // Wait for these first, or the step hangs for 15 s.
         if (DismountAssist.TryDismount(conditions)
-            || PhantomJobChangeGate.IsBlocked(conditions))
+            || PhantomJobChangeGate.IsBlocked(conditions)
+            || SupportJobTreasureSight.OnCooldown)
         {
             return false;
         }

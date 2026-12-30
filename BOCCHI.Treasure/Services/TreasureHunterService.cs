@@ -942,7 +942,9 @@ public class TreasureHunterService
             return false;
         }
 
-        if (conditions[ConditionFlag.InCombat] || PhantomJobChangeGate.IsBlocked(conditions))
+        if (conditions[ConditionFlag.InCombat]
+            || PhantomJobChangeGate.IsBlocked(conditions)
+            || SupportJobTreasureSight.OnCooldown)
         {
             return false;
         }
@@ -1275,7 +1277,9 @@ public class TreasureHunterService
     private bool TravelToEmptyLookingPad(HuntPathfinderStep step, Vector3 destination)
     {
         LogCofferWait(step.NodeId, $"no live coffer found at the pad yet ({StepDistance:F1}y away)");
-        if (!TryNavigateToward(destination, HuntDistances.SpotArrivalRadius))
+        // Each radius can take another route: a coffer at the edge of view swapped them and you ran back and forth.
+        float radius = walkLiveBindPosition == null ? HuntDistances.SpotArrivalRadius : OpenTreasureCofferChain.PreferredOpenDistance;
+        if (!TryNavigateToward(destination, radius))
         {
             return false;
         }

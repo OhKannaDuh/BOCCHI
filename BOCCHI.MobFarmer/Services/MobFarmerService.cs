@@ -69,6 +69,8 @@ public class MobFarmerService
 
     public FarmerPhase Phase => StateMachine.State;
 
+    public bool HoldPulls { get; set; }
+
     public bool CanAcceptYield
     {
         get

@@ -96,6 +96,21 @@ public static unsafe class OccultCrescentHelper
         return count == 0;
     }
 
+    public static bool IsAethernetWindowOpen()
+    {
+        AgentTelepotTown* agent = GetTelepotAgent();
+        return agent != null && agent->IsAgentActive();
+    }
+
+    public static void CloseAethernetWindow()
+    {
+        AgentTelepotTown* agent = GetTelepotAgent();
+        if (agent != null)
+        {
+            agent->Hide();
+        }
+    }
+
     private static AgentTelepotTown* GetTelepotAgent() =>
         AgentModule.Instance() == null
             ? null

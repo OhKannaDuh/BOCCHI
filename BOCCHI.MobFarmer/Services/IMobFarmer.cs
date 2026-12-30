@@ -50,6 +50,8 @@ namespace BOCCHI.MobFarmer.Services
 
         bool CanAcceptYield { get; }
 
+        bool HoldPulls { get; set; }
+
         void RequestAiPull();
 
         bool CanAiPull { get; }

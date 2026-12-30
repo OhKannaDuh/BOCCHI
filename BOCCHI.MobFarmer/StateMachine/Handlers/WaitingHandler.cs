@@ -68,6 +68,11 @@ public class WaitingHandler
             }
         }
 
+        if (farmer.HoldPulls)
+        {
+            return null;
+        }
+
         readySinceUtc ??= DateTime.UtcNow;
         int free = MobFarmerPack.CountTowardMinimum(
             scanner.NotInCombat.Where(o => !GatheringHandler.SkippedMobs.IsSkipped(o.GameObjectId, DateTime.UtcNow)),

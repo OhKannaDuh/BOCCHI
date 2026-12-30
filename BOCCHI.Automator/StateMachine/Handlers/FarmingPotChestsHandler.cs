@@ -204,6 +204,12 @@ public class FarmingPotChestsHandler
             }
         }
 
+        // An opened pot chest is gone at once; without this the farm keeps looking for a second one.
+        if (activeChain is { IsCompletedSuccessfully: true, Result.IsSuccess: true })
+        {
+            farm.HasOpenedChest = true;
+        }
+
         activeChain = null;
 
         if (fightAggro)

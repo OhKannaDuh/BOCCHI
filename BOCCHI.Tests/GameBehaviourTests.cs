@@ -18,10 +18,12 @@ using BOCCHI.Common.Services;
 using BOCCHI.Fates.Services;
 using BOCCHI.MobFarmer.Data;
 using BOCCHI.MobFarmer.Services;
+using BOCCHI.MobFarmer.StateMachine.Handlers;
 using BOCCHI.Treasure.Services;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Fates;
 using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Plugin.Services;
 using Ocelot.Extensions;
@@ -126,6 +128,26 @@ public class GameBehaviourTests
         farm.Candidates.Enqueue(default!);
         farm.DropFirstPotCandidates();
         Assert.Single(farm.Candidates);
+    }
+
+    [Fact]
+    public void MobFarmerStartsNoPullWhileTreasureSightIsDue()
+    {
+        bool sightDue = true;
+        WaitingHandler waiting = new(
+            new MobFarmerConfig { MinimumMobsToStartLoop = 0 },
+            new MappingTheRealmTrips(null!, null!, null!, null!, null!, null!, null!),
+            StandIn.For<IMobFarmer>(f => f.Answers("HoldPulls", _ => sightDue)),
+            StandIn.For<IMobScanner>(s => s.Answers("InCombat", Array.Empty<IBattleNpc>()).Answers("NotInCombat", new[] { StandIn.For<IBattleNpc>() })),
+            StandIn.For<ICondition>(),
+            StandIn.For<IObjectTable>(),
+            StandIn.For<IPlayer>(),
+            new QuietLog<WaitingHandler>());
+
+        Assert.Null(waiting.Handle());
+
+        sightDue = false;
+        Assert.Equal(FarmerPhase.Buffing, waiting.Handle());
     }
 
     [Fact]

@@ -191,6 +191,22 @@ public class DecisionTests
         Assert.False(MappingTheRealmRoute.MayTryPartial(noGround, 2f, 15f, 1849));
     }
 
+    [Fact]
+    public void AnAethernetWindowIsClosedOnlyAfterItStaysOpen()
+    {
+        DateTime start = DateTime.UnixEpoch;
+        DateTime? since = null;
+        bool Check(double seconds, bool open) => MappingTheRealmRoute.IsWindowLeftOpen(open, start.AddSeconds(seconds), ref since);
+
+        Assert.False(Check(0, false));
+        Assert.False(Check(1, true));
+        Assert.False(Check(3.5, true));
+        Assert.False(Check(3.75, false));
+        Assert.False(Check(5, true));
+        Assert.False(Check(7.75, true));
+        Assert.True(Check(8, true));
+    }
+
     private static IMappingTheRealmIpc Mesh(Vector3? nearest, Vector3? floor = null) =>
         StandIn.For<IMappingTheRealmIpc>(m => m
             .Answers("IsMeshReady", true)
