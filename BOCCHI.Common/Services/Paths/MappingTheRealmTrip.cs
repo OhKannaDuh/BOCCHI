@@ -28,7 +28,7 @@ public sealed class MappingTheRealmTrip(
 
     private Task<ChainResult>? route;
 
-    private Task<Vector3[]>? spotCheck;
+    private Task<float?>? spotCheck;
 
     private Vector3 spotChecked;
 
@@ -103,38 +103,69 @@ public sealed class MappingTheRealmTrip(
         IEnumerable<IGameObject> objects,
         Func<Vector3, bool>? inSight = null)
     {
-        if (IsRunning)
+        // Without this, a trip that was stopped during the check goes on to its spot.
+        if (Stopped || Failed)
+        {
+            spotCheck = null;
+        }
+
+        bool walking = route is { IsCompleted: false };
+        // Switching trips stops the player, and in the middle of a jump that drops them short.
+        if (spotCheck is { IsCompleted: false }
+            || (walking && radius != StandingSpot.ApproachRange)
+            || conditions.Any(ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51, ConditionFlag.Jumping, ConditionFlag.Casting, ConditionFlag.MountOrOrnamentTransition))
         {
             return;
         }
 
+        // 10 extra: MTR measures from ground beside the target, so a walk that just arrived would start again forever.
+        float away = player.Distance2D(target);
+        bool arrived = !walking && away <= StandingSpot.ApproachRange + 10f;
         if (spotCheck is { } check)
         {
             spotCheck = null;
-            if (Vector3.Distance(spotChecked, target) <= maxRange
-                && check is { IsCompletedSuccessfully: true, Result: [.., Vector3 end] }
-                && Vector3.Distance(end, spotChecked) <= StandingSpot.Reach)
+            float? length = Vector3.Distance(spotChecked, target) <= maxRange && check.IsCompletedSuccessfully ? check.Result : null;
+            if (length <= (arrived ? float.MaxValue : StandingSpot.LongestWalk))
             {
-                Go(spotChecked, StandingSpot.Reach);
+                // Without Return: a trip that may use it waits up to 10 s while Return is on cooldown.
+                Go(spotChecked, StandingSpot.Reach, new MovementOptions { UseAetherytes = false });
                 return;
             }
 
-            cutOff.Add(spotChecked);
+            if (length == null)
+            {
+                cutOff.Add(spotChecked);
+            }
+
+            if (!arrived)
+            {
+                if (!walking)
+                {
+                    Go(target, StandingSpot.ApproachRange);
+                }
+
+                return;
+            }
         }
-        else if (!EzThrottler.Throttle(chainName + "::StandSpot", 1000))
+        else if (!EzThrottler.Throttle(chainName + "::StandSpot", walking ? 100 : 1000))
         {
             return;
         }
 
-        // Cancel first: Go ignores a target close to the last one, even after that trip failed.
-        Cancel();
-
-        // 10 extra: MTR measures from ground beside the target, so a walk that just arrived would start again forever.
-        if (player.Distance2D(target) > StandingSpot.LookRange + 10f)
+        if (!walking)
         {
-            Go(target, StandingSpot.LookRange);
+            // What was cut off from further away can be within reach from here.
+            if (Arrived)
+            {
+                cutOff.Clear();
+            }
+
+            // Cancel first: Go ignores a target close to the last one, even after that trip failed.
+            Cancel();
         }
-        else if (StandingSpot.Around(
+
+        if (away <= StandingSpot.LookRange
+            && StandingSpot.Around(
                 target,
                 player,
                 StandingSpot.Others(objects, player),
@@ -143,14 +174,21 @@ public sealed class MappingTheRealmTrip(
                 maxRange).Where(spot => cutOff.All(other => Vector3.Distance(other, spot) > StandingSpot.CutOff)).ToArray() is [Vector3 spot, ..])
         {
             spotChecked = spot;
-            spotCheck = mtr.CalculatePath(player, spot, CancellationToken.None);
+            spotCheck = LengthTo(player, spot);
         }
-        else
+        else if (arrived)
         {
             cutOff.Clear();
             logger.Warning("{Chain}: no spot to stand within {Range:F1}y of {Target:F0}", chainName, maxRange, target);
         }
+        else if (!walking)
+        {
+            Go(target, StandingSpot.ApproachRange);
+        }
     }
+
+    private async Task<float?> LengthTo(Vector3 here, Vector3 spot) =>
+        StandingSpot.Length(await mtr.CalculatePath(here, spot, CancellationToken.None), here, spot);
 
     // Some callers stop asking for a trip without cancelling it.
     public void CancelIfUnused()

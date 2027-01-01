@@ -9,7 +9,8 @@ namespace BOCCHI.Common.Data.Zones;
 // Idea from WahTools (NpcSpot).
 public static class StandingSpot
 {
-    public const float LookRange = 15f;
+    public const float ApproachRange = 15f;
+    public const float LookRange = 40f;
     // MappingTheRealm's floor can be up to 0.9 above the ground the player ends up on.
     public const float Reach = 1f;
     public const float FloorSearch = 0.5f;
@@ -17,9 +18,13 @@ public static class StandingSpot
     public const float Nearest = 1.5f;
     public const float Room = 1.5f;
     public const float CutOff = 1f;
+    public const float LongestWalk = 60f;
     private const float MaxStep = 2f;
     private const float EyeHeight = 1.5f;
     private const int Looks = 40;
+
+    public static float? Length(Vector3[] path, Vector3 here, Vector3 spot) =>
+        path.Length > 0 && Vector3.Distance(path[^1], spot) <= Reach ? path.Prepend(here).Zip(path, Vector3.Distance).Sum() : null;
 
     public static Vector3[] Around(Vector3 npc, Vector3 player, IReadOnlyCollection<Vector3> others, Func<Vector3, Vector3?> floor,
         Func<Vector3, bool> sees, float farthest = Farthest, Random? random = null)

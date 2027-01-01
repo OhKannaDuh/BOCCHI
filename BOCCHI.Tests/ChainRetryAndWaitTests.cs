@@ -187,6 +187,70 @@ public class ChainRetryAndWaitTests
         Assert.False(result.IsSuccess);
     }
 
+    public class FakeGates : System.Reflection.DispatchProxy
+    {
+        private Dictionary<string, Func<object?>> answers = [];
+
+        private string name = string.Empty;
+
+        public static T For<T>(Dictionary<string, Func<object?>> answers) where T : class
+        {
+            T proxy = Create<T, FakeGates>();
+            ((FakeGates)(object)proxy).answers = answers;
+            return proxy;
+        }
+
+        protected override object? Invoke(System.Reflection.MethodInfo? method, object?[]? args)
+        {
+            if (method!.Name == "GetIpcSubscriber")
+            {
+                object gate = Create(method.ReturnType, typeof(FakeGates));
+                ((FakeGates)gate).answers = answers;
+                ((FakeGates)gate).name = (string)args![0]!;
+                return gate;
+            }
+
+            return method.Name == "get_HasFunction" ? true : answers[name]();
+        }
+    }
+
+    [Fact]
+    public async Task AReplacedTripNeverStopsTheOneThatReplacesIt()
+    {
+        using FakeMainThread main = new();
+        List<TaskCompletionSource> routes = [];
+        MappingTheRealmIpc mtr = new(FakeGates.For<Dalamud.Plugin.IDalamudPluginInterface>(new()
+        {
+            ["MappingTheRealm.IsPathingForCaller"] = () => routes.Any(route => !route.Task.IsCompleted),
+            ["MappingTheRealm.PathToArea"] = () =>
+            {
+                routes.Add(new TaskCompletionSource());
+                return routes[^1].Task;
+            },
+            ["MappingTheRealm.Stop"] = () =>
+            {
+                routes.ForEach(route => route.TrySetCanceled());
+                return null;
+            },
+        }));
+        using CancellationTokenSource first = new();
+        Task? old = null;
+        await main.InvokeAsync(() =>
+        {
+            old = mtr.PathToArea(1252, Vector3.Zero, 15f, true, first.Token);
+            return Task.CompletedTask;
+        });
+        await main.InvokeAsync(() =>
+        {
+            first.Cancel();
+            _ = mtr.PathToArea(1252, Vector3.One, 1f, true, CancellationToken.None);
+            return Task.CompletedTask;
+        });
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => old!);
+        Assert.Equal([true, false], routes.Select(route => route.Task.IsCanceled));
+    }
+
     private sealed class ServiceProvider(IMainThread main) : IServiceProvider
     {
         public object? GetService(Type serviceType) => serviceType == typeof(IMainThread) ? main : null;

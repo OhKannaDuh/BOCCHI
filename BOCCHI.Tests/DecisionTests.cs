@@ -53,7 +53,7 @@ public class DecisionTests
         Assert.Equal([7u], LiveDivert.RouteStart([5u, 7u], null, id => id == 7u));
     }
 
-    private static MappingTheRealmTrip Trip(IChainManager manager, IMappingTheRealmIpc? mtr = null)
+    private static MappingTheRealmTrip Trip(IChainManager manager, IMappingTheRealmIpc? mtr = null, Func<bool>? busy = null)
     {
         IChain chain = StandIn.For<IChain>(c => c
             .Answers("UseMiddleware", _ => c)
@@ -67,7 +67,7 @@ public class DecisionTests
             manager,
             mtr ?? StandIn.For<IMappingTheRealmIpc>(),
             StandIn.For<IZoneProvider>(z => z.Answers("GetZone", zone)),
-            StandIn.For<Dalamud.Plugin.Services.ICondition>(),
+            StandIn.For<Dalamud.Plugin.Services.ICondition>(c => c.Answers("Any", _ => busy?.Invoke() == true)),
             new QuietLog<MappingTheRealmTrips>());
     }
 
@@ -296,12 +296,12 @@ public class DecisionTests
         MappingTheRealmTrip walk = Trip(manager, Ground(p => p with { Y = npc.Y }));
         Ask(walk, 60f);
         Assert.Equal(npc, walk.Target);
-        Ask(walk, StandingSpot.LookRange);
-        Ask(walk, StandingSpot.LookRange);
+        Ask(walk, StandingSpot.ApproachRange);
+        Ask(walk, StandingSpot.ApproachRange);
         Assert.InRange(Vector3.Distance(walk.Target, npc), StandingSpot.Nearest - 0.01f, 3.76f);
         Assert.Equal(2, Trips());
 
-        Ask(Trip(manager, Ground(_ => null)), StandingSpot.LookRange);
+        Ask(Trip(manager, Ground(_ => null)), StandingSpot.ApproachRange);
         Assert.Equal(2, Trips());
     }
 
@@ -366,6 +366,105 @@ public class DecisionTests
         Assert.False(walk.IsRunning);
         walk.GoToStandSpot(npc, npc + new Vector3(10f, 0f, 0f), 3.75f, []);
         Assert.DoesNotContain("Manage", ((StandIn)(object)manager).Calls);
+    }
+
+    private sealed class StandSpotWalk
+    {
+        public static readonly Vector3 Npc = new(100f, 10f, 100f);
+
+        private readonly List<TaskCompletionSource<ChainResult>> trips = [];
+
+        private readonly MappingTheRealmTrip walk;
+
+        public StandSpotWalk(Func<Vector3, Vector3, Task<Vector3[]>> path, Func<bool>? busy = null)
+        {
+            IChainManager manager = StandIn.For<IChainManager>(m => m.Answers("Manage", _ =>
+            {
+                trips.Add(new TaskCompletionSource<ChainResult>());
+                return trips[^1].Task;
+            }));
+            walk = Trip(manager, StandIn.For<IMappingTheRealmIpc>(m => m
+                .Answers("GetFloor", a => (Vector3)a[0]! with { Y = Npc.Y })
+                .Answers("CalculatePath", a => path((Vector3)a[0]!, (Vector3)a[1]!))), busy);
+        }
+
+        public int Trips => trips.Count;
+
+        public bool HeadsForASpot => Trips > 0 && Vector3.Distance(walk.Target, Npc) is >= StandingSpot.Nearest - 0.01f and <= 3.76f;
+
+        public void End(ChainResult result) => trips[^1].SetResult(result);
+
+        public void Ask(float away, int times = 2)
+        {
+            for (int i = 0; i < times; i++)
+            {
+                ECommons.Throttlers.EzThrottler.Reset("Test::StandSpot");
+                walk.GoToStandSpot(Npc, Npc + new Vector3(away, 0f, 0f), 3.75f, []);
+            }
+        }
+    }
+
+    private static Task<Vector3[]> Straight(Vector3 from, Vector3 to) => Task.FromResult<Vector3[]>([from, to]);
+
+    private static Task<Vector3[]> LongWayRound(Vector3 from, Vector3 to) => Task.FromResult<Vector3[]>([from, from + new Vector3(0f, 0f, 60f), to]);
+
+    [Fact]
+    public void AStandSpotNearbyIsOneTrip()
+    {
+        StandSpotWalk walk = new(Straight);
+        walk.Ask(35f, times: 6);
+        Assert.Equal((1, true), (walk.Trips, walk.HeadsForASpot));
+    }
+
+    [Fact]
+    public void AStandSpotIsSwitchedToOnceWhileWalking()
+    {
+        bool jumping = false;
+        StandSpotWalk walk = new(Straight, () => jumping);
+        walk.Ask(60f, times: 4);
+        Assert.Equal((1, false), (walk.Trips, walk.HeadsForASpot));
+
+        jumping = true;
+        walk.Ask(38f, times: 4);
+        Assert.Equal((1, false), (walk.Trips, walk.HeadsForASpot));
+
+        jumping = false;
+        walk.Ask(36f);
+        Assert.Equal((2, true), (walk.Trips, walk.HeadsForASpot));
+        walk.Ask(20f, times: 4);
+        Assert.Equal(2, walk.Trips);
+    }
+
+    [Fact]
+    public void ALongWayRoundToAStandSpotOnlyCountsAfterTheFirstTrip()
+    {
+        StandSpotWalk walk = new(LongWayRound);
+        walk.Ask(35f, times: 6);
+        Assert.Equal((1, false), (walk.Trips, walk.HeadsForASpot));
+
+        walk.End(ChainResult.Success());
+        walk.Ask(StandingSpot.ApproachRange);
+        Assert.Equal((2, true), (walk.Trips, walk.HeadsForASpot));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ATripThatIsStoppedOrFailsDuringACheckDropsTheStandSpot(bool stopped)
+    {
+        TaskCompletionSource<Vector3[]> path = new();
+        Vector3 spot = default;
+        StandSpotWalk walk = new((_, to) =>
+        {
+            spot = to;
+            return path.Task;
+        });
+        walk.Ask(60f);
+        walk.Ask(35f);
+        walk.End(stopped ? ChainResult.Canceled() : ChainResult.Failure("no way there"));
+        path.SetResult([spot]);
+        walk.Ask(60f);
+        Assert.Equal((2, false), (walk.Trips, walk.HeadsForASpot));
     }
 
     private static IGameObject PlayerAt(Vector3 position) =>

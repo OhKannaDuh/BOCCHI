@@ -42,6 +42,8 @@ public class NpcRepairStep
 
     private Task<(uint, string, uint, Vector3)[]>? menders;
 
+    private Vector3 walkingTo;
+
     public override string Name => "NpcRepair";
 
     protected override IChain Compose(IChain chain)
@@ -145,7 +147,7 @@ public class NpcRepairStep
         // Let it finish: talking at the first step in range put everyone in the same place.
         if (walk.IsRunning)
         {
-            return StepResult.Failure("Walking to a mender");
+            return WalkTo(walkingTo);
         }
 
         if (!RepairNpc.TryFindNearby(
@@ -214,6 +216,7 @@ public class NpcRepairStep
 
     private StepResult WalkTo(Vector3 mender)
     {
+        walkingTo = mender;
         const float maxRange = RepairNpc.InteractRadius - StandingSpot.Reach;
         walk.GoToStandSpot(mender, player.Position, maxRange, objects, spot => StandingSpot.Sees(spot, mender));
         return StepResult.Failure("Walking to a mender");
