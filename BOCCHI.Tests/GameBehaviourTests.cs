@@ -14,6 +14,7 @@ using BOCCHI.Common.Data.MobFarmer;
 using BOCCHI.Common.Data.Paths;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
+using BOCCHI.Common.Data.Zones.Implementations.SouthHorn;
 using BOCCHI.Common.Services;
 using BOCCHI.Fates.Services;
 using BOCCHI.MobFarmer.Data;
@@ -109,6 +110,29 @@ public class GameBehaviourTests
         memory.TryAdd<TreasureHuntSelfDefenceMemory>();
 
         Assert.True(handler.GetScore() > StatePriority.VeryHigh);
+    }
+
+    [Fact]
+    public void TheElixirIsDrunkAgainRightAfterTheFirstPotChest()
+    {
+        IZoneProvider zones = StandIn.For<IZoneProvider>(z => z.Answers("GetZone", new SouthHorn(StandIn.For<IObjectTable>())));
+        IPlayer player = StandIn.For<IPlayer>();
+        FarmingPotChestsHandler handler = new(
+            null!, null!, null!, StandIn.For<IPathfinder>(), null!, null!, player, zones,
+            new PotTreasureHintTracker(StandIn.For<IChatGui>(), player, new QuietLog<PotTreasureHintTracker>()),
+            null!, null!, new MappingTheRealmTrips(null!, null!, null!, null!, null!, null!, null!), null!,
+            new AutomatorConfig(), null!, null!, null!,
+            StandIn.For<IAutomatorContext>(c => c.Answers("IsPotsAndTreasure", true)),
+            null!, null!,
+            new PotChestLocationSyncService(new TreasureConfig { EnableSharedMaps = false }, zones, null!, new QuietLog<PotChestLocationSyncService>()),
+            null!, new QuietLog<FarmingPotChestsHandler>());
+        PotChestFarmMemory farm = PotChestFarmMemory.CreateSmart(new FateId(2073));
+        farm.HasOpenedChest = true;
+
+        handler.ResumeSearchOrBlind(farm);
+
+        Assert.True(farm.OnRerollPool);
+        Assert.Equal(PotChestFarmPhase.ElixirAtCenter, farm.Phase);
     }
 
     [Fact]

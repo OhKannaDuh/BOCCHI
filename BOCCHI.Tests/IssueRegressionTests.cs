@@ -5,6 +5,7 @@ using System.Numerics;
 using BOCCHI.Automator.Services.Paths;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.SupportJobs;
+using BOCCHI.Common.Ipc.Knightshopper;
 using BOCCHI.Services.Shopping;
 using BOCCHI.Treasure.Services;
 using Dalamud.Game.ClientState.Conditions;
@@ -76,6 +77,15 @@ public class IssueRegressionTests
     public void AShoppingRunThatBuysNothingWaitsLonger(string message, bool spentNothing, int seconds)
     {
         Assert.Equal(TimeSpan.FromSeconds(seconds), ShoppingService.CooldownAfter(message, spentNothing));
+    }
+
+    [Theory]
+    [InlineData(StartResult.EmptyList, 20 * 60)]
+    [InlineData(StartResult.Busy, 5)]
+    [InlineData(StartResult.NotReady, 30)]
+    public void AnEmptyShoppingListIsNotTriedAgainEveryHalfMinute(StartResult refused, int seconds)
+    {
+        Assert.Equal(TimeSpan.FromSeconds(seconds), ShoppingService.CooldownAfter(refused));
     }
 
     private interface IWiringShape;

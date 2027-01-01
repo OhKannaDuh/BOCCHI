@@ -1,7 +1,9 @@
 using BOCCHI.Automator.Data;
+using BOCCHI.Common;
 using BOCCHI.Common.Services.Paths;
 using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.Aethernet;
+using BOCCHI.Common.Data.Goals;
 using BOCCHI.Common.Data.StateMemory;
 using BOCCHI.Common.Data.Zones;
 using BOCCHI.Common.Ipc.Knightshopper;
@@ -13,6 +15,8 @@ using Ocelot.Lifecycle;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
 using Ocelot.Services.PlayerState;
+using Ocelot.Services.Translation;
+using Ocelot.Windows;
 using System.Numerics;
 using System.Text.RegularExpressions;
 
@@ -32,6 +36,9 @@ public sealed class ShoppingService(
     IPathfinder pathfinder,
     IPlayer player,
     MappingTheRealmTrips trips,
+    IChatGui chat,
+    UIConfig uiConfig,
+    ITranslator<MainWindow> translator,
     ILogger<ShoppingService> logger
 ) : IShoppingService, IOnUpdate
 {
@@ -286,11 +293,13 @@ public sealed class ShoppingService(
                 start.Result,
                 start.Message);
 
+            if (start.Result == StartResult.EmptyList)
+            {
+                BocchiChat.Print(chat, uiConfig, translator.T(".status.shopping_list_empty"));
+            }
+
             // Without this wait, a refused request was tried again every tick.
-            TimeSpan cooldown = start.Result == StartResult.Busy
-                ? TimeSpan.FromSeconds(5)
-                : DefaultBuyCooldown;
-            buyCooldownUntil = DateTimeOffset.UtcNow + cooldown;
+            buyCooldownUntil = DateTimeOffset.UtcNow + CooldownAfter(start.Result);
             AbortShopping(resumeAutomation: true, cancelKnightshopper: false);
             return;
         }
@@ -339,7 +348,8 @@ public sealed class ShoppingService(
     {
         if (fates.IsInFate()
             || criticalEncounters.IsInCriticalEncounter()
-            || criticalEncounters.IsRegisteredOrInCriticalEncounter())
+            || criticalEncounters.IsRegisteredOrInCriticalEncounter()
+            || (memory.TryRemember<GoalMemory>(out GoalMemory goal) && goal.Goal.GoalType is CriticalEncounterGoal))
         {
             return true;
         }
@@ -396,6 +406,13 @@ public sealed class ShoppingService(
         spentNothing || LooksLikeInsufficientFunds(finishMessage)
             ? InsufficientFundsCooldown
             : DefaultBuyCooldown;
+
+    internal static TimeSpan CooldownAfter(StartResult refused) => refused switch
+    {
+        StartResult.Busy => TimeSpan.FromSeconds(5),
+        StartResult.EmptyList => InsufficientFundsCooldown,
+        _ => DefaultBuyCooldown,
+    };
 
     private static bool LooksLikeInsufficientFunds(string? message)
     {

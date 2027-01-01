@@ -45,6 +45,7 @@
     "path_step_walk": "Travelling",
     "chests": "Pot chests",
     "plugin_missing": "{0} isn't running. This mode can't work without it.",
+    "shopping_list_empty": "Auto-shop: your Knightshopper list is empty, so there is nothing to buy. Trying again in 20 minutes.",
     "open_dependencies": "Open Dependencies"
   },
   "pot_timer": {

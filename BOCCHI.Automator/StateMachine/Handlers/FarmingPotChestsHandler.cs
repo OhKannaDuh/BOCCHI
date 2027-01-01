@@ -721,7 +721,7 @@ public class FarmingPotChestsHandler
 
     private const int MaxHintReadings = 10;
 
-    private void ResumeSearchOrBlind(PotChestFarmMemory farm)
+    internal void ResumeSearchOrBlind(PotChestFarmMemory farm)
     {
         farm.DropFirstPotCandidates();
 
@@ -735,7 +735,8 @@ public class FarmingPotChestsHandler
 
         if (farm.HasOpenedChest)
         {
-            if (!EnsureSecondChancePool(farm))
+            // NarrowTo here would skip the elixir, and the search then starts at the far end of the map.
+            if (!EnsureSecondChancePool(farm) || farm.Phase == PotChestFarmPhase.ElixirAtCenter)
             {
                 return;
             }
@@ -1179,6 +1180,7 @@ public class FarmingPotChestsHandler
         farm.SettledAtUtc = DateTimeOffset.MinValue;
         farm.ElixirAttempts = 0;
         farm.ElixirHintOrigin = null;
+        farm.HintRevisionBaseline = hints.Revision;
     }
 
     private bool EnsureSecondChancePool(PotChestFarmMemory farm)

@@ -6,6 +6,7 @@ using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using ECommons.GameFunctions;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
+using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
 using Ocelot.Extensions;
 
 namespace BOCCHI.CriticalEncounters.Services;
@@ -46,13 +47,14 @@ public class CriticalEncounterContext
             return false;
         }
 
-        ushort entryId = player.BattleChara()->EventId.EntryId;
-        if (entryId == 0)
+        // The player's own EventId holds the zone, not the CE, so it only ever matched CE 45.
+        PublicContentOccultCrescent* content = PublicContentOccultCrescent.GetInstance();
+        if (content == null || content->DynamicEventContainer.CurrentEventId == 0)
         {
             return false;
         }
 
-        id = new CriticalEncounterId(entryId);
+        id = new CriticalEncounterId(content->DynamicEventContainer.CurrentEventId);
         CriticalEncounterId matched = id;
         CriticalEncounter? ce = repository.SnapshotWithoutForkedTower().FirstOrDefault(c => c.Id == matched);
         if (ce == null)
@@ -60,7 +62,7 @@ public class CriticalEncounterContext
             return false;
         }
 
-        // Check the distance too: the event id alone reported CE 45 from 640 y away.
+        // Check the distance too: the current event alone once showed "In CE" at base camp.
         if (Math.Min(player.Position.Distance2D(ce.Position), player.Position.Distance2D(ce.RegistrationCenter)) > MaxParticipationDistance)
         {
             return false;

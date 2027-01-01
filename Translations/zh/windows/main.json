@@ -45,6 +45,7 @@
     "path_step_walk": "移动中",
     "chests": "魔法罐宝箱",
     "plugin_missing": "{0} 未运行。此模式离不开它。",
+    "shopping_list_empty": "自动购物：Knightshopper 清单是空的，没有可买的东西。20 分钟后再试。",
     "open_dependencies": "打开依赖"
   },
   "pot_timer": {

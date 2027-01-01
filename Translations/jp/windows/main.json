@@ -45,6 +45,7 @@
     "path_step_walk": "移動中",
     "chests": "マジックポット宝箱",
     "plugin_missing": "{0} が動いていません。このモードには必要です。",
+    "shopping_list_empty": "自動買い物: Knightshopper のリストが空なので、買う物がありません。20分後にもう一度試します。",
     "open_dependencies": "依存関係を開く"
   },
   "pot_timer": {

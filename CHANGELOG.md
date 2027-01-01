@@ -1,19 +1,17 @@
-# 5.1.0.3
+# 5.1.0.4
 
 Needs the newest version of MappingTheRealm.
 
+### Pots and treasure
+- After the first pot chest, BOCCHI now drinks the elixir right there to find the second-chance chest. In South Horn it no longer runs to the far north first, where it could stand still for minutes
+
+### Critical Encounters
+- BOCCHI now knows when you are in any Critical Encounter. Before, it only recognised one of them
+- If you die in one, "Return to camp if not raised" now waits until it is over, so you keep your reward
+
+### Auto-shop
+- No longer keeps going back to camp when your Knightshopper list is empty. It tells you in chat and tries again after 20 minutes
+- No longer interrupts your trip to a Critical Encounter, or the fight itself
+
 ### Travel
-- MappingTheRealm now decides when Return is faster, based on the real route instead of a rough distance
-- Trips now always use MappingTheRealm's default travel settings, so what you turned off or limited there no longer stops them. They use the mount roulette
-
-### Settings
-- "Stop after Return" is gone. If you had it on, Illegal Mode now also does the travel and the fighting for you
-- A plugin that is turned off now has an Enable button under Dependencies, instead of one that opens the plugin installer
-
-### Fixed
-- You no longer stay stuck at an Aethernet shard with its window open, which could stop Illegal Mode and Treasure Hunt for hours
-- Trips to FATEs and Critical Encounters are no longer cancelled when MappingTheRealm uses Return
-- Treasure Hunt no longer runs back and forth near a coffer it can only just see
-- Pot chest farming now stops after your first chest when second-chance pot chests are turned off
-- Mob Farmer now waits for Treasure Sight's cooldown and holds the next pull until it is cast, instead of swapping jobs for nothing
-- When Illegal Mode pauses because you travel to a survey point, it now gives that as the reason
+- Walks to the mender and the knowledge crystal go there in one go, without a stop halfway
