@@ -75,7 +75,7 @@ public class MainRenderer
 
         if (!zones.GetZone().IsOccultCrescentZone())
         {
-            BocchiUi.DrawStatusChip(translator.T(".unsupported_zone"), BocchiUi.StatusChipKind.Warn);
+            BocchiUi.DrawStatusChip(translator.T(".unsupported_zone"), BocchiUi.StatusChipKind.Muted);
             return;
         }
 

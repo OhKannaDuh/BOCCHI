@@ -49,7 +49,7 @@ public class TreasureRenderer
 
         if (!hunter.IsTravelReady)
         {
-            BocchiUi.DrawStatusChip(translator.T(".treasure.waiting_navmesh"), BocchiUi.StatusChipKind.Warn);
+            BocchiUi.DrawStatusChip(translator.T(".treasure.waiting_navmesh"), BocchiUi.StatusChipKind.Muted);
             return;
         }
 

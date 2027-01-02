@@ -4,7 +4,6 @@ using BOCCHI.Common.Config;
 using BOCCHI.Common.Data.SupportJobs;
 using BOCCHI.Common.UI;
 using BOCCHI.Experience.Services;
-using Dalamud.Bindings.ImGui;
 using Ocelot.Services.Translation;
 using Ocelot.Windows;
 
@@ -28,7 +27,7 @@ public class ExperienceRenderer
     {
         if (!supportJobs.TryGetCurrent(out SupportJob current))
         {
-            ImGui.TextColored(BocchiUi.Bad, translator.T(".trackers.experience.no_job"));
+            BocchiUi.MutedText(translator.T(".trackers.experience.no_job"));
             return;
         }
 

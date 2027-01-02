@@ -54,7 +54,7 @@ public static class TreasureHuntStatusUi
         {
             BocchiUi.DrawStatusChip(
                 translator.T(".treasure.waiting_safe_window"),
-                BocchiUi.StatusChipKind.Warn);
+                BocchiUi.StatusChipKind.Muted);
             BocchiUi.MutedWrapped(translator.T(".treasure.waiting_safe_window_detail"));
             return;
         }

@@ -514,7 +514,7 @@ public class OperationalStatusBar
 
         if (running)
         {
-            ImGui.TextColored(BocchiUi.Warn, translator.T(".buffs.applying"));
+            ImGui.TextColored(Theme.Colors.Accent.Main, translator.T(".buffs.applying"));
         }
     }
 
